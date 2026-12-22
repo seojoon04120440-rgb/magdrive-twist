@@ -453,7 +453,7 @@ public final class CardFx {
 				}
 				Vec3d p = packet(k, age);
 				float swell = 1f + 0.55f * MathHelper.clamp((age - end + 3f) / 3f, 0f, 1f), size = 0.40f * ease(age / 5f) * swell;
-				float face = (float) MathHelper.atan2(p.x, p.z);
+				float face = (float) (MathHelper.atan2(p.x, p.z) + Math.PI);
 				Matrix4f m = new Matrix4f().translate(o).translate((float) p.x, (float) p.y, (float) p.z).rotateY(face).rotateZ(0.30f * (float) Math.sin(age * 0.25f + k)).rotateX(-0.18f).scale(size);
 				mesh.packet(m, 11, k * 13 % 52 + k, skin, 0.03f * (float) Math.sin(age * 0.5f + k), 0.2f, true);
 				// 묶음에서 풀려 뒤따라가는 카드들
@@ -461,7 +461,7 @@ public final class CardFx {
 					float past = age - i * 0.75f;
 					if (past > 1) {
 						Vec3d q = packet(k, past);
-						Matrix4f n = new Matrix4f().translate(o).translate((float) q.x, (float) q.y - 0.05f * i, (float) q.z).rotateY((float) MathHelper.atan2(q.x, q.z)).rotateZ(-0.35f * i).scale(size * (0.62f - 0.065f * i));
+						Matrix4f n = new Matrix4f().translate(o).translate((float) q.x, (float) q.y - 0.05f * i, (float) q.z).rotateY((float) (MathHelper.atan2(q.x, q.z) + Math.PI)).rotateZ(-0.35f * i).scale(size * (0.62f - 0.065f * i));
 						mesh.card(n, i * 9 + k, skin, 0.1f, false, 1f - 0.06f * i);
 					}
 				}
