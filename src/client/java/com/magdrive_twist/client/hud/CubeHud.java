@@ -109,7 +109,7 @@ public final class CubeHud {
 		}
 		Shapes2D.end();
 
-		if (full) {
+		if (full && timer == 0) {
 			label(context, client, MagDriveScreens.cfopKeyName(), cx, cy - 22, Shapes2D.blend(0xFFFFC83A, 0xFFFFFFFF, pulse), 1f);
 		}
 		if (timer != 0) {
