@@ -2,8 +2,9 @@
 	"schemaVersion": 1,
 	"id": "magdrive_twist",
 	"version": "${version}",
-	"name": "MagDrive Twist",
-	"description": "A speedcube you fight with. Every twist really turns the cube, a 72-gear dial tunes how it hits, and a full charge solves it Cross → F2L → OLL → PLL in 1.2 seconds. Fan-made, not affiliated with any cube manufacturer.",
+	"provides": ["cardistry_deck"],
+	"name": "MagDrive Twist + Cardistry Deck",
+	"description": "A speedcube you fight with. Every twist really turns the cube, a 72-gear dial tunes how it hits, and a full charge solves it Cross → F2L → OLL → PLL in 1.2 seconds. Also includes a premium playing-card deck: fan cuts, a card spring barrage, an anaconda release and the five-packet Sybil cut. Fan-made, not affiliated with any cube or card manufacturer.",
 	"authors": ["magdrive_twist"],
 	"contact": {
 		"sources": "https://github.com/seojoon04120440-rgb/magdrive-twist"
@@ -12,8 +13,8 @@
 	"icon": "assets/magdrive_twist/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["com.magdrive_twist.MagDriveTwistMod"],
-		"client": ["com.magdrive_twist.client.MagDriveTwistClient"]
+		"main": ["com.magdrive_twist.MagDriveTwistMod", "com.cardistry_deck.CardistryDeckMod"],
+		"client": ["com.magdrive_twist.client.MagDriveTwistClient", "com.cardistry_deck.client.CardistryDeckClient"]
 	},
 	"mixins": [
 		"magdrive_twist.mixins.json",

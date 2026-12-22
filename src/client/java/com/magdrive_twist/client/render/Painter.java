@@ -7,7 +7,11 @@ import org.joml.Matrix4f;
  * 같은 모델·자세 코드를 게임 밖에서 그대로 확인하기 위한 것이라 이 패키지의 *Mesh, *Drawer 는 마인크래프트 클래스를 쓰지 않는다.
  */
 public interface Painter {
-	enum Texture { CUBE, GLOSS, SKIN }
+	enum Texture {
+		CUBE, GLOSS, SKIN,
+		/** 카디스트리 덱. FAR 는 멀리서 자글거리지 않는 작은 그림이다. */
+		CARD_FACE, CARD_BACK, CARD_FACE_FAR, CARD_BACK_FAR
+	}
 
 	/**
 	 * @param mesh  사각형 묶음

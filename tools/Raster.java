@@ -15,7 +15,7 @@ public class Raster implements Painter {
 	final float[] depth;
 	final float[] color;
 	final Matrix4f projection;
-	BufferedImage cube, gloss, skin;
+	BufferedImage cube, gloss, skin, cardFace, cardBack;
 	Vector3f light0 = new Vector3f(0.2f, 1f, -0.7f).normalize(), light1 = new Vector3f(-0.2f, 1f, 0.7f).normalize();
 	float ambient = 0.4f;
 
@@ -36,13 +36,18 @@ public class Raster implements Painter {
 		cube = ImageIO.read(new File(root + "cube.png"));
 		gloss = ImageIO.read(new File(root + "gloss.png"));
 		skin = ImageIO.read(new File("tools/preview_skin.png"));
+		root = "src/main/resources/assets/cardistry_deck/textures/entity/";
+		cardFace = ImageIO.read(new File(root + "cards_face.png"));
+		cardBack = ImageIO.read(new File(root + "cards_back.png"));
 	}
 
 	@Override
 	public void draw(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
 		Matrix3f n = new Matrix3f(m).invert().transpose();
 		float tr = (tint >> 16 & 255) / 255f, tg = (tint >> 8 & 255) / 255f, tb = (tint & 255) / 255f;
-		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : cube;
+		boolean face = texture == Texture.CARD_FACE || texture == Texture.CARD_FACE_FAR, back = texture == Texture.CARD_BACK || texture == Texture.CARD_BACK_FAR;
+		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : face ? cardFace : back ? cardBack : cube;
+		boolean cull = texture == Texture.GLOSS || face || back;
 		float[][] v = new float[4][];
 		for (int q = 0; q < mesh.quads(); q++) {
 			boolean clip = false;
@@ -56,32 +61,32 @@ public class Raster implements Painter {
 					clip = true;
 				}
 				float light = Math.min(1f, (Math.max(0, light0.dot(nn)) + Math.max(0, light1.dot(nn))) * 0.6f + ambient);
-				if (texture == Texture.CUBE && power > 0) {
+				if (texture != Texture.SKIN && texture != Texture.GLOSS && power > 0) {
 					light = light * (1 - power) + power;
 				}
 				float u = d[at + 6], vv = d[at + 7];
 				if (texture == Texture.GLOSS) {
 					u = 0.5f + 0.49f * nn.x;
 					vv = 0.5f - 0.49f * nn.y;
-					light = power;
+					light = 1;
 				}
 				v[k] = new float[] {(c.x / c.w * 0.5f + 0.5f) * w, (0.5f - c.y / c.w * 0.5f) * h, c.z / c.w, 1 / c.w, u / c.w, vv / c.w,
-						texture == Texture.GLOSS ? power : d[at + 8] * tr * light, texture == Texture.GLOSS ? power : d[at + 9] * tg * light, texture == Texture.GLOSS ? power : d[at + 10] * tb * light};
+						texture == Texture.GLOSS ? power * tr : d[at + 8] * tr * light, texture == Texture.GLOSS ? power * tg : d[at + 9] * tg * light, texture == Texture.GLOSS ? power * tb : d[at + 10] * tb * light};
 			}
 			if (!clip) {
-				tri(v[0], v[1], v[2], tex, texture == Texture.GLOSS);
-				tri(v[0], v[2], v[3], tex, texture == Texture.GLOSS);
+				tri(v[0], v[1], v[2], tex, texture == Texture.GLOSS, cull);
+				tri(v[0], v[2], v[3], tex, texture == Texture.GLOSS, cull);
 			}
 		}
 	}
 
-	void tri(float[] a, float[] b, float[] c, BufferedImage tex, boolean add) {
+	void tri(float[] a, float[] b, float[] c, BufferedImage tex, boolean add, boolean cull) {
 		float area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
 		if (Math.abs(area) < 1e-6f) {
 			return;
 		}
-		if (add && area > 0) {
-			return; // 광택 층은 뒷면을 그리지 않는다 (게임의 eyes 층과 같다)
+		if (cull && area > 0) {
+			return; // 광택과 카드는 뒷면을 그리지 않는다 (게임의 층과 같다)
 		}
 		int x0 = Math.max(0, (int) Math.min(a[0], Math.min(b[0], c[0]))), x1 = Math.min(w - 1, (int) Math.max(a[0], Math.max(b[0], c[0])) + 1);
 		int y0 = Math.max(0, (int) Math.min(a[1], Math.min(b[1], c[1]))), y1 = Math.min(h - 1, (int) Math.max(a[1], Math.max(b[1], c[1])) + 1);

@@ -37,7 +37,12 @@ public class ShotRunner implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		write();
+		// SHOTS=cube 면 큐브, 아니면 카드 덱을 찍는다
+		if ("cube".equals(System.getenv("SHOTS"))) {
+			write();
+		} else {
+			DeckShots.write(this);
+		}
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}
 
@@ -174,7 +179,7 @@ public class ShotRunner implements ClientModInitializer {
 		at(1160, MinecraftClient::scheduleStop);
 	}
 
-	private void at(int tick, Consumer<MinecraftClient> action) {
+	void at(int tick, Consumer<MinecraftClient> action) {
 		script.put(tick, action);
 	}
 
@@ -203,16 +208,16 @@ public class ShotRunner implements ClientModInitializer {
 		}
 	}
 
-	private void record(int ticks, String name) {
+	void record(int ticks, String name) {
 		recordUntil = time + ticks;
 		recordName = name;
 	}
 
-	private static void command(MinecraftClient client, String command) {
+	static void command(MinecraftClient client, String command) {
 		client.getServer().execute(() -> client.getServer().getCommandManager().executeWithPrefix(serverPlayer(client).getCommandSource().withLevel(4).withSilent(), command));
 	}
 
-	private static ServerPlayerEntity serverPlayer(MinecraftClient client) {
+	static ServerPlayerEntity serverPlayer(MinecraftClient client) {
 		return client.getServer().getPlayerManager().getPlayerList().get(0);
 	}
 
@@ -233,14 +238,14 @@ public class ShotRunner implements ClientModInitializer {
 		client.player.getInventory().selectedSlot = 0;
 	}
 
-	private static void mobs(MinecraftClient client) {
+	static void mobs(MinecraftClient client) {
 		double[][] at = {{0.5, 3.4}, {2.4, 3.8}, {-1.6, 4.2}, {3.6, 6}, {-3.4, 6.4}, {0.8, 7}};
 		for (double[] p : at) {
 			command(client, "summon minecraft:husk " + p[0] + " -60 " + p[1] + " {NoAI:0b,Attributes:[{Name:\"generic.max_health\",Base:200}],Health:200f,Rotation:[180f,0f],Silent:1b}");
 		}
 	}
 
-	private static void shot(MinecraftClient client, String name) {
+	static void shot(MinecraftClient client, String name) {
 		ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> {
 		});
 	}

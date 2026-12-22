@@ -1,8 +1,8 @@
 {
   "item.magdrive_twist.magdrive_cube": "MagDrive Twist Cube",
-  "category.magdrive_twist": "MagDrive Twist",
-  "key.magdrive_twist.tune": "Gear Dial Tuning",
-  "key.magdrive_twist.cfop": "Ultimate: CFOP Speedsolve",
+  "category.magdrive_twist": "MagDrive Twist + Cardistry",
+  "key.magdrive_twist.tune": "Tune cube / customize deck",
+  "key.magdrive_twist.cfop": "Ultimate (CFOP / Sybil cut)",
   "tooltip.magdrive_twist.gear": "Tension %s · Travel %s  (gear %s/72)",
   "tooltip.magdrive_twist.rods": "Corner %s · Edge %s · Lube %s",
   "tooltip.magdrive_twist.stats": "%s damage · %s hits/s · %s block reach",

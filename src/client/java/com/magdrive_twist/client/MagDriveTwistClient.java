@@ -173,12 +173,21 @@ public class MagDriveTwistClient implements ClientModInitializer {
 	 * 마인크래프트는 키 하나에 기능 하나만 연결하므로, 다른 모드가 같은 키를 쓰면 wasPressed 가 불리지 않는다.
 	 * 그래서 설정된 키가 실제로 눌렸는지를 직접 본다. 큐브를 들었을 때만 쓰인다.
 	 */
-	private static boolean pressed(MinecraftClient client, KeyBinding binding) {
+	public static boolean pressed(MinecraftClient client, KeyBinding binding) {
 		InputUtil.Key key = KeyBindingHelper.getBoundKeyOf(binding);
 		if (key.getCategory() == InputUtil.Type.KEYSYM && key.getCode() != InputUtil.UNKNOWN_KEY.getCode()) {
 			return InputUtil.isKeyPressed(client.getWindow().getHandle(), key.getCode());
 		}
 		return binding.isPressed();
+	}
+
+	/** 카드 덱도 같은 두 키를 쓴다. 키 설정에 같은 키가 두 번 나와 충돌로 보이지 않게 하려는 것이다. */
+	public static KeyBinding tuneKey() {
+		return tuneKey;
+	}
+
+	public static KeyBinding ultimateKey() {
+		return cfopKey;
 	}
 
 	public static boolean isTuneKey(int key, int scan) {

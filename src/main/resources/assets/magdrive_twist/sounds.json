@@ -1,35 +1,111 @@
 {
-  "turn": {
+  "turn_wrist_dry": {
     "subtitle": "subtitles.magdrive_twist.turn",
     "sounds": [
-      "magdrive_twist:turn_1",
-      "magdrive_twist:turn_2",
-      "magdrive_twist:turn_3",
-      "magdrive_twist:turn_4"
+      "magdrive_twist:turn_wrist_dry_1",
+      "magdrive_twist:turn_wrist_dry_2",
+      "magdrive_twist:turn_wrist_dry_3",
+      "magdrive_twist:turn_wrist_dry_4",
+      "magdrive_twist:turn_wrist_dry_5"
+    ]
+  },
+  "turn_wrist_silk": {
+    "subtitle": "subtitles.magdrive_twist.turn",
+    "sounds": [
+      "magdrive_twist:turn_wrist_silk_1",
+      "magdrive_twist:turn_wrist_silk_2",
+      "magdrive_twist:turn_wrist_silk_3",
+      "magdrive_twist:turn_wrist_silk_4",
+      "magdrive_twist:turn_wrist_silk_5"
+    ]
+  },
+  "turn_flick_dry": {
+    "subtitle": "subtitles.magdrive_twist.turn",
+    "sounds": [
+      "magdrive_twist:turn_flick_dry_1",
+      "magdrive_twist:turn_flick_dry_2",
+      "magdrive_twist:turn_flick_dry_3",
+      "magdrive_twist:turn_flick_dry_4",
+      "magdrive_twist:turn_flick_dry_5"
+    ]
+  },
+  "turn_flick_silk": {
+    "subtitle": "subtitles.magdrive_twist.turn",
+    "sounds": [
+      "magdrive_twist:turn_flick_silk_1",
+      "magdrive_twist:turn_flick_silk_2",
+      "magdrive_twist:turn_flick_silk_3",
+      "magdrive_twist:turn_flick_silk_4",
+      "magdrive_twist:turn_flick_silk_5"
+    ]
+  },
+  "turn_slice_dry": {
+    "subtitle": "subtitles.magdrive_twist.turn",
+    "sounds": [
+      "magdrive_twist:turn_slice_dry_1",
+      "magdrive_twist:turn_slice_dry_2",
+      "magdrive_twist:turn_slice_dry_3",
+      "magdrive_twist:turn_slice_dry_4",
+      "magdrive_twist:turn_slice_dry_5"
+    ]
+  },
+  "turn_slice_silk": {
+    "subtitle": "subtitles.magdrive_twist.turn",
+    "sounds": [
+      "magdrive_twist:turn_slice_silk_1",
+      "magdrive_twist:turn_slice_silk_2",
+      "magdrive_twist:turn_slice_silk_3",
+      "magdrive_twist:turn_slice_silk_4",
+      "magdrive_twist:turn_slice_silk_5"
     ]
   },
   "twist_light": {
     "subtitle": "subtitles.magdrive_twist.twist_light",
     "sounds": [
-      "magdrive_twist:twist_light"
+      "magdrive_twist:twist_light_1",
+      "magdrive_twist:twist_light_2",
+      "magdrive_twist:twist_light_3"
     ]
   },
   "twist_heavy": {
     "subtitle": "subtitles.magdrive_twist.twist_heavy",
     "sounds": [
-      "magdrive_twist:twist_heavy"
+      "magdrive_twist:twist_heavy_1",
+      "magdrive_twist:twist_heavy_2",
+      "magdrive_twist:twist_heavy_3"
     ]
   },
   "twist_finish": {
     "subtitle": "subtitles.magdrive_twist.twist_finish",
     "sounds": [
-      "magdrive_twist:twist_finish"
+      "magdrive_twist:twist_finish_1",
+      "magdrive_twist:twist_finish_2",
+      "magdrive_twist:twist_finish_3"
     ]
   },
   "snap_hit": {
     "subtitle": "subtitles.magdrive_twist.snap_hit",
     "sounds": [
-      "magdrive_twist:snap_hit"
+      "magdrive_twist:snap_hit_1",
+      "magdrive_twist:snap_hit_2",
+      "magdrive_twist:snap_hit_3"
+    ]
+  },
+  "gear_tick": {
+    "subtitle": "subtitles.magdrive_twist.gear_tick",
+    "sounds": [
+      "magdrive_twist:gear_tick_1",
+      "magdrive_twist:gear_tick_2",
+      "magdrive_twist:gear_tick_3"
+    ]
+  },
+  "cfop_f2l": {
+    "subtitle": "subtitles.magdrive_twist.cfop_f2l",
+    "sounds": [
+      "magdrive_twist:cfop_f2l_1",
+      "magdrive_twist:cfop_f2l_2",
+      "magdrive_twist:cfop_f2l_3",
+      "magdrive_twist:cfop_f2l_4"
     ]
   },
   "pulse": {
@@ -42,12 +118,6 @@
     "subtitle": "subtitles.magdrive_twist.chain",
     "sounds": [
       "magdrive_twist:chain"
-    ]
-  },
-  "gear_tick": {
-    "subtitle": "subtitles.magdrive_twist.gear_tick",
-    "sounds": [
-      "magdrive_twist:gear_tick"
     ]
   },
   "rod_switch": {
@@ -84,12 +154,6 @@
     "subtitle": "subtitles.magdrive_twist.cfop_cross",
     "sounds": [
       "magdrive_twist:cfop_cross"
-    ]
-  },
-  "cfop_f2l": {
-    "subtitle": "subtitles.magdrive_twist.cfop_f2l",
-    "sounds": [
-      "magdrive_twist:cfop_f2l"
     ]
   },
   "cfop_oll": {

@@ -65,7 +65,7 @@ public final class PoseSolver {
 	}
 
 	/** 어깨에서 목표까지 팔을 뻗는다. 팔 상자의 중심선이 어깨 축에서 1픽셀 바깥이라 그만큼 보정한다. */
-	private static void aim(float[] out, Vector3f shoulder, Vector3f target, float side) {
+	public static void aim(float[] out, Vector3f shoulder, Vector3f target, float side) {
 		float dx = target.x - shoulder.x + side * 0.9f, dy = target.y - shoulder.y, dz = target.z - shoulder.z;
 		float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
 		// 멀리 뻗을 때 어깨가 앞으로 최대 2픽셀 따라 나간다

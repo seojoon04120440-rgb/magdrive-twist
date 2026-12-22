@@ -10,6 +10,7 @@ import com.magdrive_twist.client.render.CubeDrawer;
 import com.magdrive_twist.client.render.CubeLook;
 import com.magdrive_twist.client.render.Fingers;
 import com.magdrive_twist.cube.CfopTimeline;
+import com.magdrive_twist.cube.CubeMove;
 import com.magdrive_twist.cube.SolveScript;
 import com.magdrive_twist.item.CubeData;
 import com.magdrive_twist.item.MagDriveCubeItem;
@@ -327,20 +328,27 @@ public final class ClientCube {
 			fidgetStart += dt;
 			if (fidgetStart > 7.4f) {
 				fidgetStart = -100f;
-				click(player, 0.25f, 1.05f);
+				click(player, fidgetAxis, fidgetLayer, 0.30f, 1f);
 			}
 		}
 		int move = (int) Math.floor(shown + 0.5f);
 		if (move != clickedMove) {
 			if (clickedMove >= 0 && Math.abs(before - shown) < 6f) {
-				click(player, solving() ? 0.5f : 0.35f, solving() ? 1.1f + 0.35f * shown / SolveScript.LENGTH : 1f);
+				CubeMove turned = SolveScript.MOVES.get(MathHelper.clamp(Math.min(move, clickedMove), 0, SolveScript.LENGTH - 1));
+				// 텐션을 조일수록 낮고 묵직하게, 궁극기에서는 뒤로 갈수록 조금씩 빨라지는 느낌으로
+				float pitch = 1.10f - 0.018f * data.tensionGear + (solving() ? 0.16f * shown / SolveScript.LENGTH : 0f);
+				click(player, turned.axis(), turned.layer(), solving() ? 0.75f : 0.5f, pitch);
+				if (turned.isHalfTurn()) {
+					// 두 번 돌리는 수는 이어 튕기는 두 번째 손가락 소리가 붙는다
+					click(player, turned.axis(), turned.layer(), solving() ? 0.4f : 0.3f, pitch * 1.09f);
+				}
 			}
 			clickedMove = move;
 		}
 	}
 
-	private static void click(AbstractClientPlayerEntity player, float volume, float pitch) {
-		player.getWorld().playSound(player.getX(), player.getEyeY() - 0.3, player.getZ(), ModSounds.TURN, SoundCategory.PLAYERS, volume, pitch + player.getRandom().nextFloat() * 0.08f, false);
+	private void click(AbstractClientPlayerEntity player, int axis, int layer, float volume, float pitch) {
+		player.getWorld().playSound(player.getX(), player.getEyeY() - 0.3, player.getZ(), ModSounds.turn(axis, layer, silk()), SoundCategory.PLAYERS, volume, pitch + player.getRandom().nextFloat() * 0.08f, false);
 	}
 
 	/** 지금 큐브의 모습. */

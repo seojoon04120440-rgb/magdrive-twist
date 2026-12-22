@@ -5,13 +5,13 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** 빛 도형 그리기 도구. 좌표는 카메라 기준(카메라 = 원점)이다. */
-final class Glow {
+public final class Glow {
 	final VertexConsumer out;
 	final Matrix4f view;
 	/** true = 색 밑칠, false = 더하기 빛. 효과마다 두 번 불리고 각자 자기 몫만 그린다. */
-	final boolean base;
+	public final boolean base;
 
-	Glow(VertexConsumer out, Matrix4f view, boolean base) {
+	public Glow(VertexConsumer out, Matrix4f view, boolean base) {
 		this.out = out;
 		this.view = view;
 		this.base = base;
@@ -22,13 +22,13 @@ final class Glow {
 	}
 
 	/** 더하기 빛. 밝은 배경에서 하얗게 날아가지 않도록 같은 모양의 밑칠을 조금 깐다. */
-	void quad(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int color, float aa, float ab, float ac, float ad) {
+	public void quad(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int color, float aa, float ab, float ac, float ad) {
 		float k = base ? 0.45f : 0.80f;
 		emit(a, b, c, d, color, aa * k, ab * k, ac * k, ad * k);
 	}
 
 	/** 색이 중요한 면. 밑칠이 주가 되고 빛은 거든다. */
-	void flat(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int color, float aa, float ab, float ac, float ad) {
+	public void flat(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int color, float aa, float ab, float ac, float ad) {
 		float k = base ? 0.92f : 0.34f;
 		emit(a, b, c, d, color, aa * k, ab * k, ac * k, ad * k);
 	}
@@ -41,7 +41,7 @@ final class Glow {
 	}
 
 	/** 카메라를 보는 띠. 가운데가 밝고 양옆이 스러진다. */
-	void ribbon(Vector3f a, Vector3f b, float width, int color, float alphaA, float alphaB) {
+	public void ribbon(Vector3f a, Vector3f b, float width, int color, float alphaA, float alphaB) {
 		Vector3f dir = new Vector3f(b).sub(a), side = dir.cross(new Vector3f(a).add(b), new Vector3f());
 		if (side.lengthSquared() < 1.0e-9f) {
 			return;
@@ -53,14 +53,14 @@ final class Glow {
 	}
 
 	/** u, v 평면 위의 고리. inner·outer 의 밝기를 따로 준다. */
-	void ring(Vector3f c, Vector3f u, Vector3f v, float inner, float outer, int color, float alphaIn, float alphaOut, int steps) {
+	public void ring(Vector3f c, Vector3f u, Vector3f v, float inner, float outer, int color, float alphaIn, float alphaOut, int steps) {
 		for (int i = 0; i < steps; i++) {
 			double t0 = Math.PI * 2 * i / steps, t1 = Math.PI * 2 * (i + 1) / steps;
 			quad(polar(c, u, v, t0, inner), polar(c, u, v, t0, outer), polar(c, u, v, t1, outer), polar(c, u, v, t1, inner), color, alphaIn, alphaOut, alphaOut, alphaIn);
 		}
 	}
 
-	static Vector3f polar(Vector3f c, Vector3f u, Vector3f v, double t, float r) {
+	public static Vector3f polar(Vector3f c, Vector3f u, Vector3f v, double t, float r) {
 		return new Vector3f(c).fma((float) Math.cos(t) * r, u).fma((float) Math.sin(t) * r, v);
 	}
 
@@ -69,7 +69,7 @@ final class Glow {
 	 *
 	 * @param c 중심, u·v 반변 벡터
 	 */
-	void tile(Vector3f c, Vector3f u, Vector3f v, int color, float edge, float fill) {
+	public void tile(Vector3f c, Vector3f u, Vector3f v, int color, float edge, float fill) {
 		final int n = 12;
 		Vector3f[] outer = new Vector3f[n], inner = new Vector3f[n], halo = new Vector3f[n];
 		for (int i = 0; i < n; i++) {

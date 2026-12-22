@@ -70,12 +70,12 @@ public final class Magnetics {
 		return !LOCKED.isEmpty() && entity instanceof LivingEntity living && LOCKED.containsKey(living);
 	}
 
-	static boolean isBoss(LivingEntity target) {
+	public static boolean isBoss(LivingEntity target) {
 		return target instanceof EnderDragonEntity || target instanceof WitherEntity || target instanceof WardenEntity;
 	}
 
 	/** @return 고정되었으면 true. 보스와 플레이어는 고정되지 않고, 보스를 상대할 때는 대신 저항을 받는다. */
-	static boolean lock(ServerPlayerEntity player, LivingEntity target, int ticks) {
+	public static boolean lock(ServerPlayerEntity player, LivingEntity target, int ticks) {
 		if (isBoss(target)) {
 			player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, TwistConfig.BOSS_GUARD_TICKS, 0, false, false, true));
 			return false;
@@ -91,7 +91,7 @@ public final class Magnetics {
 		return true;
 	}
 
-	static void lockAll(ServerPlayerEntity player, List<LivingEntity> targets, int ticks) {
+	public static void lockAll(ServerPlayerEntity player, List<LivingEntity> targets, int ticks) {
 		List<LivingEntity> held = new ArrayList<>();
 		for (LivingEntity target : targets) {
 			if (lock(player, target, ticks)) {
@@ -150,7 +150,7 @@ public final class Magnetics {
 	/**
 	 * 광역 판정이 저절로 맞혀도 되는 적인가. 가축이나 가만히 있는 엔더맨·좀비화 피글린은 직접 겨냥했을 때만 맞는다.
 	 */
-	static boolean isFoe(PlayerEntity player, LivingEntity target) {
+	public static boolean isFoe(PlayerEntity player, LivingEntity target) {
 		if (target instanceof PlayerEntity) {
 			return true;
 		}
@@ -161,7 +161,7 @@ public final class Magnetics {
 	}
 
 	/** 조준선이 이 대상을 지나가는가. */
-	static boolean aimedAt(ServerPlayerEntity player, LivingEntity target, double range) {
+	public static boolean aimedAt(ServerPlayerEntity player, LivingEntity target, double range) {
 		Vec3d eye = player.getEyePos();
 		Box box = target.getBoundingBox().expand(0.2);
 		return box.contains(eye) || box.raycast(eye, eye.add(player.getRotationVec(1f).multiply(range + 1))).isPresent();
@@ -174,14 +174,14 @@ public final class Magnetics {
 		return Math.sqrt(dx * dx + dy * dy + dz * dz);
 	}
 
-	static double flatDistance(Vec3d from, LivingEntity target) {
+	public static double flatDistance(Vec3d from, LivingEntity target) {
 		Box b = target.getBoundingBox();
 		double dx = Math.max(0, Math.max(b.minX - from.x, from.x - b.maxX)), dz = Math.max(0, Math.max(b.minZ - from.z, from.z - b.maxZ));
 		return Math.sqrt(dx * dx + dz * dz);
 	}
 
 	/** 앞쪽 부채꼴 안의 대상. cornerCut 이 있으면 모서리에 반쯤 가린 대상도 잡는다. */
-	static List<LivingEntity> sweep(ServerPlayerEntity player, float range, float halfArc, float cornerCut) {
+	public static List<LivingEntity> sweep(ServerPlayerEntity player, float range, float halfArc, float cornerCut) {
 		Vec3d eye = player.getEyePos(), look = player.getRotationVec(1f), flat = flatLook(player);
 		Box box = player.getBoundingBox().expand(range + 1, range + 1, range + 1);
 		double flatLimit = Math.cos(Math.toRadians(halfArc)), aimLimit = Math.cos(Math.toRadians(Math.min(halfArc, 50f)));
@@ -201,7 +201,7 @@ public final class Magnetics {
 	}
 
 	/** 수평 반경 안의 대상 (높이는 넉넉하게). */
-	static List<LivingEntity> around(ServerPlayerEntity player, Vec3d center, float radius, double height, boolean needSight) {
+	public static List<LivingEntity> around(ServerPlayerEntity player, Vec3d center, float radius, double height, boolean needSight) {
 		Box box = new Box(center.x - radius - 1, center.y - height, center.z - radius - 1, center.x + radius + 1, center.y + height + 1, center.z + radius + 1);
 		return new ArrayList<>(player.getWorld().getEntitiesByClass(LivingEntity.class, box, target ->
 				canHurt(player, target) && isFoe(player, target) && flatDistance(center, target) <= radius && (!needSight || player.canSee(target))));
@@ -229,11 +229,11 @@ public final class Magnetics {
 		return player.getWorld().raycast(new RaycastContext(a, b, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player)).getType() == HitResult.Type.MISS;
 	}
 
-	static Vec3d center(LivingEntity target) {
+	public static Vec3d center(LivingEntity target) {
 		return target.getPos().add(0, target.getHeight() * 0.55, 0);
 	}
 
-	static List<Vec3d> centers(List<? extends LivingEntity> targets) {
+	public static List<Vec3d> centers(List<? extends LivingEntity> targets) {
 		List<Vec3d> out = new ArrayList<>(targets.size());
 		for (LivingEntity target : targets) {
 			out.add(center(target));
@@ -241,16 +241,16 @@ public final class Magnetics {
 		return out;
 	}
 
-	static Vec3d flatLook(Entity player) {
+	public static Vec3d flatLook(Entity player) {
 		return Vec3d.fromPolar(0, player.getYaw());
 	}
 
-	static Vec3d away(Vec3d from, LivingEntity target, Vec3d fallback) {
+	public static Vec3d away(Vec3d from, LivingEntity target, Vec3d fallback) {
 		Vec3d d = new Vec3d(target.getX() - from.x, 0, target.getZ() - from.z);
 		return d.lengthSquared() < 1.0e-4 ? fallback : d.normalize();
 	}
 
-	static double resistance(LivingEntity target) {
+	public static double resistance(LivingEntity target) {
 		return MathHelper.clamp(target.getAttributeValue(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE), 0, 1);
 	}
 
@@ -270,8 +270,13 @@ public final class Magnetics {
 	}
 
 	/** 한 대 때린다. 히트스톱 동안 붙잡았다가 push 를 준다. push 가 null 이면 움직임을 건드리지 않는다. */
-	static boolean strike(ServerPlayerEntity player, LivingEntity target, float damage, float pierce, Vec3d push, int hitstop) {
-		DamageSource source = new DamageSource(player.getWorld().getRegistryManager().get(RegistryKeys.DAMAGE_TYPE).entryOf(TWIST_DAMAGE), player);
+	public static boolean strike(ServerPlayerEntity player, LivingEntity target, float damage, float pierce, Vec3d push, int hitstop) {
+		return strike(player, target, damage, pierce, push, hitstop, TWIST_DAMAGE);
+	}
+
+	/** 카드 덱처럼 다른 피해 종류를 쓰는 무기용. */
+	public static boolean strike(ServerPlayerEntity player, LivingEntity target, float damage, float pierce, Vec3d push, int hitstop, RegistryKey<DamageType> type) {
+		DamageSource source = new DamageSource(player.getWorld().getRegistryManager().get(RegistryKeys.DAMAGE_TYPE).entryOf(type), player);
 		Vec3d before = target.getVelocity();
 		target.timeUntilRegen = 0;
 		if (!target.damage(source, pierced(target, damage, pierce))) {
@@ -303,13 +308,13 @@ public final class Magnetics {
 		return true;
 	}
 
-	static void setMotion(LivingEntity target, Vec3d motion) {
+	public static void setMotion(LivingEntity target, Vec3d motion) {
 		target.setVelocity(motion);
 		target.velocityModified = true;
 	}
 
 	/** 목표 지점으로 끌어당긴다. 이미 가까우면 지나치지 않게 약해진다. */
-	static void pull(LivingEntity target, Vec3d to, double strength, double lift) {
+	public static void pull(LivingEntity target, Vec3d to, double strength, double lift) {
 		double res = resistance(target);
 		if (res >= 1 || FROZEN.containsKey(target)) {
 			return;

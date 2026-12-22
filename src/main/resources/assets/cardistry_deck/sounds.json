@@ -1,0 +1,97 @@
+{
+  "card_snap": {
+    "subtitle": "subtitles.cardistry_deck.card_snap",
+    "sounds": [
+      "cardistry_deck:card_snap_1",
+      "cardistry_deck:card_snap_2",
+      "cardistry_deck:card_snap_3",
+      "cardistry_deck:card_snap_4",
+      "cardistry_deck:card_snap_5"
+    ]
+  },
+  "card_fan": {
+    "subtitle": "subtitles.cardistry_deck.card_fan",
+    "sounds": [
+      "cardistry_deck:card_fan_1",
+      "cardistry_deck:card_fan_2",
+      "cardistry_deck:card_fan_3",
+      "cardistry_deck:card_fan_4"
+    ]
+  },
+  "card_shuffle": {
+    "subtitle": "subtitles.cardistry_deck.card_shuffle",
+    "sounds": [
+      "cardistry_deck:card_shuffle_1",
+      "cardistry_deck:card_shuffle_2",
+      "cardistry_deck:card_shuffle_3"
+    ]
+  },
+  "card_spring_loop": {
+    "subtitle": "subtitles.cardistry_deck.card_spring_loop",
+    "sounds": [
+      "cardistry_deck:card_spring_loop"
+    ]
+  },
+  "card_ready": {
+    "subtitle": "subtitles.cardistry_deck.card_ready",
+    "sounds": [
+      "cardistry_deck:card_ready"
+    ]
+  },
+  "sybil_flourish": {
+    "subtitle": "subtitles.cardistry_deck.sybil_flourish",
+    "sounds": [
+      "cardistry_deck:sybil_flourish"
+    ]
+  },
+  "sybil_burst": {
+    "subtitle": "subtitles.cardistry_deck.sybil_burst",
+    "sounds": [
+      "cardistry_deck:sybil_burst_1",
+      "cardistry_deck:sybil_burst_2",
+      "cardistry_deck:sybil_burst_3"
+    ]
+  },
+  "card_hit": {
+    "subtitle": "subtitles.cardistry_deck.card_hit",
+    "sounds": [
+      "cardistry_deck:card_hit_1",
+      "cardistry_deck:card_hit_2",
+      "cardistry_deck:card_hit_3",
+      "cardistry_deck:card_hit_4",
+      "cardistry_deck:card_hit_5"
+    ]
+  },
+  "card_land": {
+    "subtitle": "subtitles.cardistry_deck.card_land",
+    "sounds": [
+      "cardistry_deck:card_land_1",
+      "cardistry_deck:card_land_2",
+      "cardistry_deck:card_land_3",
+      "cardistry_deck:card_land_4",
+      "cardistry_deck:card_land_5"
+    ]
+  },
+  "card_curtain": {
+    "subtitle": "subtitles.cardistry_deck.card_curtain",
+    "sounds": [
+      "cardistry_deck:card_curtain_1",
+      "cardistry_deck:card_curtain_2"
+    ]
+  },
+  "card_anaconda": {
+    "subtitle": "subtitles.cardistry_deck.card_anaconda",
+    "sounds": [
+      "cardistry_deck:card_anaconda_1",
+      "cardistry_deck:card_anaconda_2"
+    ]
+  },
+  "card_burst": {
+    "subtitle": "subtitles.cardistry_deck.card_burst",
+    "sounds": [
+      "cardistry_deck:card_burst_1",
+      "cardistry_deck:card_burst_2",
+      "cardistry_deck:card_burst_3"
+    ]
+  }
+}

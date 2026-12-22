@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "cardistry_deck:cardistry_deck"
+    },
+    "title": {
+      "translate": "advancement.cardistry_deck.first_deck"
+    },
+    "description": {
+      "translate": "advancement.cardistry_deck.first_deck.desc"
+    },
+    "background": "minecraft:textures/block/polished_blackstone.png",
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_cube": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cardistry_deck:cardistry_deck"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package com.magdrive_twist.client.render;
 
+import com.cardistry_deck.CardistryDeckMod;
 import com.magdrive_twist.MagDriveTwistMod;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
@@ -11,6 +12,7 @@ import org.joml.Matrix4f;
 /** 메시를 게임 버퍼로 보낸다. 정점이 많아서 행렬 곱을 직접 풀어 쓴다. */
 public final class GamePainter implements Painter {
 	public static final Identifier CUBE = MagDriveTwistMod.id("textures/entity/cube.png"), GLOSS = MagDriveTwistMod.id("textures/entity/gloss.png");
+	private static final Identifier CARD_FACE = card("cards_face"), CARD_BACK = card("cards_back"), CARD_FACE_FAR = card("cards_face_far"), CARD_BACK_FAR = card("cards_back_far");
 	private final VertexConsumerProvider consumers;
 	private final int light, overlay;
 	private final Identifier skin;
@@ -33,13 +35,31 @@ public final class GamePainter implements Painter {
 		this.shine = 0.12f + 0.88f * level * level;
 	}
 
+	private static Identifier card(String name) {
+		return CardistryDeckMod.id("textures/entity/" + name + ".png");
+	}
+
+	/** 카드는 앞뒤가 같은 자리에 겹쳐 있으므로 뒷면을 그리지 않는 층을 써야 서로 싸우지 않는다. */
+	private RenderLayer layer(Texture texture) {
+		return switch (texture) {
+			case GLOSS -> RenderLayer.getEyes(GLOSS);
+			case SKIN -> RenderLayer.getEntityCutoutNoCull(skin);
+			case CUBE -> RenderLayer.getEntityCutoutNoCull(CUBE);
+			case CARD_FACE -> RenderLayer.getEntityCutout(CARD_FACE);
+			case CARD_BACK -> RenderLayer.getEntityCutout(CARD_BACK);
+			case CARD_FACE_FAR -> RenderLayer.getEntityCutout(CARD_FACE_FAR);
+			case CARD_BACK_FAR -> RenderLayer.getEntityCutout(CARD_BACK_FAR);
+		};
+	}
+
 	@Override
 	public void draw(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
 		if (mesh.isEmpty()) {
 			return;
 		}
 		boolean gloss = texture == Texture.GLOSS, glow = texture == Texture.CUBE && power > 0f;
-		VertexConsumer out = consumers.getBuffer(gloss ? RenderLayer.getEyes(GLOSS) : RenderLayer.getEntityCutoutNoCull(texture == Texture.SKIN ? skin : CUBE));
+		boolean card = !gloss && texture != Texture.CUBE && texture != Texture.SKIN;
+		VertexConsumer out = consumers.getBuffer(layer(texture));
 		float scale = (float) Math.sqrt(m.m00() * m.m00() + m.m01() * m.m01() + m.m02() * m.m02());
 		if (scale < 1.0e-6f) {
 			return;
@@ -47,6 +67,10 @@ public final class GamePainter implements Painter {
 		float inv = 1f / scale;
 		float a00 = m.m00(), a01 = m.m01(), a02 = m.m02(), a10 = m.m10(), a11 = m.m11(), a12 = m.m12(), a20 = m.m20(), a21 = m.m21(), a22 = m.m22(), a30 = m.m30(), a31 = m.m31(), a32 = m.m32();
 		int at = glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;
+		if (card && power > 0f) {
+			// 카드는 색을 지키고 받는 빛만 올린다
+			at = LightmapTextureManager.pack(Math.max(LightmapTextureManager.getBlockLightCoordinates(light), Math.min(15, Math.round(power * 20))), LightmapTextureManager.getSkyLightCoordinates(light));
+		}
 		float strength = gloss ? power * shine : glow ? 0.45f + 0.55f * power : 1f;
 		float r = (tint >> 16 & 255) / 255f * strength, g = (tint >> 8 & 255) / 255f * strength, b = (tint & 255) / 255f * strength;
 		float[] d = mesh.data;

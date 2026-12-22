@@ -65,7 +65,16 @@ public final class HandDrawer {
 		painter.draw(mesh, base, Painter.Texture.SKIN, 0xFFFFFF, 0f);
 	}
 
-	private void forearm(Vector3f end, Vector3f away, Vector3f across, Vector3f up, float width, int hand, boolean slim, boolean sleeve) {
+	/** 다른 무기(카드 덱)의 손도 같은 팔과 손가락으로 그린다. begin → forearm, finger → end 순서로 부른다. */
+	public void begin() {
+		mesh.vertices = 0;
+	}
+
+	public void end(Painter painter, Matrix4f base) {
+		painter.draw(mesh, base, Painter.Texture.SKIN, 0xFFFFFF, 0f);
+	}
+
+	public void forearm(Vector3f end, Vector3f away, Vector3f across, Vector3f up, float width, int hand, boolean slim, boolean sleeve) {
 		float w = width / 2 + (sleeve ? 0.09f : 0f), d = 2 * PX + (sleeve ? 0.09f : 0f), front = sleeve ? -0.09f : 0f;
 		int px = slim ? 3 : 4, u0 = hand == 0 ? 40 : sleeve ? 48 : 32, v0 = hand == 0 ? (sleeve ? 32 : 16) : 48;
 		// 몸쪽으로 두 번째 토막을 거꾸로 이어 화면 끝까지 닿게 한다
@@ -117,7 +126,7 @@ public final class HandDrawer {
 	}
 
 	/** 두 마디 손가락. 뿌리와 끝이 정해지면 가운데 관절을 pole 쪽으로 굽힌다. */
-	private void finger(Vector3f root, Vector3f tip, Vector3f pole, float l1, float l2, float r, int index, int hand, boolean slim) {
+	public void finger(Vector3f root, Vector3f tip, Vector3f pole, float l1, float l2, float r, int index, int hand, boolean slim) {
 		Vector3f line = new Vector3f(tip).sub(root);
 		float dist = Math.max(0.2f, line.length());
 		line.div(dist);
@@ -136,7 +145,7 @@ public final class HandDrawer {
 			u = (hand == 0 ? 44 : 36) + 1.5f;
 			v += 0.6f;
 		}
-		segment(root, joint, r * 1.12f, r * 1.02f, u, v - 1.5f, v, false);
+		segment(root, joint, r * 1.12f, r * 1.02f, u, v - 1.5f, v, true);
 		segment(joint, tip, r * 1.02f, r * 0.86f, u, v, v + 1.0f, true);
 	}
 
