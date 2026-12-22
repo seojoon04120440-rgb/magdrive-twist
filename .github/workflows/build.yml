@@ -33,7 +33,7 @@ jobs:
           unzip -l build/libs/magdrive_twist-*.jar | tail -1
       # 개발 가지에서 커밋 글에 [shots] 가 있을 때만 게임을 켜서 화면을 찍는다
       - name: client screenshots
-        if: github.ref == 'refs/heads/dev' && contains(github.event.head_commit.message, '[shots]')
+        if: (success() || failure()) && github.ref == 'refs/heads/dev' && contains(github.event.head_commit.message, '[shots]')
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |

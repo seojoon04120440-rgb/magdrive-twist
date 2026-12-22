@@ -199,7 +199,11 @@ public final class Magnetics {
 			return true;
 		}
 		Vec3d after = push.multiply(1 - res);
-		if (hitstop <= 0 || target instanceof PlayerEntity) {
+		Freeze frozen = FROZEN.get(target);
+		if (hitstop <= 0 && frozen != null) {
+			// 이미 히트스톱에 걸려 있으면 풀릴 때 받을 힘을 이것으로 바꾼다 (엣지 반발이 견인에 덮이지 않게)
+			FROZEN.put(target, new Freeze(frozen.ticks, after));
+		} else if (hitstop <= 0 || target instanceof PlayerEntity) {
 			setMotion(target, after);
 		} else {
 			setMotion(target, Vec3d.ZERO);
