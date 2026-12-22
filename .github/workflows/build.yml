@@ -52,6 +52,8 @@ jobs:
           curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.20.1/0.17.2/1.0.1/server/jar
           url() { curl -sf -G "https://api.modrinth.com/v2/project/$1/version" --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["fabric"]' | jq -r '.[0].files[] | select(.primary) | .url'; }
           for p in create-fabric fabric-api; do u=$(url $p); echo "$p $u" >> ../../create.log; curl -sfL -O --output-dir mods "$u"; done
+          # 배포용 Fabric API 에는 테스트 모듈이 빠져 있다
+          cp "$(find ~/.gradle/caches/modules-2 -name 'fabric-gametest-api-v1-*.jar' ! -name '*sources*' | head -1)" mods/
           cp ../libs/magdrive_twist-*.jar ../testlibs/*-test.jar mods/; ls -la mods >> ../../create.log
           timeout 400 java -Xmx3G -Dfabric-api.gametest -jar server.jar nogui >> ../../create.log 2>&1 || true
           grep -E "magdrive|\[test\]|GAME TESTS|tests? (passed|failed)" ../../create.log | head -40
