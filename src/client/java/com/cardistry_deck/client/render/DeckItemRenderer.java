@@ -42,7 +42,7 @@ public final class DeckItemRenderer implements BuiltinItemRendererRegistry.Dynam
 
 	/** 덱 한 벌 뒤로 에이스와 킹이 부채처럼 나와 있는 모양. */
 	public static void icon(Painter painter, Matrix4f m, int skin, boolean far) {
-		MESH.clear();
+		MESH.reset();
 		int[] cards = {0, 25, 37};
 		for (int i = 0; i < 3; i++) {
 			MESH.card(new Matrix4f().translate(-0.15f, -0.25f, -0.32f - i * 0.05f).translate(0, -1.5f, 0).rotateZ((float) Math.toRadians(-24 - i * 19)).translate(0, 1.5f, 0).rotateY((float) Math.PI), cards[i], skin, 0f, true, 1f);

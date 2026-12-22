@@ -95,6 +95,9 @@ public final class DeckHud {
 		}
 		// 핫바 오른쪽 배지
 		float bx = context.getScaledWindowWidth() / 2f + 97f, by = context.getScaledWindowHeight() - 21f;
+		if (player.getMainArm() == net.minecraft.util.Arm.LEFT && !player.getOffHandStack().isEmpty()) {
+			bx += 29f; // 왼손잡이는 보조 손 칸이 오른쪽에 있다
+		}
 		Shapes2D.panel(context, bx, by, 34f, 19f, 3f, 0xA0181B21, 0xA00D0F13);
 		for (int i = 0; i < DeckConfig.TENSION_MAX; i++) {
 			float h = 3f + i * 1.7f;

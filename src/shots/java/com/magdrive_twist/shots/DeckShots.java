@@ -159,7 +159,7 @@ final class DeckShots {
 			c.options.attackKey.setPressed(true);
 			c.options.useKey.setPressed(true);
 		});
-		r.at(1062, c -> r.record(24, "17_survival"));
+		r.at(1130, c -> r.record(24, "17_survival"));
 		for (int t = 1030; t <= 1230; t += 20) {
 			int at = t;
 			r.at(t + 1, c -> System.out.println("[shots] survival t=" + at + " health=" + serverPlayer(c).getHealth() + " food=" + serverPlayer(c).getHungerManager().getFoodLevel() + " bread=" + serverPlayer(c).getOffHandStack().getCount()));

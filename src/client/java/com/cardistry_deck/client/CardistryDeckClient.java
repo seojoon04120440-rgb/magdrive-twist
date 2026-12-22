@@ -134,10 +134,10 @@ public class CardistryDeckClient implements ClientModInitializer {
 		return true;
 	}
 
-	/** 우클릭이 상자나 문에 쓰이지 않고 덱까지 왔을 때만 불린다. 누르고 있으면 바닐라가 4틱마다 다시 부른다. */
+	/** 우클릭이 상자나 문에 쓰이지 않고 덱까지 왔을 때만 불린다. 누르고 있으면 바닐라가 4틱마다 다시 부른다. 좌클릭을 함께 누르고 있으면 콤보가 먼저다. */
 	private static void requestSpring() {
 		MinecraftClient client = MinecraftClient.getInstance();
-		if (client.player != null && !client.player.isSpectator() && !ClientDeck.of(client.player).flourishing() && ClientCube.now() >= nextSwing - 3f) {
+		if (client.player != null && !client.options.attackKey.isPressed() && !client.player.isSpectator() && !ClientDeck.of(client.player).flourishing() && ClientCube.now() >= nextSwing - 3f) {
 			springHeld = true;
 			ClientPlayNetworking.send(ModPackets.SPRING, hold(true));
 		}

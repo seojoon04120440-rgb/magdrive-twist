@@ -17,7 +17,7 @@ public final class DeckDrawer {
 	}
 
 	public static void draw(Painter painter, Matrix4f base, DeckRig r) {
-		MESH.clear();
+		MESH.reset();
 		build(r);
 		flush(painter, base, MESH, r.skin, r.far, r.glow);
 	}

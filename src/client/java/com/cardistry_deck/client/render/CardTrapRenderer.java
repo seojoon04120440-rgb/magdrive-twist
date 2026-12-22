@@ -27,7 +27,7 @@ public final class CardTrapRenderer extends EntityRenderer<CardTrapEntity> {
 		if (rise <= 0f) {
 			return;
 		}
-		MESH.clear();
+		MESH.reset();
 		for (int i = 0; i < 7; i++) {
 			float turn = (float) Math.toRadians(trap.getYaw()) + i * 0.8976f, out = 0.30f + 0.26f * (i * 5 % 7) / 7f, lean = 0.45f + 0.10f * (i % 3);
 			Matrix4f m = new Matrix4f().rotateY(turn).translate(0, 0, out).rotateX(lean).translate(0, (rise - 0.55f) * 0.34f, 0).rotateZ((i % 3 - 1) * 0.35f).rotateY(i % 2 == 0 ? 0 : (float) Math.PI).scale(0.115f);

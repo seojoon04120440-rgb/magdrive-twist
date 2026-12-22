@@ -41,6 +41,10 @@ public final class CardFx {
 	private static final Random RANDOM = Random.create();
 	private static final CardMesh MESH = new CardMesh();
 
+	static {
+		MESH.clear = 1.1f;
+	}
+
 	private static final List<Effect> EFFECTS = new ArrayList<>();
 	private static final List<Loose> LOOSE = new ArrayList<>();
 
@@ -218,7 +222,7 @@ public final class CardFx {
 				}
 				float angle = (float) Math.toRadians(-MathHelper.lerp(t, from, to)), r = reach * (0.62f + 0.38f * hash(i * 3 + skin)) - 0.35f;
 				float size = INCH * 1.25f * fade * (1f - 0.45f * behind);
-				Matrix4f m = new Matrix4f().translate(o).mul(frame).rotateY(angle).translate(0, (hash(i + 7) - 0.5f) * 0.30f, r).rotateX((float) Math.PI / 2).rotateZ(age * 1.1f + i).rotateX(0.5f * (hash(i + 1) - 0.5f)).scale(size);
+				Matrix4f m = new Matrix4f().translate(o).mul(frame).rotateY(angle).translate(0, (hash(i + 7) - 0.5f) * 0.30f, r).rotateX((i % 3 == 0 ? 0.5f : -0.5f) * (float) Math.PI).rotateZ(age * 1.1f + i).rotateX(0.5f * (hash(i + 1) - 0.5f)).scale(size);
 				mesh.card(m, i * 7 + 3, skin, 0.08f, false, 1f);
 			}
 		}, (g, o, age) -> {
@@ -257,7 +261,7 @@ public final class CardFx {
 			float t = ease(age / 7f), fade = MathHelper.clamp((life - age) / 4f, 0f, 1f);
 			for (int i = 0; i < count; i++) {
 				float angle = (float) (Math.PI * 2 * i / count) + (i % 2) * 0.05f, r = 0.7f + (radius - 0.9f) * t * (0.82f + 0.18f * hash(i));
-				Matrix4f m = new Matrix4f().translate(o).rotateY(angle).translate(0, 0.35f * (hash(i + 3) - 0.5f) + 0.20f * (float) Math.sin(t * Math.PI), r).rotateX((float) Math.PI / 2 - 0.15f).rotateZ(age * 1.4f + i).scale(INCH * 1.2f * fade);
+				Matrix4f m = new Matrix4f().translate(o).rotateY(angle).translate(0, 0.35f * (hash(i + 3) - 0.5f) + 0.20f * (float) Math.sin(t * Math.PI), r).rotateX((i % 3 == 0 ? 0.5f : -0.5f) * (float) Math.PI - 0.15f).rotateZ(age * 1.4f + i).scale(INCH * 1.2f * fade);
 				mesh.card(m, i * 5, skin, 0.08f, false, 1f);
 			}
 			// 앞으로 날아가는 두 장
@@ -345,7 +349,7 @@ public final class CardFx {
 						continue;
 					}
 					float angle = (float) Math.toRadians(-yaw + side * 92f + (row % 2) * 4f), wave = (float) Math.sin(age * 0.9f - Math.abs(side) * 4f + row) * 0.12f;
-					Matrix4f m = new Matrix4f().translate(o).rotateY(angle).translate(0, 0.28f + row * 0.52f, r + wave).rotateX(-0.10f + wave).rotateZ(side * -0.25f).scale(INCH * 1.42f * fade * (0.6f + 0.4f * open));
+					Matrix4f m = new Matrix4f().translate(o).rotateY(angle).translate(0, 0.28f + row * 0.52f, r + wave).rotateX(-0.10f + wave).rotateZ(side * -0.25f).rotateY((row + i) % 2 == 0 ? 0f : (float) Math.PI).scale(INCH * 1.42f * fade * (0.6f + 0.4f * open));
 					mesh.card(m, row * 13 + i, skin, 0.05f, false, 1f);
 				}
 			}
@@ -597,22 +601,19 @@ public final class CardFx {
 			if (at == null) {
 				continue;
 			}
-			MESH.clear();
+			MESH.reset();
 			e.cards.add(MESH, relative(at, camera), now - e.born);
 			flush(context, consumers, view, at.add(0, 0.6, 0), e.skin, camera, 0.35f);
 		}
 		for (int skin = 0; skin < DeckConfig.SKINS; skin++) {
 			Vec3d any = null;
-			MESH.clear();
+			MESH.reset();
 			for (Loose l : LOOSE) {
 				if (l.skin != skin) {
 					continue;
 				}
 				Vec3d p = l.prev.lerp(l.pos, delta);
 				Vector3f at = relative(p, camera);
-				if (at.length() < 0.9f) {
-					continue; // 1인칭에서 눈앞을 가리지 않게
-				}
 				float age = l.age + delta, shrink = MathHelper.clamp((l.life - age) / 6f, 0f, 1f);
 				Matrix4f m = new Matrix4f().translate(at);
 				if (l.rested) {

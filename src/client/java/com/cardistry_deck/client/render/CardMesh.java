@@ -21,16 +21,29 @@ public final class CardMesh {
 	private final Matrix4f at = new Matrix4f();
 	private final Vector3f p = new Vector3f(), n = new Vector3f();
 	private float scale;
+	/** 원점(카메라)에서 이만큼 안에 있는 카드는 작아지다 사라진다. 월드 효과가 1인칭 시야를 가리지 않게 한다. 0 = 끔. */
+	public float clear;
 
-	public void clear() {
+	public void reset() {
 		faces.vertices = 0;
 		backs.vertices = 0;
 	}
 
 	/** 행렬이 균일 배율이라고 보고 법선 길이만 맞춘다. */
-	private void frame(Matrix4f m) {
+	private boolean frame(Matrix4f m) {
 		at.set(m);
+		if (clear > 0f) {
+			float size = (float) Math.sqrt(m.m00() * m.m00() + m.m01() * m.m01() + m.m02() * m.m02());
+			// 큰 카드일수록 멀리서부터 비킨다
+			float from = clear + size * 3f, d = (float) Math.sqrt(m.m30() * m.m30() + m.m31() * m.m31() + m.m32() * m.m32());
+			if (d <= from) {
+				return false;
+			}
+			at.scale(Math.min(1f, (d - from) / 0.7f));
+			m = at;
+		}
 		scale = 1f / (float) Math.sqrt(m.m00() * m.m00() + m.m01() * m.m01() + m.m02() * m.m02());
+		return true;
 	}
 
 	private static float[][] rows(boolean fine, float bend) {
@@ -94,7 +107,9 @@ public final class CardMesh {
 
 	/** 카드 한 장. id = 0~51 (무늬 × 13 + 숫자). */
 	public void card(Matrix4f m, int id, int skin, float bend, boolean fine, float shade) {
-		frame(m);
+		if (!frame(m)) {
+			return;
+		}
 		sheet(false, Math.floorMod(id, 52), 0f, bend, 0f, fine, shade);
 		sheet(true, skin, 0f, bend, 0f, fine, shade);
 	}
@@ -108,7 +123,9 @@ public final class CardMesh {
 		if (count <= 0) {
 			return;
 		}
-		frame(m);
+		if (!frame(m)) {
+			return;
+		}
 		float half = count * THICK / 2;
 		sheet(true, skin, half, bend, shear, fine, 1f);
 		sheet(false, Math.floorMod(bottom, 52), -half, bend, shear, fine, 1f);

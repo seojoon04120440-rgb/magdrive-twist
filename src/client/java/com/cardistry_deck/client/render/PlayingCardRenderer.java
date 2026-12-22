@@ -29,7 +29,7 @@ public final class PlayingCardRenderer extends EntityRenderer<PlayingCardEntity>
 
 	@Override
 	public void render(PlayingCardEntity card, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
-		if (card.isInvisible() || card.age < 1) {
+		if (card.isInvisible() || card.age < 1 || card.squaredDistanceTo(dispatcher.camera.getPos()) < 2.4) {
 			return;
 		}
 		float age = card.age + delta;
@@ -37,7 +37,7 @@ public final class PlayingCardRenderer extends EntityRenderer<PlayingCardEntity>
 		Vector3f back = new Vector3f((float) -v.x, (float) -v.y, (float) -v.z);
 		float heading = (float) MathHelper.atan2(v.x, v.z), climb = (float) -MathHelper.atan2(v.y, v.horizontalLength()), tilt = (card.getId() * 53 % 100) / 100f * 2.4f - 1.2f;
 		Matrix4f base = new Matrix4f(matrices.peek().getPositionMatrix());
-		MESH.clear();
+		MESH.reset();
 		for (int ghost = 0; ghost < 3; ghost++) {
 			float late = ghost * 0.32f, size = INCH * (1f - 0.24f * ghost);
 			// 원반처럼 눕혀서 제자리 축으로 돌린다

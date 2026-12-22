@@ -244,15 +244,15 @@ public final class DeckCustomScreen extends Screen {
 		DiffuseLighting.enableGuiDepthLighting();
 		for (int i = 0; i < DeckConfig.SKINS; i++) {
 			context.getMatrices().push();
-			context.getMatrices().translate(left + FIRST + (i + 0.5f) * SLOT, top + CARD_TOP + 52 - lift[i] * 3f, 150);
-			float size = 19.5f + 2.0f * lift[i];
+			context.getMatrices().translate(left + FIRST + (i + 0.5f) * SLOT, top + CARD_TOP + 47 - lift[i] * 1f, 150);
+			float size = 17.5f + 0.8f * lift[i];
 			context.getMatrices().scale(size, -size, size);
 			boolean on = i == data.backDesign;
-			float fan = 26f * smooth(MathHelper.clamp((lift[i] - 0.6f) / 0.4f, 0, 1));
+			float fan = 13f * smooth(MathHelper.clamp((lift[i] - 0.6f) / 0.4f, 0, 1));
 			Matrix4f m = new Matrix4f(context.getMatrices().peek().getPositionMatrix()).rotateX(-0.20f).rotateY(turn[i] + (on ? 0.30f * (float) Math.sin(clock * 1.1f) : -0.25f));
-			MESH.clear();
+			MESH.reset();
 			for (int k = 0; k < 4 && fan > 0.5f; k++) {
-				MESH.card(new Matrix4f().translate(0, -0.2f, -0.50f - k * 0.06f).translate(0, -1.5f, 0).rotateZ((float) Math.toRadians(-fan * (k - 1.5f) * 0.9f)).translate(0, 1.5f + 0.35f * fan / 26f, 0).rotateY((float) Math.PI), new int[] {0, 12, 37, 50}[k], i, 0f, true, 0.95f);
+				MESH.card(new Matrix4f().translate(0, -0.2f, -0.50f - k * 0.06f).translate(0, -1.5f, 0).rotateZ((float) Math.toRadians(-fan * (k - 1.5f) * 0.9f)).translate(0, 1.5f + 0.45f * fan / 13f, 0).rotateY((float) Math.PI), new int[] {0, 12, 37, 50}[k], i, 0f, true, 0.95f);
 			}
 			MESH.packet(new Matrix4f().translate(0, -0.15f, 0), 52, 12, i, 0f, 0.06f, true);
 			DeckDrawer.flush(painter(context), m, MESH, i, false, 0f);
@@ -267,7 +267,7 @@ public final class DeckCustomScreen extends Screen {
 		context.getMatrices().translate(notch(3), top + 184, 150);
 		context.getMatrices().scale(15.5f, -15.5f, 15.5f);
 		Matrix4f m = new Matrix4f(context.getMatrices().peek().getPositionMatrix()).rotateX(0.55f).rotateZ((float) Math.PI / 2);
-		MESH.clear();
+		MESH.reset();
 		float curve = -(0.02f + 0.085f * bend) + wobble * 0.10f;
 		for (int i = 0; i < 9; i++) {
 			MESH.card(new Matrix4f().translate(0, 0, -0.10f * i + 0.4f), i * 4, data.backDesign, curve * (1f - 0.05f * i), true, 1f - 0.04f * i);

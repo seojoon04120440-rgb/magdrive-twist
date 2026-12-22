@@ -96,8 +96,8 @@ public final class CardMotions {
 				.hand(0.05f, p -> p.set(SPLIT, 0.5f).right(0.16f, -0.20f, -0.80f, -30, -10, -14).left(-0.16f, -0.22f, -0.80f, -30, 10, 14))
 				.hand(0.10f, p -> p.right(-0.02f, -0.10f, -0.78f, -20, 0, 70).left(0.02f, -0.24f, -0.80f, -30, 0, -20))
 				.hand(0.14f, p -> p.right(0.17f, -0.10f, -0.84f, -14, -6, -30).left(-0.17f, -0.10f, -0.84f, -14, 6, 30).grips(FAN, FAN))
-				.hand(0.20f, p -> p.right(0.30f, -0.17f, -0.86f, -10, -20, -30).left(-0.30f, -0.17f, -0.86f, -10, 20, 30).set(SYBIL, 1).set(GLOW, 0.5f).set(SCALE, 0.80f))
-				.hand(0.46f, p -> p.right(0.33f, -0.15f, -0.92f, -6, -20, -38).left(-0.33f, -0.15f, -0.92f, -6, 20, 38));
+				.hand(0.20f, p -> p.right(0.30f, -0.22f, -0.86f, -10, -20, -30).left(-0.30f, -0.22f, -0.86f, -10, 20, 30).set(SYBIL, 1).set(GLOW, 0.5f).set(SCALE, 0.80f))
+				.hand(0.46f, p -> p.right(0.33f, -0.21f, -0.92f, -6, -20, -38).left(-0.33f, -0.21f, -0.92f, -6, 20, 38));
 		m.body(0.05f, p -> p.set(SPLIT, 0.5f).right(4f, -4f, -9f, -30, -10, -14).left(-4f, -4.5f, -9f, -30, 10, 14))
 				.body(0.10f, p -> p.right(-1f, -2f, -8f, -20, 0, 70).left(1f, -6f, -8f, -30, 0, -20).torso(0.15f, 0, 0))
 				.body(0.20f, p -> p.right(7f, -1f, -9.5f, -5, -8, -40).left(-7f, -1f, -9.5f, -5, 8, 40).grips(FAN, FAN).set(SYBIL, 1).set(SCALE, 1.25f).set(GLOW, 0.8f).torso(0, -0.10f, 0).set(LIFT, 0.10f))
