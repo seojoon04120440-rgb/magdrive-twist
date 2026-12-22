@@ -49,7 +49,7 @@ jobs:
         run: |
           ./gradlew remapTestJar --stacktrace > create.log 2>&1 || tail -40 create.log
           mkdir -p build/prod/mods && cd build/prod
-          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.20.1/0.16.10/1.0.1/server/jar
+          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.20.1/0.17.2/1.0.1/server/jar
           url() { curl -sf -G "https://api.modrinth.com/v2/project/$1/version" --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["fabric"]' | jq -r '.[0].files[] | select(.primary) | .url'; }
           for p in create-fabric fabric-api; do u=$(url $p); echo "$p $u" >> ../../create.log; curl -sfL -O --output-dir mods "$u"; done
           cp ../libs/magdrive_twist-*.jar ../testlibs/*-test.jar mods/; ls -la mods >> ../../create.log

@@ -103,7 +103,7 @@ public final class CubeHud {
 			Shapes2D.panel(context, x - s, y - s, s * 2, s * 2, 0.6f, next ? 0xFFFFFFFF : 0x90788290, next ? 0xFFD5E2F0 : 0x90788290);
 		}
 		// 룩어헤드: 조준점을 감싸는 노란 고리가 차오른다
-		float look = d.lookAheadBonus ? 1f : player.isUsingItem() ? MathHelper.clamp((player.getItemUseTime() + tickDelta) / TwistConfig.LOOK_AHEAD_HOLD, 0f, 1f) : 0f;
+		float look = d.lookAheadBonus ? 1f : player.isUsingItem() && player.getActiveItem().getItem() instanceof MagDriveCubeItem ? MathHelper.clamp((player.getItemUseTime() + tickDelta) / TwistConfig.LOOK_AHEAD_HOLD, 0f, 1f) : 0f;
 		if (look > 0f && !solving) {
 			Shapes2D.arc(context, cx, cy, 8.4f, 9.6f, 0, 360f * look, Shapes2D.alpha(0xFFD21E, d.lookAheadBonus ? 0.65f + 0.35f * pulse : 0.7f));
 		}

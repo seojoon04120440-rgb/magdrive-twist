@@ -204,6 +204,7 @@ public class TwistGameTest implements FabricGameTest {
 			check(context, player, hurt(foe) && !hurt(pig), "a sweep should spare livestock that is not aimed at");
 			foe.discard();
 			pig.refreshPositionAndAngles(foe.getX(), pig.getY(), foe.getZ(), 0, 0);
+			player.setPitch(28);
 		});
 		context.waitAndRun(16, () -> TwistCombat.twist(player));
 		context.waitAndRun(21, () -> {
