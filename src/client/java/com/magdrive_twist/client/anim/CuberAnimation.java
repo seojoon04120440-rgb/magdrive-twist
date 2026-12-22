@@ -51,7 +51,7 @@ public final class CuberAnimation implements IAnimation {
 			case "head" -> rotation ? new Vec3f(value0.getX() + cube.pose().get(Pose.HEAD_PITCH) * w, value0.getY(), value0.getZ()) : value0;
 			case "torso" -> rotation ? mix(value0, s.torso, 0, w) : value0;
 			case "rightArm" -> mix(value0, s.right, rotation ? 3 : 0, w);
-			case "leftArm" -> mix(value0, s.left, rotation ? 3 : 0, w);
+			case "leftArm" -> mix(value0, s.left, rotation ? 3 : 0, w * cube.leftWeight);
 			case "rightLeg" -> rotation ? mix(value0, s.rightLeg, 0, cube.legWeight) : value0;
 			case "leftLeg" -> rotation ? mix(value0, s.leftLeg, 0, cube.legWeight) : value0;
 			default -> value0;

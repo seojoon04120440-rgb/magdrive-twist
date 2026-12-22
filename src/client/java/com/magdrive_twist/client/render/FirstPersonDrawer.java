@@ -13,7 +13,7 @@ public final class FirstPersonDrawer {
 	}
 
 	/** @param view 화면 좌표계. mirror = 왼손잡이면 큐브 자리만 좌우로 옮긴다 */
-	public static void draw(Painter painter, Matrix4f view, HandPose pose, CubeLook look, Fingers fingers, boolean slim, boolean leftHand, boolean mirror) {
+	public static void draw(Painter painter, Matrix4f view, HandPose pose, CubeLook look, Fingers fingers, boolean slim, boolean showHands, boolean bothHands, boolean mirror) {
 		float side = mirror ? -1f : 1f;
 		float[] v = pose.v;
 		Matrix4f base = new Matrix4f(view).translate(v[HandPose.X] * side, v[HandPose.Y], v[HandPose.Z])
@@ -24,10 +24,10 @@ public final class FirstPersonDrawer {
 		CubeDrawer.draw(painter, base, look);
 
 		Matrix4f toCube = new Matrix4f(base).invert().mul(view);
-		for (int hand = 0; hand < 2; hand++) {
+		for (int hand = 0; showHands && hand < 2; hand++) {
 			boolean main = hand == 0 != mirror;
 			float out = v[main ? HandPose.RIGHT_OUT : HandPose.LEFT_OUT];
-			if (!main && !leftHand || out > 0.97f) {
+			if (!main && !bothHands || out > 0.97f) {
 				continue;
 			}
 			float at = hand == 0 ? 1f : -1f;

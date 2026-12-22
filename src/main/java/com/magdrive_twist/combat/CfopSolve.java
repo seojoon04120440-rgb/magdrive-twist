@@ -48,7 +48,8 @@ final class CfopSolve {
 	}
 
 	private List<LivingEntity> targets(ServerPlayerEntity player, int stage) {
-		return Magnetics.around(player, center, radius(stage), 5, false);
+		// 바닥 아래 동굴이나 벽 뒤의 몹까지 끌어오지 않게 보이는 적만
+		return Magnetics.around(player, center, radius(stage), 5, true);
 	}
 
 	/** @return 끝났으면 true */
@@ -81,6 +82,9 @@ final class CfopSolve {
 			TwistCombat.sound(player, ModSounds.CFOP_CROSS, 1.1f, 1f);
 		}
 		List<LivingEntity> targets = targets(player, CfopTimeline.CROSS);
+		if (tick == 1 || tick == CfopTimeline.CROSS_HIT) {
+			Magnetics.lockAll(player, targets, TwistConfig.CFOP_LOCK);
+		}
 		Vec3d ahead = Vec3d.fromPolar(0, yaw), side = ahead.rotateY((float) (-Math.PI / 2));
 		for (LivingEntity target : targets) {
 			Vec3d d = target.getPos().subtract(center);
@@ -201,6 +205,9 @@ final class CfopSolve {
 			double near = 1 - Math.min(1, Magnetics.flatDistance(center, target) / radius(CfopTimeline.PLL)) * 0.35;
 			Vec3d push = Magnetics.away(center, target, Magnetics.flatLook(player)).multiply(TwistConfig.BURST_KNOCKBACK * near).add(0, 0.5, 0);
 			Magnetics.strike(player, target, (float) (scaled(TwistConfig.BURST_DAMAGE, CfopTimeline.PLL) * near), 0.5f, push, 3);
+		}
+		if (!targets.isEmpty()) {
+			player.heal(TwistConfig.BURST_HEAL);
 		}
 		TwistCombat.fx(player, Fx.CFOP_BURST, center, lookAhead ? 1 : 0, targets.size(), Magnetics.centers(targets), true);
 		TwistCombat.sound(player, ModSounds.CFOP_BURST, 1.4f, 1f);

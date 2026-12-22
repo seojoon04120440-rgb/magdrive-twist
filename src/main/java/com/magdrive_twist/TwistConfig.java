@@ -23,7 +23,12 @@ public final class TwistConfig {
 	public static final float[] PULL = {0.22f, 0.36f, 0.54f};
 	public static final float[] PULL_RANGE = {0.8f, 1.6f, 2.6f};
 	/** 주 대상을 끌어다 세우는 거리. */
-	public static final double ALIGN_DISTANCE = 2.1;
+	public static final double ALIGN_DISTANCE = 2.3;
+	/** 자석 고정: 맞거나 끌려온 적은 가장 느린 공격 간격 + 이만큼 움직이지도 때리지도 못한다. 계속 때리면 풀리지 않는다. */
+	public static final int[] LOCK_EXTRA = {6, 12, 20};
+	public static final int CFOP_LOCK = 34;
+	/** 고정되지 않는 보스를 때리는 동안 받는 저항 효과의 길이. */
+	public static final int BOSS_GUARD_TICKS = 40;
 	public static final float PULSE_RADIUS = 3.6f, PULSE_KNOCKBACK = 0.85f, PULSE_DAMAGE = 2f;
 	public static final int BIND_TICKS = 16;
 
@@ -34,6 +39,13 @@ public final class TwistConfig {
 	public static final float SILK_CHAIN_RANGE = 4f, SILK_CHAIN_DAMAGE = 0.35f;
 	/** 드라이 상태에서 멈추지 않고 때리면 오르는 회전수 보너스(한 번에)와 한계. */
 	public static final float DRY_RPM_STEP = 0.03f, DRY_RPM_MAX = 0.24f;
+
+	// ---- 버티기 ----
+	/** 맞힌 스윙의 간격 1틱마다 회복하는 체력. 느린 텐션이 손해 보지 않게 시간에 비례한다. */
+	public static final float HEAL_PER_TICK = 0.035f, HEAL_EXTRA = 0.25f, HEAL_MAX_SCALE = 2f;
+	public static final float KILL_HEAL = 1f, BURST_HEAL = 6f;
+	public static final int KILL_FOOD = 1;
+	public static final float KILL_SATURATION = 0.5f;
 
 	// ---- 충전 ----
 	public static final int CHARGE_PER_HIT = 10, CHARGE_PER_EXTRA = 3, CHARGE_CAP = 22, CHARGE_PER_KILL = 6;

@@ -13,7 +13,9 @@ import com.magdrive_twist.cube.SolveScript;
 import com.magdrive_twist.item.TuningStats;
 import com.magdrive_twist.network.ModPackets.Fx;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -42,6 +44,8 @@ public final class TwistFx {
 	private static final List<Effect> EFFECTS = new ArrayList<>();
 	private static final List<Spark> SPARKS = new ArrayList<>();
 	private static final List<Shard> SHARDS = new ArrayList<>();
+	/** 자석에 고정된 몹 → {고정된 시각, 풀리는 시각}. */
+	private static final Map<Integer, float[]> HELD = new HashMap<>();
 
 	private TwistFx() {
 	}
@@ -71,6 +75,7 @@ public final class TwistFx {
 		EFFECTS.clear();
 		SPARKS.clear();
 		SHARDS.clear();
+		HELD.clear();
 	}
 
 	private static void add(float life, Drawing drawing) {
@@ -219,6 +224,36 @@ public final class TwistFx {
 		if (client.player != null) {
 			ScreenShake.add((float) (strength * MathHelper.clamp(1.4 - client.player.getPos().distanceTo(pos) * 0.06, 0, 1)));
 		}
+	}
+
+	public static void locked(int[] ids, int ticks) {
+		float now = ClientCube.now();
+		for (int id : ids) {
+			float[] old = HELD.get(id);
+			HELD.put(id, new float[] {old == null ? now : old[0], Math.max(now + ticks, old == null ? 0f : old[1])});
+		}
+	}
+
+	/** 고정 표시: 발밑과 허리에서 서로 반대로 도는 두 극의 사각 틀. 풀리기 직전에 깜박인다. */
+	private static void drawHeld(Glow g, Vec3d camera, float now, float delta) {
+		ClientWorld world = MinecraftClient.getInstance().world;
+		if (world == null) {
+			return;
+		}
+		HELD.forEach((id, time) -> {
+			Entity entity = world.getEntityById(id);
+			if (entity == null || !entity.isAlive() || now > time[1]) {
+				return;
+			}
+			float in = ease((now - time[0]) / 4f), left = time[1] - now;
+			float alpha = in * (left < 7f ? 0.35f + 0.35f * MathHelper.sin(now * 2.4f) : 0.7f), half = (entity.getWidth() * 0.62f + 0.18f) * (1.7f - 0.7f * in);
+			for (int i = 0; i < 2; i++) {
+				double turn = now * (i == 0 ? 0.07 : -0.07) + Math.PI / 4 * i;
+				Vector3f c = relative(entity.getLerpedPos(delta).add(0, i == 0 ? 0.06 : entity.getHeight() * 0.42, 0), camera);
+				Vector3f u = new Vector3f((float) Math.cos(turn) * half, 0, (float) Math.sin(turn) * half), v = new Vector3f(-(float) Math.sin(turn) * half, 0, (float) Math.cos(turn) * half);
+				g.tile(c, u, v, i == 0 ? CYAN : PINK, alpha, i == 0 ? alpha * 0.18f : 0f);
+			}
+		});
 	}
 
 	// ---- 효과 만들기 -------------------------------------------------------
@@ -545,6 +580,7 @@ public final class TwistFx {
 
 	public static void tick(ClientWorld world) {
 		float now = ClientCube.now();
+		HELD.entrySet().removeIf(e -> now > e.getValue()[1] || now < e.getValue()[0] - 2 || world.getEntityById(e.getKey()) == null);
 		EFFECTS.removeIf(e -> now - e.born > e.life + 1 || now < e.born - 2);
 		SPARKS.removeIf(s -> {
 			s.prev = s.pos;
@@ -570,7 +606,7 @@ public final class TwistFx {
 	// ---- 그리기 ------------------------------------------------------------
 
 	public static void render(WorldRenderContext context) {
-		if (EFFECTS.isEmpty() && SPARKS.isEmpty() && SHARDS.isEmpty()) {
+		if (HELD.isEmpty() && EFFECTS.isEmpty() && SPARKS.isEmpty() && SHARDS.isEmpty()) {
 			return;
 		}
 		VertexConsumerProvider.Immediate consumers = MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
@@ -603,6 +639,7 @@ public final class TwistFx {
 	}
 
 	private static void draw(Glow g, Vec3d camera, float now, float delta) {
+		drawHeld(g, camera, now, delta);
 		for (Effect e : List.copyOf(EFFECTS)) {
 			float age = now - e.born;
 			if (age >= 0 && age <= e.life) {

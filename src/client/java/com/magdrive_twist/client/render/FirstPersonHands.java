@@ -26,13 +26,10 @@ public final class FirstPersonHands {
 			// 궁극기는 늘 두 손으로 푼다. 평소에 왼손에 든 것이 있으면 한 손 솔빙이라 그대로 보인다
 			return cube.solving() || player.getOffHandStack().isEmpty();
 		}
-		if (player.isInvisible()) {
-			return true;
-		}
 		boolean bothHands = player.getOffHandStack().isEmpty() || cube.solving();
 		Matrix4f view = matrices.peek().getPositionMatrix();
 		FirstPersonDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, player.getSkinTexture()), new Matrix4f(view), cube.hands(), cube.look(true), cube.fingers,
-				"slim".equals(player.getModel()), bothHands, player.getMainArm() == Arm.LEFT);
+				"slim".equals(player.getModel()), !player.isInvisible(), bothHands, player.getMainArm() == Arm.LEFT);
 		return true;
 	}
 }

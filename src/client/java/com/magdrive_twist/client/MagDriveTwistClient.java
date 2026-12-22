@@ -69,6 +69,7 @@ public class MagDriveTwistClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(MagDriveTwistClient::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(MagDriveTwistClient::reset));
 		registerPackets();
+		registerLock();
 	}
 
 	private static void registerPackets() {
@@ -89,6 +90,17 @@ public class MagDriveTwistClient implements ClientModInitializer {
 			float yaw = buf.readFloat(), pitch = buf.readFloat(), a = buf.readFloat(), b = buf.readFloat();
 			List<Vec3d> points = readPoints(buf, pos);
 			client.execute(() -> TwistFx.play(fx, owner, pos, yaw, pitch, a, b, points));
+		});
+	}
+
+	private static void registerLock() {
+		ClientPlayNetworking.registerGlobalReceiver(ModPackets.LOCK, (client, handler, buf, sender) -> {
+			int ticks = buf.readVarInt(), count = buf.readVarInt();
+			int[] ids = new int[Math.min(count, 256)];
+			for (int i = 0; i < ids.length; i++) {
+				ids[i] = buf.readVarInt();
+			}
+			client.execute(() -> TwistFx.locked(ids, ticks));
 		});
 	}
 

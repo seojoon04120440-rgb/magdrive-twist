@@ -20,6 +20,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 
 /**
@@ -36,6 +37,8 @@ public final class ClientCube {
 	public final Fingers fingers = new Fingers();
 	/** 자세가 바닐라 위에 덮이는 정도 0~1. */
 	public float weight, legWeight;
+	/** 왼팔만의 비율. 왼손으로 먹거나 막을 때는 바닐라 동작에 맡긴다. */
+	public float leftWeight = 1f;
 
 	private float last = -1f;
 	/** 지금 보이는 풀이 진행 수. */
@@ -210,6 +213,8 @@ public final class ClientCube {
 		double dx = player.getX() - player.prevX, dz = player.getZ() - player.prevZ;
 		moving = approach(moving, dx * dx + dz * dz > 9.0e-4 || !player.isOnGround() ? 1f : 0f, dt * 0.2f);
 		legWeight = weight * (1f - moving) * (player.isInSneakingPose() || player.hasVehicle() ? 0f : 1f);
+		boolean leftBusy = !player.getOffHandStack().isEmpty() && motion == null || player.isUsingItem() && player.getActiveHand() == Hand.OFF_HAND;
+		leftWeight = approach(leftWeight, leftBusy ? 0f : 1f, dt * 0.25f);
 		boolean inspect = held && (player.isUsingItem() && player.getActiveItem().getItem() instanceof MagDriveCubeItem || MagDriveTwistClient.isTuning(player));
 		inspecting = approach(inspecting, inspect && motion == null ? 1f : 0f, dt * 0.16f);
 

@@ -42,7 +42,7 @@ public final class TuningScreen extends Screen {
 	private float tensionAngle, travelAngle, tensionSpeed, travelSpeed;
 	private float dragAngle, dragRest;
 	private float explode, cubeYaw = 35, cubePitch = 26, open;
-	private final float[] bars = new float[6];
+	private final float[] bars = new float[7];
 	private float shownDps, flash;
 	private long lastFrame = Util.getMeasuringTimeMs(), lastChange;
 
@@ -302,7 +302,7 @@ public final class TuningScreen extends Screen {
 	}
 
 	private static float[] fractions(TuningStats s) {
-		return new float[] {s.damage() / 14.5f, s.attacksPerSecond() / 5f, s.pierce() / 0.5f, s.hitstop() / 3f, s.range() / 5f, s.halfArc() / 120f};
+		return new float[] {s.damage() / 14.5f, s.attacksPerSecond() / 5f, s.pierce() / 0.5f, s.hitstop() / 3f, s.range() / 5f, s.halfArc() / 120f, s.lockTicks() / 45f};
 	}
 
 	/** 빗질한 금속: 각도에 따라 밝기가 두 번 오르내리는 결. */
@@ -369,13 +369,13 @@ public final class TuningScreen extends Screen {
 	}
 
 	private float barY(int i) {
-		return top + 110 + i * 14;
+		return top + 108 + i * 13.5f;
 	}
 
 	private void stats(DrawContext context, TuningStats s) {
 		float x = left + COLUMN + 38, w = 42;
 		float[] old = fractions(before);
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < 7; i++) {
 			float y = barY(i) + 2.5f;
 			Shapes2D.panel(context, x, y, w, 4, 2, 0xFF0B0D11, 0xFF0B0D11);
 			float f = MathHelper.clamp(bars[i], 0.03f, 1f);
@@ -454,9 +454,9 @@ public final class TuningScreen extends Screen {
 		if (Math.abs(change) > 0.05f) {
 			text(context, Text.literal(String.format("%+.1f", change)), control + 34, top + 94, change > 0 ? 0xFF6BE38A : 0xFFFF7A7A);
 		}
-		String[] values = {String.format("%.1f", s.damage()), String.format("%.1f/s", s.attacksPerSecond()), Math.round(s.pierce() * 100) + "%", String.format("%.2fs", s.hitstop() / 20f), String.format("%.1fm", s.range()), Math.round(s.halfArc() * 2) + "\u00b0"};
-		String[] keys = {"damage", "speed", "pierce", "hitstop", "range", "arc"};
-		for (int i = 0; i < 6; i++) {
+		String[] values = {String.format("%.1f", s.damage()), String.format("%.1f/s", s.attacksPerSecond()), Math.round(s.pierce() * 100) + "%", String.format("%.2fs", s.hitstop() / 20f), String.format("%.1fm", s.range()), Math.round(s.halfArc() * 2) + "\u00b0", String.format("%.1fs", s.lockTicks() / 20f)};
+		String[] keys = {"damage", "speed", "pierce", "hitstop", "range", "arc", "lock"};
+		for (int i = 0; i < 7; i++) {
 			text(context, Text.translatable("tuning.magdrive_twist." + keys[i]), x, barY(i), DIM);
 			text(context, Text.literal(values[i]), x + 84, barY(i), INK);
 		}

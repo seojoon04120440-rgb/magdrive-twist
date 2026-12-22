@@ -2,6 +2,7 @@ package com.magdrive_twist.combat;
 
 import com.magdrive_twist.MagDriveTwistMod;
 import com.magdrive_twist.TwistConfig;
+import com.magdrive_twist.network.ModPackets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -10,15 +11,23 @@ import java.util.Map;
 import net.minecraft.entity.DamageUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Tameable;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.boss.WitherEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.mob.Angerable;
+import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.entity.passive.GolemEntity;
 import net.minecraft.entity.passive.MerchantEntity;
-import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -33,6 +42,8 @@ import net.minecraft.world.RaycastContext;
 public final class Magnetics {
 	public static final RegistryKey<DamageType> TWIST_DAMAGE = RegistryKey.of(RegistryKeys.DAMAGE_TYPE, MagDriveTwistMod.id("twist"));
 	private static final Map<LivingEntity, Freeze> FROZEN = new HashMap<>();
+	/** 자석에 고정된 몹과 남은 틱. */
+	private static final Map<LivingEntity, Integer> LOCKED = new HashMap<>();
 
 	private static final class Freeze {
 		int ticks;
@@ -49,10 +60,60 @@ public final class Magnetics {
 
 	static void clear() {
 		FROZEN.clear();
+		LOCKED.clear();
+	}
+
+	// ---- 자석 고정 ---------------------------------------------------------
+
+	/** 고정된 몹은 AI 가 통째로 멈춘다 (MobEntityMixin). 걷기, 때리기, 쏘기, 크리퍼 점화가 모두 끊긴다. */
+	public static boolean isLocked(Entity entity) {
+		return !LOCKED.isEmpty() && entity instanceof LivingEntity living && LOCKED.containsKey(living);
+	}
+
+	static boolean isBoss(LivingEntity target) {
+		return target instanceof EnderDragonEntity || target instanceof WitherEntity || target instanceof WardenEntity;
+	}
+
+	/** @return 고정되었으면 true. 보스와 플레이어는 고정되지 않고, 보스를 상대할 때는 대신 저항을 받는다. */
+	static boolean lock(ServerPlayerEntity player, LivingEntity target, int ticks) {
+		if (isBoss(target)) {
+			player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, TwistConfig.BOSS_GUARD_TICKS, 0, false, false, true));
+			return false;
+		}
+		if (!(target instanceof MobEntity mob) || !target.isAlive()) {
+			return false;
+		}
+		mob.getNavigation().stop();
+		if (mob instanceof CreeperEntity creeper) {
+			creeper.setFuseSpeed(-1);
+		}
+		LOCKED.merge(target, ticks, Math::max);
+		return true;
+	}
+
+	static void lockAll(ServerPlayerEntity player, List<LivingEntity> targets, int ticks) {
+		List<LivingEntity> held = new ArrayList<>();
+		for (LivingEntity target : targets) {
+			if (lock(player, target, ticks)) {
+				held.add(target);
+			}
+		}
+		if (!held.isEmpty()) {
+			ModPackets.sendLock(player, held, ticks);
+		}
+	}
+
+	/** AI 없이 몸으로 부딪혀 피해를 주는 슬라임 같은 몹도 고정된 동안에는 피해를 못 준다. 이미 날아간 화살은 막지 않는다. */
+	static boolean allowDamage(DamageSource source) {
+		return source.getAttacker() == null || source.getSource() != source.getAttacker() || !isLocked(source.getAttacker());
 	}
 
 	/** 히트스톱으로 멈춘 대상을 붙잡아 두었다가 풀어 준다. */
 	static void tickFrozen() {
+		LOCKED.entrySet().removeIf(entry -> {
+			entry.setValue(entry.getValue() - 1);
+			return entry.getValue() <= 0 || entry.getKey().isRemoved() || !entry.getKey().isAlive();
+		});
 		Iterator<Map.Entry<LivingEntity, Freeze>> it = FROZEN.entrySet().iterator();
 		while (it.hasNext()) {
 			Map.Entry<LivingEntity, Freeze> entry = it.next();
@@ -77,12 +138,33 @@ public final class Magnetics {
 		if (target instanceof PlayerEntity other) {
 			return !other.isCreative() && player.shouldDamagePlayer(other);
 		}
-		if (target instanceof TameableEntity pet && pet.isOwner(player)) {
+		// 길들인 늑대·고양이뿐 아니라 내 말도 보호한다
+		if (target instanceof Tameable pet && player.getUuid().equals(pet.getOwnerUuid())) {
 			return false;
 		}
 		// 광역 공격에 휘말리면 곤란한 우호 몹. 셜커처럼 적대적인 골렘은 때릴 수 있다
 		return !(target instanceof MerchantEntity) && !(target instanceof AllayEntity)
 				&& !(target instanceof GolemEntity && !(target instanceof Monster));
+	}
+
+	/**
+	 * 광역 판정이 저절로 맞혀도 되는 적인가. 가축이나 가만히 있는 엔더맨·좀비화 피글린은 직접 겨냥했을 때만 맞는다.
+	 */
+	static boolean isFoe(PlayerEntity player, LivingEntity target) {
+		if (target instanceof PlayerEntity) {
+			return true;
+		}
+		if (target instanceof MobEntity mob && mob.getTarget() != null && (mob.getTarget() == player || mob.getTarget() instanceof PlayerEntity)) {
+			return true;
+		}
+		return target instanceof Monster && !(target instanceof Angerable angry && !angry.hasAngerTime());
+	}
+
+	/** 조준선이 이 대상을 지나가는가. */
+	static boolean aimedAt(ServerPlayerEntity player, LivingEntity target, double range) {
+		Vec3d eye = player.getEyePos();
+		Box box = target.getBoundingBox().expand(0.2);
+		return box.contains(eye) || box.raycast(eye, eye.add(player.getRotationVec(1f).multiply(range + 1))).isPresent();
 	}
 
 	/** 눈에서 가장 가까운 히트박스 지점까지의 거리. */
@@ -110,6 +192,9 @@ public final class Magnetics {
 			Vec3d to = center(target).subtract(eye);
 			boolean level = target.getBoundingBox().minY < player.getY() + player.getHeight() + TwistConfig.VERTICAL_REACH && target.getBoundingBox().maxY > player.getY() - TwistConfig.VERTICAL_REACH;
 			boolean touching = flatDistance(player.getPos(), target) < 0.35 && away(player.getPos(), target, flat).dotProduct(flat) > -0.2;
+			if (!isFoe(player, target) && !aimedAt(player, target, range)) {
+				return false;
+			}
 			boolean inside = touching || level && away(player.getPos(), target, flat).dotProduct(flat) >= flatLimit || to.normalize().dotProduct(look) >= aimLimit;
 			return inside && reachable(player, target, cornerCut);
 		}));
@@ -119,7 +204,7 @@ public final class Magnetics {
 	static List<LivingEntity> around(ServerPlayerEntity player, Vec3d center, float radius, double height, boolean needSight) {
 		Box box = new Box(center.x - radius - 1, center.y - height, center.z - radius - 1, center.x + radius + 1, center.y + height + 1, center.z + radius + 1);
 		return new ArrayList<>(player.getWorld().getEntitiesByClass(LivingEntity.class, box, target ->
-				canHurt(player, target) && flatDistance(center, target) <= radius && (!needSight || player.canSee(target))));
+				canHurt(player, target) && isFoe(player, target) && flatDistance(center, target) <= radius && (!needSight || player.canSee(target))));
 	}
 
 	/** 코너커팅: 눈을 좌우로 cornerCut 만큼 옮긴 자리에서 보여도 닿는 것으로 친다. */
@@ -193,6 +278,12 @@ public final class Magnetics {
 			return false;
 		}
 		player.onAttacking(target);
+		if (!target.isAlive()) {
+			// 처치하면 허기와 체력을 조금 채운다. 싸우다 말고 밥을 먹으러 빠질 일이 줄어든다
+			player.heal(TwistConfig.KILL_HEAL);
+			player.getHungerManager().add(TwistConfig.KILL_FOOD, TwistConfig.KILL_SATURATION);
+			return true;
+		}
 		double res = resistance(target);
 		if (push == null || res >= 1) {
 			setMotion(target, before);

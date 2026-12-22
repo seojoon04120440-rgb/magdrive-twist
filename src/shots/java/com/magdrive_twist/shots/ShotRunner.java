@@ -19,6 +19,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Arm;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
@@ -101,28 +102,6 @@ public class ShotRunner implements ClientModInitializer {
 			record(44, "09_fp_cfop");
 			ClientPlayNetworking.send(ModPackets.CFOP, PacketByteBufs.empty());
 		});
-		// 궁극기 3인칭
-		at(490, c -> {
-			command(c, "kill @e[type=!player]");
-			command(c, "tp @s 0.5 -60 0.5 0 18");
-			give(c, 100, 8, 4, 1);
-			mobs(c);
-			c.options.setPerspective(Perspective.THIRD_PERSON_BACK);
-		});
-		at(530, c -> {
-			record(44, "10_tp_cfop");
-			ClientPlayNetworking.send(ModPackets.CFOP, PacketByteBufs.empty());
-		});
-		// 실크 + 화면들
-		at(578, c -> {
-			command(c, "kill @e[type=!player]");
-			c.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
-			give(c, 100, 8, 4, 0);
-		});
-		at(588, c -> {
-			record(40, "10_tp_front_cfop");
-			ClientPlayNetworking.send(ModPackets.CFOP, PacketByteBufs.empty());
-		});
 		at(640, c -> {
 			command(c, "kill @e[type=!player]");
 			c.options.setPerspective(Perspective.FIRST_PERSON);
@@ -153,7 +132,46 @@ public class ShotRunner implements ClientModInitializer {
 			command(c, "item replace entity @s weapon.mainhand with air");
 		});
 		at(850, c -> shot(c, "15_dropped"));
-		at(865, MinecraftClient::scheduleStop);
+		// 서바이벌: 빵을 먹으면서 여섯 마리와 싸운다
+		at(860, c -> {
+			command(c, "kill @e[type=!player]");
+			command(c, "gamemode survival");
+			command(c, "difficulty hard");
+			command(c, "tp @s 0.5 -60 0.5 0 8");
+			command(c, "item replace entity @s weapon.offhand with minecraft:bread 16");
+			give(c, 0, 5, 4, 0);
+			c.getServer().execute(() -> serverPlayer(c).getHungerManager().setFoodLevel(8));
+		});
+		at(885, c -> shot(c, "16_offhand"));
+		at(890, c -> {
+			mobs(c);
+			mobs(c);
+		});
+		at(900, c -> {
+			record(60, "17_survival");
+			c.options.attackKey.setPressed(true);
+			c.options.useKey.setPressed(true);
+		});
+		for (int t = 900; t <= 1100; t += 20) {
+			at(t + 1, c -> System.out.println("[shots] survival t=" + time + " health=" + serverPlayer(c).getHealth() + " food=" + serverPlayer(c).getHungerManager().getFoodLevel() + " bread=" + serverPlayer(c).getOffHandStack().getCount()));
+		}
+		at(1010, c -> {
+			c.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+			record(30, "18_survival_tp");
+		});
+		at(1105, c -> {
+			c.options.attackKey.setPressed(false);
+			c.options.useKey.setPressed(false);
+			command(c, "kill @e[type=!player]");
+			command(c, "gamemode creative");
+			command(c, "item replace entity @s weapon.offhand with air");
+			c.options.setPerspective(Perspective.FIRST_PERSON);
+			c.options.getMainArm().setValue(Arm.LEFT);
+			c.options.sendClientSettings();
+			give(c, 30, 5, 3, 0);
+		});
+		at(1150, c -> shot(c, "19_left_handed"));
+		at(1160, MinecraftClient::scheduleStop);
 	}
 
 	private void at(int tick, Consumer<MinecraftClient> action) {

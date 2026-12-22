@@ -96,3 +96,19 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_17
 	targetCompatibility = JavaVersion.VERSION_17
 }
+
+// Create 가 깔린 실제 서버에서도 같은 테스트를 돌리기 위한 테스트 모드 jar
+tasks.register('testJar', Jar) {
+	from sourceSets.gametest.output
+	archiveClassifier = 'test-dev'
+	destinationDirectory = layout.buildDirectory.dir('testlibs/dev')
+}
+
+tasks.register('remapTestJar', net.fabricmc.loom.task.RemapJarTask) {
+	dependsOn testJar, compileGametestJava
+	inputFile = tasks.testJar.archiveFile
+	archiveClassifier = 'test'
+	destinationDirectory = layout.buildDirectory.dir('testlibs')
+	addNestedDependencies = false
+	classpath.from(sourceSets.gametest.compileClasspath)
+}

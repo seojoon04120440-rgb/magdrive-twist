@@ -15,15 +15,16 @@ import com.magdrive_twist.TwistConfig;
  * @param cornerCut  모서리 너머를 볼 수 있는 거리 (블록). 0 이면 벽 뒤는 못 때린다
  * @param pull       견인 세기
  * @param pullRange  견인이 닿는 거리
+ * @param lockExtra  공격 간격에 더해지는 자석 고정 시간 (틱)
  */
-public record TuningStats(float damage, float pierce, int hitstop, float interval, float halfArc, float range, float precision, float cornerCut, float pull, float pullRange) {
+public record TuningStats(float damage, float pierce, int hitstop, float interval, float halfArc, float range, float precision, float cornerCut, float pull, float pullRange, int lockExtra) {
 	public static TuningStats of(int tension, int travel, int cornerRod, boolean edge, int lube) {
 		int t = clamp(tension, TwistConfig.TENSION_MIN, TwistConfig.TENSION_MAX) - 1, v = clamp(travel, TwistConfig.TRAVEL_MIN, TwistConfig.TRAVEL_MAX) - 1;
 		int rod = clamp(cornerRod, 0, 2);
 		float interval = (5f + t * 0.72f) * (lube == TwistConfig.LUBE_DRY ? TwistConfig.DRY_SPEED : 1f);
 		float range = 3.3f + v * 0.32f;
 		return new TuningStats(5f + t * 0.85f, t * 0.045f, 1 + t / 4, Math.max(4f, interval), 34f + v * 17f, range, 1f + (5 - v) * 0.08f,
-				v < 3 ? 0f : (v - 2) * 0.35f, TwistConfig.PULL[rod], range + TwistConfig.PULL_RANGE[rod]);
+				v < 3 ? 0f : (v - 2) * 0.35f, TwistConfig.PULL[rod], range + TwistConfig.PULL_RANGE[rod], TwistConfig.LOCK_EXTRA[rod]);
 	}
 
 	public static TuningStats of(CubeData d) {
@@ -33,6 +34,11 @@ public record TuningStats(float damage, float pierce, int hitstop, float interva
 	/** 콤보 단계의 실제 간격 (틱, 정수). */
 	public int ticks(int combo) {
 		return Math.max(4, Math.round(interval * TwistConfig.COMBO_TIME[combo]));
+	}
+
+	/** 맞거나 끌려온 적이 꼼짝 못 하는 시간 (틱). 다음 타격보다 늘 길어서 때리는 동안에는 반격당하지 않는다. */
+	public int lockTicks() {
+		return ticks(2) + windup(2) + lockExtra;
 	}
 
 	/** 입력에서 타격까지 (틱). 모션의 정점과 맞는 순간이며, 답답하지 않게 상한을 둔다. */

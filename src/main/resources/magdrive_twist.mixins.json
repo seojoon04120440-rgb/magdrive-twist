@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.magdrive_twist.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"mixins": [
+		"MobEntityMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

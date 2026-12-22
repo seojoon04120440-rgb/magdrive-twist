@@ -29,7 +29,7 @@ jobs:
       - name: check client mixin targets
         run: |
           unzip -p build/libs/magdrive_twist-*.jar '*refmap.json' | tee refmap.txt
-          for t in class_759 class_757; do grep -q "$t;" refmap.txt; done
+          for t in class_759 class_757 class_1308; do grep -q "$t;" refmap.txt; done
           unzip -l build/libs/magdrive_twist-*.jar | tail -1
       # 개발 가지에서 커밋 글에 [shots] 가 있을 때만 게임을 켜서 화면을 찍는다
       - name: client screenshots
@@ -42,11 +42,24 @@ jobs:
           printf 'onboardAccessibility:false\nrenderDistance:4\nsimulationDistance:5\nmaxFps:120\ngraphicsMode:0\nao:true\nlang:ko_kr\npauseOnLostFocus:false\ntutorialStep:none\nsoundCategory_master:0.0\nguiScale:3\nskipMultiplayerWarning:true\nnarrator:0\nbobView:true\n' > build/shots/options.txt
           set -o pipefail
           timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runShots 2>&1 | tee shots.log || echo "client exited with an error"
+      # Create 를 실제로 깔고 조합법이 읽히는지 본다. 결과는 로그로 확인한다
+      - name: server tests with create
+        if: (success() || failure()) && github.ref == 'refs/heads/dev' && contains(github.event.head_commit.message, '[create]')
+        continue-on-error: true
+        run: |
+          ./gradlew remapTestJar --stacktrace > create.log 2>&1 || tail -40 create.log
+          mkdir -p build/prod/mods && cd build/prod
+          curl -sfL -o server.jar https://meta.fabricmc.net/v2/versions/loader/1.20.1/0.16.10/1.0.1/server/jar
+          url() { curl -sf -G "https://api.modrinth.com/v2/project/$1/version" --data-urlencode 'game_versions=["1.20.1"]' --data-urlencode 'loaders=["fabric"]' | jq -r '.[0].files[] | select(.primary) | .url'; }
+          for p in create-fabric fabric-api; do u=$(url $p); echo "$p $u" >> ../../create.log; curl -sfL -O --output-dir mods "$u"; done
+          cp ../libs/magdrive_twist-*.jar ../testlibs/*-test.jar mods/; ls -la mods >> ../../create.log
+          timeout 400 java -Xmx3G -Dfabric-api.gametest -jar server.jar nogui >> ../../create.log 2>&1 || true
+          grep -E "magdrive|\[test\]|GAME TESTS|tests? (passed|failed)" ../../create.log | head -40
       - name: collect logs
         if: always()
         run: |
           mkdir -p logs
-          cp ci.log shots.log refmap.txt logs/ 2>/dev/null || true
+          for f in ci.log shots.log create.log refmap.txt; do cp "$f" logs/ 2>/dev/null || true; done
           cp build/shots/crash-reports/* logs/ 2>/dev/null || true
           mkdir -p shots; cp build/shots/screenshots/*.png shots/ 2>/dev/null || true
       # 로그와 화면을 가지 하나에 올려 둔다 (개발 가지에서만)

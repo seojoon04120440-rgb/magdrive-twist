@@ -7,7 +7,7 @@
   "tooltip.magdrive_twist.rods": "코너 %s · 엣지 %s · 루브 %s",
   "tooltip.magdrive_twist.stats": "피해 %s · 초당 %s회 · 사거리 %s블록",
   "tooltip.magdrive_twist.charge": "CFOP 충전 %s%% (섞인 만큼 차오른다)",
-  "tooltip.magdrive_twist.keys": "좌클릭 트위스트 · 우클릭 유지 룩어헤드 · V 튜닝 · R CFOP",
+  "tooltip.magdrive_twist.keys": "좌클릭 트위스트 · 우클릭 유지 룩어헤드 (왼손에 음식이 있으면 먹기) · V 튜닝 · R CFOP",
   "tuning.magdrive_twist.title": "맥드라이브 튜닝",
   "tuning.magdrive_twist.tension": "텐션 %s",
   "tuning.magdrive_twist.travel": "트래블 %s",
@@ -31,7 +31,7 @@
   "tuning.magdrive_twist.hint.idle": "휠: 텐션 · Shift+휠: 트래블 · 가운데 큐브는 드래그로 돌려 보기",
   "tuning.magdrive_twist.hint.tension": "텐션을 조이면 한 방이 묵직하고 방어를 뚫는다. 풀면 연타가 빨라진다",
   "tuning.magdrive_twist.hint.travel": "트래블이 크면 넓게 베고 모서리 너머도 닿는다. 작으면 정확히 맞힌 적이 더 아프다",
-  "tuning.magdrive_twist.hint.corner": "강할수록 멀리 있는 적까지 세게 끌어와 정렬한다",
+  "tuning.magdrive_twist.hint.corner": "강할수록 멀리서 끌어오고, 끌려온 적을 오래 붙잡아 반격을 막는다",
   "tuning.magdrive_twist.hint.edge": "반발: 맞은 적 둘레를 튕겨 낸다 / 결속: 맞은 적들을 한데 묶는다",
   "tuning.magdrive_twist.hint.lube": "드라이: 빠르고 연타할수록 강해진다 / 실크: 둔화 + 옆의 적 둘에게 번진다",
   "advancement.magdrive_twist.first_cube": "자석 196개의 감촉",
@@ -56,5 +56,6 @@
   "subtitles.magdrive_twist.cfop_f2l": "쌍이 들어감",
   "subtitles.magdrive_twist.cfop_oll": "윗면이 맞춰짐",
   "subtitles.magdrive_twist.cfop_pll": "자리가 맞춰짐",
-  "subtitles.magdrive_twist.cfop_burst": "큐브 완성"
+  "subtitles.magdrive_twist.cfop_burst": "큐브 완성",
+  "tuning.magdrive_twist.lock": "고정"
 }

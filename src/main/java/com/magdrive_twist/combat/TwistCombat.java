@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
@@ -56,6 +57,7 @@ public final class TwistCombat {
 			RUNTIMES.clear();
 			Magnetics.clear();
 		});
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> Magnetics.allowDamage(source));
 		EntityTrackingEvents.START_TRACKING.register((tracked, viewer) -> {
 			if (tracked instanceof ServerPlayerEntity owner && MagDriveCubeItem.isHeld(owner)) {
 				ModPackets.sendSync(owner, viewer, CubeData.read(owner.getMainHandStack()));
@@ -164,6 +166,10 @@ public final class TwistCombat {
 		Vec3d look = Magnetics.flatLook(player), focus = player.getPos().add(look.multiply(TwistConfig.ALIGN_DISTANCE));
 		List<LivingEntity> pulled = Magnetics.sweep(player, stats.pullRange(), Math.min(180f, stats.halfArc() + 15f), stats.cornerCut());
 		pulled.removeAll(targets);
+		// 가까이 끌려온 적이 바로 반격하지 못하게, 끌린 적과 맞은 적을 모두 자석으로 붙잡는다
+		List<LivingEntity> held = new ArrayList<>(targets);
+		held.addAll(pulled);
+		Magnetics.lockAll(player, held, stats.lockTicks());
 		for (LivingEntity target : pulled) {
 			Magnetics.pull(target, focus, stats.pull(), 0.05);
 		}
@@ -207,6 +213,8 @@ public final class TwistCombat {
 		}
 		fx(player, Fx.HIT, player.getPos(), stats.hitstop(), combo, Magnetics.centers(targets), true);
 		sound(player, ModSounds.SNAP_HIT, 0.9f, 1.12f - 0.02f * d.tensionGear + (combo == 2 ? -0.1f : 0f));
+
+		player.heal(stats.ticks(combo) * TwistConfig.HEAL_PER_TICK * Math.min(TwistConfig.HEAL_MAX_SCALE, 1f + TwistConfig.HEAL_EXTRA * (targets.size() - 1)));
 
 		if (d.edgeRepulsion) {
 			pulse(player, primary, targets);

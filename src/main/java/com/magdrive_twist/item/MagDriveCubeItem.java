@@ -7,6 +7,8 @@ import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.FoodComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -15,6 +17,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -55,9 +58,29 @@ public class MagDriveCubeItem extends Item {
 			}
 			return TypedActionResult.consume(stack);
 		}
+		if (offHandFirst(user)) {
+			// 왼손의 음식·방패·횃불을 쓴다. 큐브를 내려놓지 않고 먹으면서 싸울 수 있다
+			return TypedActionResult.pass(stack);
+		}
 		// 우클릭 유지 = 인스펙션. 다 채우면 룩어헤드 보너스가 붙는다
 		user.setCurrentHand(hand);
 		return TypedActionResult.consume(stack);
+	}
+
+	/** 우클릭을 왼손 아이템에 양보해야 하는가. 토템처럼 쓸 수 없는 것이나 배부를 때의 음식이면 인스펙션을 한다. */
+	private static boolean offHandFirst(PlayerEntity user) {
+		ItemStack off = user.getOffHandStack();
+		if (off.isEmpty() || off.getItem() instanceof MagDriveCubeItem) {
+			return false;
+		}
+		FoodComponent food = off.getItem().getFoodComponent();
+		if (food != null) {
+			return user.canConsume(food.isAlwaysEdible());
+		}
+		if (off.getItem() instanceof BlockItem) {
+			return user.raycast(5, 1f, false).getType() == HitResult.Type.BLOCK;
+		}
+		return off.getItem().getClass() != Item.class;
 	}
 
 	@Override

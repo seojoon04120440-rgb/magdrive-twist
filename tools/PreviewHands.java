@@ -13,7 +13,7 @@ public class PreviewHands {
 	static void shot(String label, HandPose pose, CubeLook look, Fingers f, boolean left) throws Exception {
 		int w = 420, h = 236;
 		Raster r = new Raster(w, h, new Matrix4f().perspective((float) Math.toRadians(70), w / (float) h, 0.02f, 50), 0x7FA6C8);
-		FirstPersonDrawer.draw(r, new Matrix4f(), pose, look, f, false, left, false);
+		FirstPersonDrawer.draw(r, new Matrix4f(), pose, look, f, false, true, left, false);
 		Graphics2D g = (Graphics2D) sheet.getGraphics();
 		g.drawImage(r.image(), n % 4 * w, n / 4 * h, null);
 		g.setColor(Color.WHITE);

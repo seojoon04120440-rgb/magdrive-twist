@@ -16,6 +16,7 @@
 		"client": ["com.magdrive_twist.client.MagDriveTwistClient"]
 	},
 	"mixins": [
+		"magdrive_twist.mixins.json",
 		{
 			"config": "magdrive_twist.client.mixins.json",
 			"environment": "client"

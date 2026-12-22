@@ -7,6 +7,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
@@ -21,6 +22,7 @@ public final class ModPackets {
 	// S2C
 	public static final Identifier SYNC = MagDriveTwistMod.id("sync");
 	public static final Identifier FX = MagDriveTwistMod.id("fx");
+	public static final Identifier LOCK = MagDriveTwistMod.id("lock");
 
 	private ModPackets() {
 	}
@@ -94,6 +96,17 @@ public final class ModPackets {
 			buf.writeFloat((float) p.z);
 		}
 		broadcast(owner, FX, buf, toSelf);
+	}
+
+	/** 자석에 고정된 몹들. 클라이언트가 발밑에 고정 표시를 그린다. */
+	public static void sendLock(ServerPlayerEntity owner, List<LivingEntity> targets, int ticks) {
+		PacketByteBuf buf = PacketByteBufs.create();
+		buf.writeVarInt(ticks);
+		buf.writeVarInt(targets.size());
+		for (LivingEntity target : targets) {
+			buf.writeVarInt(target.getId());
+		}
+		broadcast(owner, LOCK, buf, true);
 	}
 
 	private static void broadcast(ServerPlayerEntity owner, Identifier id, PacketByteBuf buf, boolean toSelf) {
