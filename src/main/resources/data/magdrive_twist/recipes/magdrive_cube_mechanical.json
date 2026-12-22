@@ -1,0 +1,33 @@
+{
+  "type": "create:mechanical_crafting",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": ["create"]
+    }
+  ],
+  "acceptMirrored": false,
+  "pattern": [
+    "GMG",
+    "BPB",
+    "GMG"
+  ],
+  "key": {
+    "G": {
+      "item": "create:gearbox"
+    },
+    "M": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "item": "create:brass_ingot"
+    },
+    "P": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "item": "magdrive_twist:magdrive_cube",
+    "count": 1
+  }
+}

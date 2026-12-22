@@ -1,0 +1,142 @@
+import com.magdrive_twist.client.render.Mesh;
+import com.magdrive_twist.client.render.Painter;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
+
+/** 게임 밖 미리보기용 소프트웨어 렌더러. 마인크래프트 엔티티 조명 식을 흉내 낸다. */
+public class Raster implements Painter {
+	static final int SS = 2;
+	final int w, h;
+	final float[] depth;
+	final float[] color;
+	final Matrix4f projection;
+	BufferedImage cube, gloss, skin;
+	Vector3f light0 = new Vector3f(0.2f, 1f, -0.7f).normalize(), light1 = new Vector3f(-0.2f, 1f, 0.7f).normalize();
+	float ambient = 0.4f;
+
+	Raster(int width, int height, Matrix4f projection, int bg) throws Exception {
+		w = width * SS;
+		h = height * SS;
+		depth = new float[w * h];
+		color = new float[w * h * 3];
+		this.projection = projection;
+		for (int i = 0; i < w * h; i++) {
+			depth[i] = Float.MAX_VALUE;
+			float k = 1f - 0.45f * (i / w) / h;
+			color[i * 3] = (bg >> 16 & 255) / 255f * k;
+			color[i * 3 + 1] = (bg >> 8 & 255) / 255f * k;
+			color[i * 3 + 2] = (bg & 255) / 255f * k;
+		}
+		String root = "src/main/resources/assets/magdrive_twist/textures/entity/";
+		cube = ImageIO.read(new File(root + "cube.png"));
+		gloss = ImageIO.read(new File(root + "gloss.png"));
+		skin = ImageIO.read(new File("tools/preview_skin.png"));
+	}
+
+	@Override
+	public void draw(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
+		Matrix3f n = new Matrix3f(m).invert().transpose();
+		float tr = (tint >> 16 & 255) / 255f, tg = (tint >> 8 & 255) / 255f, tb = (tint & 255) / 255f;
+		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : cube;
+		float[][] v = new float[4][];
+		for (int q = 0; q < mesh.quads(); q++) {
+			boolean clip = false;
+			for (int k = 0; k < 4; k++) {
+				int at = (q * 4 + k) * Mesh.STRIDE;
+				float[] d = mesh.data;
+				Vector4f p = new Vector4f(d[at], d[at + 1], d[at + 2], 1).mul(m);
+				Vector3f nn = new Vector3f(d[at + 3], d[at + 4], d[at + 5]).mul(n).normalize();
+				Vector4f c = new Vector4f(p).mul(projection);
+				if (c.w <= 0.02f) {
+					clip = true;
+				}
+				float light = Math.min(1f, (Math.max(0, light0.dot(nn)) + Math.max(0, light1.dot(nn))) * 0.6f + ambient);
+				if (texture == Texture.CUBE && power > 0) {
+					light = light * (1 - power) + power;
+				}
+				float u = d[at + 6], vv = d[at + 7];
+				if (texture == Texture.GLOSS) {
+					u = 0.5f + 0.49f * nn.x;
+					vv = 0.5f - 0.49f * nn.y;
+					light = power;
+				}
+				v[k] = new float[] {(c.x / c.w * 0.5f + 0.5f) * w, (0.5f - c.y / c.w * 0.5f) * h, c.z / c.w, 1 / c.w, u / c.w, vv / c.w,
+						texture == Texture.GLOSS ? power : d[at + 8] * tr * light, texture == Texture.GLOSS ? power : d[at + 9] * tg * light, texture == Texture.GLOSS ? power : d[at + 10] * tb * light};
+			}
+			if (!clip) {
+				tri(v[0], v[1], v[2], tex, texture == Texture.GLOSS);
+				tri(v[0], v[2], v[3], tex, texture == Texture.GLOSS);
+			}
+		}
+	}
+
+	void tri(float[] a, float[] b, float[] c, BufferedImage tex, boolean add) {
+		float area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+		if (Math.abs(area) < 1e-6f) {
+			return;
+		}
+		if (add && area > 0) {
+			return; // 광택 층은 뒷면을 그리지 않는다 (게임의 eyes 층과 같다)
+		}
+		int x0 = Math.max(0, (int) Math.min(a[0], Math.min(b[0], c[0]))), x1 = Math.min(w - 1, (int) Math.max(a[0], Math.max(b[0], c[0])) + 1);
+		int y0 = Math.max(0, (int) Math.min(a[1], Math.min(b[1], c[1]))), y1 = Math.min(h - 1, (int) Math.max(a[1], Math.max(b[1], c[1])) + 1);
+		int tw = tex.getWidth(), th = tex.getHeight();
+		for (int y = y0; y <= y1; y++) {
+			for (int x = x0; x <= x1; x++) {
+				float px = x + 0.5f, py = y + 0.5f;
+				float wb = ((px - a[0]) * (c[1] - a[1]) - (py - a[1]) * (c[0] - a[0])) / area;
+				float wc = ((b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0])) / area;
+				float wa = 1 - wb - wc;
+				if (wa < -1e-5f || wb < -1e-5f || wc < -1e-5f) {
+					continue;
+				}
+				float z = wa * a[2] + wb * b[2] + wc * c[2];
+				int i = y * w + x;
+				if (z < -1 || z > 1 || (add ? z > depth[i] + 1e-6f : z > depth[i])) {
+					continue;
+				}
+				float iw = wa * a[3] + wb * b[3] + wc * c[3];
+				float u = (wa * a[4] + wb * b[4] + wc * c[4]) / iw, v = (wa * a[5] + wb * b[5] + wc * c[5]) / iw;
+				int argb = tex.getRGB(Math.max(0, Math.min(tw - 1, (int) (u * tw))), Math.max(0, Math.min(th - 1, (int) (v * th))));
+				if ((argb >>> 24) < 26) {
+					continue;
+				}
+				float r = (argb >> 16 & 255) / 255f * (wa * a[6] + wb * b[6] + wc * c[6]), g = (argb >> 8 & 255) / 255f * (wa * a[7] + wb * b[7] + wc * c[7]),
+						bl = (argb & 255) / 255f * (wa * a[8] + wb * b[8] + wc * c[8]);
+				if (add) {
+					color[i * 3] += r;
+					color[i * 3 + 1] += g;
+					color[i * 3 + 2] += bl;
+				} else {
+					depth[i] = z;
+					color[i * 3] = r;
+					color[i * 3 + 1] = g;
+					color[i * 3 + 2] = bl;
+				}
+			}
+		}
+	}
+
+	BufferedImage image() {
+		BufferedImage out = new BufferedImage(w / SS, h / SS, BufferedImage.TYPE_INT_RGB);
+		for (int y = 0; y < h / SS; y++) {
+			for (int x = 0; x < w / SS; x++) {
+				float r = 0, g = 0, b = 0;
+				for (int k = 0; k < SS * SS; k++) {
+					int i = ((y * SS + k / SS) * w + x * SS + k % SS) * 3;
+					r += Math.min(1, color[i]);
+					g += Math.min(1, color[i + 1]);
+					b += Math.min(1, color[i + 2]);
+				}
+				float s = 255f / (SS * SS);
+				out.setRGB(x, y, (int) (r * s) << 16 | (int) (g * s) << 8 | (int) (b * s));
+			}
+		}
+		return out;
+	}
+}

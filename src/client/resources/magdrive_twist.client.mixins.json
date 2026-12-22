@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "com.magdrive_twist.client.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"client": [
+		"GameRendererMixin",
+		"HeldItemRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

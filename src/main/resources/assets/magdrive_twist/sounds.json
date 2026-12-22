@@ -1,0 +1,113 @@
+{
+  "turn": {
+    "subtitle": "subtitles.magdrive_twist.turn",
+    "sounds": [
+      "magdrive_twist:turn_1",
+      "magdrive_twist:turn_2",
+      "magdrive_twist:turn_3",
+      "magdrive_twist:turn_4"
+    ]
+  },
+  "twist_light": {
+    "subtitle": "subtitles.magdrive_twist.twist_light",
+    "sounds": [
+      "magdrive_twist:twist_light"
+    ]
+  },
+  "twist_heavy": {
+    "subtitle": "subtitles.magdrive_twist.twist_heavy",
+    "sounds": [
+      "magdrive_twist:twist_heavy"
+    ]
+  },
+  "twist_finish": {
+    "subtitle": "subtitles.magdrive_twist.twist_finish",
+    "sounds": [
+      "magdrive_twist:twist_finish"
+    ]
+  },
+  "snap_hit": {
+    "subtitle": "subtitles.magdrive_twist.snap_hit",
+    "sounds": [
+      "magdrive_twist:snap_hit"
+    ]
+  },
+  "pulse": {
+    "subtitle": "subtitles.magdrive_twist.pulse",
+    "sounds": [
+      "magdrive_twist:pulse"
+    ]
+  },
+  "chain": {
+    "subtitle": "subtitles.magdrive_twist.chain",
+    "sounds": [
+      "magdrive_twist:chain"
+    ]
+  },
+  "gear_tick": {
+    "subtitle": "subtitles.magdrive_twist.gear_tick",
+    "sounds": [
+      "magdrive_twist:gear_tick"
+    ]
+  },
+  "rod_switch": {
+    "subtitle": "subtitles.magdrive_twist.rod_switch",
+    "sounds": [
+      "magdrive_twist:rod_switch"
+    ]
+  },
+  "lube": {
+    "subtitle": "subtitles.magdrive_twist.lube",
+    "sounds": [
+      "magdrive_twist:lube"
+    ]
+  },
+  "tune_open": {
+    "subtitle": "subtitles.magdrive_twist.tune_open",
+    "sounds": [
+      "magdrive_twist:tune_open"
+    ]
+  },
+  "look_ahead": {
+    "subtitle": "subtitles.magdrive_twist.look_ahead",
+    "sounds": [
+      "magdrive_twist:look_ahead"
+    ]
+  },
+  "charged": {
+    "subtitle": "subtitles.magdrive_twist.charged",
+    "sounds": [
+      "magdrive_twist:charged"
+    ]
+  },
+  "cfop_cross": {
+    "subtitle": "subtitles.magdrive_twist.cfop_cross",
+    "sounds": [
+      "magdrive_twist:cfop_cross"
+    ]
+  },
+  "cfop_f2l": {
+    "subtitle": "subtitles.magdrive_twist.cfop_f2l",
+    "sounds": [
+      "magdrive_twist:cfop_f2l"
+    ]
+  },
+  "cfop_oll": {
+    "subtitle": "subtitles.magdrive_twist.cfop_oll",
+    "sounds": [
+      "magdrive_twist:cfop_oll"
+    ]
+  },
+  "cfop_pll": {
+    "subtitle": "subtitles.magdrive_twist.cfop_pll",
+    "sounds": [
+      "magdrive_twist:cfop_pll"
+    ]
+  },
+  "cfop_burst": {
+    "subtitle": "subtitles.magdrive_twist.cfop_burst",
+    "sounds": [
+      "magdrive_twist:cfop_burst"
+    ]
+  }
+}

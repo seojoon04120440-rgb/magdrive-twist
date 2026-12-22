@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": ["create"]
+      }
+    }
+  ],
+  "category": "equipment",
+  "pattern": [
+    "GMG",
+    "BPB",
+    "GMG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:piston"
+    },
+    "M": {
+      "tag": "c:ingots/iron"
+    },
+    "B": {
+      "item": "minecraft:gold_ingot"
+    },
+    "P": {
+      "item": "minecraft:compass"
+    }
+  },
+  "result": {
+    "item": "magdrive_twist:magdrive_cube",
+    "count": 1
+  }
+}

@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"id": "magdrive_twist_test",
+	"version": "1.0.0",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["com.magdrive_twist.test.TwistGameTest"]
+	}
+}

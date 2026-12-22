@@ -1,0 +1,15 @@
+{
+  "display": {
+    "icon": { "item": "magdrive_twist:magdrive_cube" },
+    "title": { "translate": "advancement.magdrive_twist.first_cube" },
+    "description": { "translate": "advancement.magdrive_twist.first_cube.desc" },
+    "background": "minecraft:textures/block/polished_blackstone.png",
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_cube": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [ { "items": ["magdrive_twist:magdrive_cube"] } ] }
+    }
+  }
+}
