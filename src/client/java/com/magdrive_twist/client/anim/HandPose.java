@@ -9,8 +9,8 @@ public final class HandPose {
 	public static HandPose home() {
 		HandPose p = new HandPose();
 		p.v[X] = 0.0f;
-		p.v[Y] = -0.275f;
-		p.v[Z] = -0.86f;
+		p.v[Y] = -0.325f;
+		p.v[Z] = -0.88f;
 		p.v[PITCH] = 33f;
 		p.v[YAW] = -9f;
 		return p;
@@ -20,7 +20,7 @@ public final class HandPose {
 	public static HandPose oneHanded() {
 		HandPose p = home();
 		p.v[X] = 0.30f;
-		p.v[Y] = -0.30f;
+		p.v[Y] = -0.33f;
 		p.v[YAW] = -20f;
 		p.v[LEFT_OUT] = 1f;
 		return p;

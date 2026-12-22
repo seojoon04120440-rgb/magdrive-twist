@@ -437,7 +437,7 @@ public final class TwistFx {
 				float w = 0.55f * (1f - t * 0.6f);
 				g.quad(new Vector3f(c).fma(-w, s), new Vector3f(end).fma(-w, s), end, c, WHITE, 0f, 0f, alpha * 0.5f, alpha);
 				g.quad(c, end, new Vector3f(end).fma(w, s), new Vector3f(c).fma(w, s), WHITE, alpha, alpha * 0.5f, 0f, 0f);
-				g.quad(c, end, new Vector3f(end).fma(1.4f * (1 - t), up), new Vector3f(c).fma(2.4f * (1 - t), up), CYAN, alpha * 0.45f, alpha * 0.2f, 0f, 0f);
+				g.quad(c, end, new Vector3f(end).fma(0.7f * (1 - t), up), new Vector3f(c).fma(1.5f * (1 - t), up), CYAN, alpha * 0.28f, alpha * 0.10f, 0f, 0f);
 			}
 		});
 	}
@@ -498,10 +498,10 @@ public final class TwistFx {
 			int[] h = CubeState.HOME[i];
 			Shard s = new Shard();
 			s.piece = i;
-			s.pos = s.prev = core.add(h[0] * 0.55, h[1] * 0.55, h[2] * 0.55);
+			s.pos = s.prev = core.add(h[0] * 1.15, h[1] * 0.75 + 0.15, h[2] * 1.15);
 			double power = 0.42 + RANDOM.nextDouble() * 0.20;
 			s.velocity = new Vec3d(h[0], h[1] * 0.5 + 0.75, h[2]).normalize().multiply(power);
-			s.size = 0.34f + RANDOM.nextFloat() * 0.12f;
+			s.size = 0.27f + RANDOM.nextFloat() * 0.09f;
 			s.life = 24 + RANDOM.nextInt(10);
 			s.spin = 14 + RANDOM.nextFloat() * 22;
 			Vector3f axis = new Vector3f(RANDOM.nextFloat() - 0.5f, RANDOM.nextFloat() - 0.5f, RANDOM.nextFloat() + 0.1f).normalize();
@@ -581,6 +581,9 @@ public final class TwistFx {
 				Vec3d p = s.prev.lerp(s.pos, delta);
 				float age = s.age + delta, shrink = MathHelper.clamp((s.life - age) / 8f, 0f, 1f);
 				Vector3f at = relative(p, camera);
+				if (at.length() < 1.5f) {
+					continue; // 1인칭에서 눈앞을 가리지 않게
+				}
 				Matrix4f m = new Matrix4f(view).translate(at).rotate((float) Math.toRadians(age * s.spin), s.ax, s.ay, s.az).scale(s.size * shrink);
 				int[] h = CubeState.HOME[s.piece];
 				m.translate(-h[0], -h[1], -h[2]);
@@ -592,7 +595,13 @@ public final class TwistFx {
 			}
 			consumers.draw();
 		}
-		Glow g = new Glow(consumers.getBuffer(FxLayers.GLOW), view);
+		draw(new Glow(consumers.getBuffer(FxLayers.COLOR), view, true), camera, now, delta);
+		consumers.draw(FxLayers.COLOR);
+		draw(new Glow(consumers.getBuffer(FxLayers.GLOW), view, false), camera, now, delta);
+		consumers.draw(FxLayers.GLOW);
+	}
+
+	private static void draw(Glow g, Vec3d camera, float now, float delta) {
 		for (Effect e : List.copyOf(EFFECTS)) {
 			float age = now - e.born;
 			if (age >= 0 && age <= e.life) {
@@ -604,7 +613,6 @@ public final class TwistFx {
 			Vector3f a = relative(s.prev.lerp(s.pos, delta), camera), b = relative(s.prev.lerp(s.pos, delta).subtract(s.velocity.multiply(1.6)), camera);
 			g.ribbon(a, b, s.width * (1f - t * 0.6f), s.color, 1f - t, 0f);
 		}
-		consumers.draw(FxLayers.GLOW);
 	}
 
 	// ---- 도구 --------------------------------------------------------------

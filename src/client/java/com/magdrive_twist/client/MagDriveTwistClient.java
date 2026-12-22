@@ -61,6 +61,7 @@ public class MagDriveTwistClient implements ClientModInitializer {
 		});
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(MagDriveTwistMod.id("cuber"), 1200, CuberAnimation::new);
 		HudRenderCallback.EVENT.register(CubeHud::render);
+		WorldRenderEvents.START.register(context -> ClientCube.beginFrame(context.tickDelta()));
 		WorldRenderEvents.AFTER_ENTITIES.register(TwistFx::render);
 
 		MagDriveCubeItem.openTuning = () -> openTuning(MinecraftClient.getInstance());

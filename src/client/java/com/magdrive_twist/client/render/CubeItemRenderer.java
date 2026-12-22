@@ -45,7 +45,7 @@ public final class CubeItemRenderer implements BuiltinItemRendererRegistry.Dynam
 		CubeLook look = new CubeLook().progress(SolveScript.progressForCharge(CubeData.read(stack).cfopCharge));
 		look.highDetail = false;
 		look.gloss = mode == ModelTransformationMode.GUI ? 0.8f : 1f;
-		CubeDrawer.draw(new GamePainter(consumers, light, overlay, null), m.scale(size), look);
+		CubeDrawer.draw(new GamePainter(consumers, light, overlay, null, mode == ModelTransformationMode.GUI), m.scale(size), look);
 		matrices.pop();
 	}
 

@@ -47,6 +47,7 @@ public class ShotRunner implements ClientModInitializer {
 			command(c, "gamerule doMobSpawning false");
 			command(c, "gamerule doWeatherCycle false");
 			command(c, "weather clear");
+			command(c, "gamerule announceAdvancements false");
 			command(c, "tp @s 0.5 -60 0.5 0 8");
 			give(c, 0, 5, 3, 0);
 			c.inGameHud.getChatHud().clear(true);
@@ -78,7 +79,6 @@ public class ShotRunner implements ClientModInitializer {
 			c.options.sneakKey.setPressed(false);
 		});
 		at(262, c -> {
-			mobs(c);
 			record(44, "06_tp_attack");
 			c.options.attackKey.setPressed(true);
 		});
@@ -114,37 +114,46 @@ public class ShotRunner implements ClientModInitializer {
 			ClientPlayNetworking.send(ModPackets.CFOP, PacketByteBufs.empty());
 		});
 		// 실크 + 화면들
-		at(590, c -> {
+		at(578, c -> {
+			command(c, "kill @e[type=!player]");
+			c.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
+			give(c, 100, 8, 4, 0);
+		});
+		at(588, c -> {
+			record(40, "10_tp_front_cfop");
+			ClientPlayNetworking.send(ModPackets.CFOP, PacketByteBufs.empty());
+		});
+		at(640, c -> {
 			command(c, "kill @e[type=!player]");
 			c.options.setPerspective(Perspective.FIRST_PERSON);
 			give(c, 48, 9, 6, 1);
 			mobs(c);
 		});
-		at(620, c -> {
+		at(670, c -> {
 			record(40, "11_fp_silk");
 			c.options.attackKey.setPressed(true);
 		});
-		at(655, c -> c.options.attackKey.setPressed(false));
-		at(680, c -> c.setScreen(new TuningScreen(CubeData.read(c.player.getMainHandStack()))));
-		at(720, c -> shot(c, "12_gui"));
-		at(722, c -> {
+		at(705, c -> c.options.attackKey.setPressed(false));
+		at(730, c -> c.setScreen(new TuningScreen(CubeData.read(c.player.getMainHandStack()))));
+		at(770, c -> shot(c, "12_gui"));
+		at(772, c -> {
 			if (c.currentScreen instanceof TuningScreen s) {
 				s.mouseScrolled(0, 0, 1);
 				s.mouseScrolled(0, 0, 1);
-				s.mouseClicked(s.width / 2.0 + 60, s.height / 2.0 - 106 + 68, 0);
+				s.mouseClicked(s.width / 2.0 + 130, s.height / 2.0 - 51, 0);
 			}
 		});
-		at(745, c -> shot(c, "13_gui_changed"));
-		at(750, c -> c.setScreen(new InventoryScreen(c.player)));
-		at(765, c -> shot(c, "14_inventory"));
-		at(770, c -> {
+		at(795, c -> shot(c, "13_gui_changed"));
+		at(800, c -> c.setScreen(new InventoryScreen(c.player)));
+		at(815, c -> shot(c, "14_inventory"));
+		at(820, c -> {
 			c.setScreen(null);
 			command(c, "tp @s 0.5 -60 0.5 0 40");
 			command(c, "summon item 0.5 -59.5 2.6 {Item:{id:\"magdrive_twist:magdrive_cube\",Count:1b,tag:{cfopCharge:60}},PickupDelay:32767}");
 			command(c, "item replace entity @s weapon.mainhand with air");
 		});
-		at(800, c -> shot(c, "15_dropped"));
-		at(815, MinecraftClient::scheduleStop);
+		at(850, c -> shot(c, "15_dropped"));
+		at(865, MinecraftClient::scheduleStop);
 	}
 
 	private void at(int tick, Consumer<MinecraftClient> action) {

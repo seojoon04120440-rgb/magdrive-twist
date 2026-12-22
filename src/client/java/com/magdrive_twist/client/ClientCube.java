@@ -73,13 +73,26 @@ public final class ClientCube {
 		ALL.clear();
 	}
 
-	/** 세계 시간 + 프레임 보간 (틱). 큰 수에서 정밀도가 떨어지지 않게 하루 단위로 자른다. */
+	/** 우리만의 틱 수와, 이번 프레임에 고정된 시각. */
+	private static int ticks;
+	private static float frame;
+
+	/**
+	 * 지금 그리는 프레임의 시각 (틱).
+	 * playerAnimator 는 틱 도중에도 우리를 부르는데, 그때 getTickDelta() 는 지난 프레임의 값이라 시각이 앞뒤로 튄다.
+	 * 그래서 프레임을 그리기 시작할 때 한 번만 정하고 모두가 같은 값을 쓴다.
+	 */
 	public static float now() {
-		MinecraftClient client = MinecraftClient.getInstance();
-		return client.world == null ? 0f : client.world.getTime() % 24000L + client.getTickDelta();
+		return frame;
+	}
+
+	public static void beginFrame(float tickDelta) {
+		frame = ticks + tickDelta;
 	}
 
 	public static void tickAll(MinecraftClient client) {
+		// 한 시간마다 0 으로 돌아가 정밀도를 지킨다
+		ticks = (ticks + 1) % 72000;
 		if (client.world.getTime() % 100 == 0) {
 			ALL.keySet().removeIf(id -> client.world.getEntityById(id) == null);
 		}

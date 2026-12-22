@@ -6,7 +6,7 @@ import org.joml.Vector3f;
 
 /** 1인칭 화면 한 장: 큐브 + 두 손. */
 public final class FirstPersonDrawer {
-	private static final float CUBIE = 0.105f;
+	private static final float CUBIE = 0.100f;
 	private static final HandDrawer HANDS = new HandDrawer();
 
 	private FirstPersonDrawer() {
@@ -32,7 +32,7 @@ public final class FirstPersonDrawer {
 			}
 			float at = hand == 0 ? 1f : -1f;
 			// 팔꿈치는 화면 아래 바깥쪽에 있고 큐브를 절반쯤 따라다닌다
-			Vector3f elbow = toCube.transformPosition(new Vector3f(at * 0.52f + v[HandPose.X] * side * 0.55f, -0.86f + (v[HandPose.Y] + 0.275f) * 0.35f, -0.36f + (v[HandPose.Z] + 0.86f) * 0.5f));
+			Vector3f elbow = toCube.transformPosition(new Vector3f(at * 0.52f + v[HandPose.X] * side * 0.55f, -0.90f + (v[HandPose.Y] + 0.325f) * 0.35f, -0.36f + (v[HandPose.Z] + 0.88f) * 0.5f));
 			HANDS.draw(painter, base, fingers, hand, elbow, out, main ? v[HandPose.PALM] : 0f, slim);
 		}
 	}

@@ -68,7 +68,8 @@ public final class CubeHud {
 		}
 		ClientCube cube = ClientCube.of(player);
 		CubeData d = cube.data;
-		float cx = context.getScaledWindowWidth() / 2f, cy = context.getScaledWindowHeight() / 2f, now = ClientCube.now();
+		// 3인칭에서는 캐릭터를 가리지 않게 핫바 위로 내린다
+		float cx = context.getScaledWindowWidth() / 2f, cy = client.options.getPerspective().isFirstPerson() ? context.getScaledWindowHeight() / 2f : context.getScaledWindowHeight() - 96f, now = ClientCube.now();
 		boolean solving = timer == 1 && cube.solvingNow();
 		float solveTick = cube.solveTicks();
 		boolean full = d.cfopCharge >= 100 && !solving;
@@ -109,10 +110,10 @@ public final class CubeHud {
 		Shapes2D.end();
 
 		if (full) {
-			label(context, client, MagDriveScreens.cfopKeyName(), cx, cy + 31, Shapes2D.blend(0xFFFFC83A, 0xFFFFFFFF, pulse), 1f);
+			label(context, client, MagDriveScreens.cfopKeyName(), cx, cy + 30, Shapes2D.blend(0xFFFFC83A, 0xFFFFFFFF, pulse), 1f);
 		}
 		if (timer != 0) {
-			timer(context, client, cube, cx, cy, now, solving, solveTick);
+			timer(context, client, cube, cx, context.getScaledWindowHeight() / 2f, now, solving, solveTick);
 		}
 	}
 

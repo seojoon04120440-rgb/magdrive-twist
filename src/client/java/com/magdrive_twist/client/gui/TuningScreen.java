@@ -28,11 +28,12 @@ import org.joml.Matrix4f;
  * 휠, 클릭, 드래그로 조절하고 바꿀 때마다 서버로 보낸다.
  */
 public final class TuningScreen extends Screen {
-	private static final int WIDTH = 352, HEIGHT = 212;
+	private static final int WIDTH = 392, HEIGHT = 214;
 	private static final int INK = 0xFFE8EDF4, DIM = 0xFF8D97A6, FAINT = 0xFF566070, CYAN = 0xFF35C8FF, PINK = 0xFFFF4D6A, GOLD = 0xFFFFC83A;
 	private static final float OUTER_TIP = 92, OUTER_ROOT = 85, OUTER_IN = 66, INNER_TIP = 63, INNER_ROOT = 57, INNER_IN = 42;
 	private static final int NONE = 0, TENSION = 1, TRAVEL = 2;
-	private static final int COLUMN = 212;
+	/** 오른쪽 열의 왼쪽 끝, 이름표 너비, 조작 칸 너비. */
+	private static final int COLUMN = 208, LABEL = 58, CONTROL = 118;
 
 	private final CubeData data;
 	/** 화면을 열 때의 수치. 막대에 옅은 눈금으로 남겨 비교하게 한다. */
@@ -98,7 +99,7 @@ public final class TuningScreen extends Screen {
 	}
 
 	private float cy() {
-		return top + 108;
+		return top + 110;
 	}
 
 	// ---- 조작 --------------------------------------------------------------
@@ -164,7 +165,7 @@ public final class TuningScreen extends Screen {
 		}
 		int row = rowAt(mx, my);
 		if (row == 0) {
-			int rod = MathHelper.clamp((int) ((mx - left - COLUMN) / 43f), 0, 2);
+			int rod = MathHelper.clamp((int) ((mx - left - COLUMN - LABEL) / (CONTROL / 3f)), 0, 2);
 			if (rod != data.cornerRod) {
 				data.cornerRod = rod;
 				changed(ModSounds.ROD_SWITCH, 0.9f + rod * 0.12f);
@@ -229,7 +230,7 @@ public final class TuningScreen extends Screen {
 
 	/** 오른쪽 세 줄 중 어디에 마우스가 있는지. 0 코너 로드, 1 엣지, 2 루브. */
 	private int rowAt(double mx, double my) {
-		if (mx < left + COLUMN || mx > left + COLUMN + 129) {
+		if (mx < left + COLUMN || mx > left + COLUMN + LABEL + CONTROL) {
 			return -1;
 		}
 		for (int row = 0; row < 3; row++) {
@@ -242,7 +243,7 @@ public final class TuningScreen extends Screen {
 	}
 
 	private float rowY(int row) {
-		return top + 37 + row * 25;
+		return top + 27 + row * 20;
 	}
 
 	// ---- 그리기 ------------------------------------------------------------
@@ -347,37 +348,35 @@ public final class TuningScreen extends Screen {
 
 	private void controls(DrawContext context, int mx, int my) {
 		int hover = rowAt(mx, my);
-		float x = left + COLUMN;
+		float x = left + COLUMN + LABEL, third = CONTROL / 3f, half = CONTROL / 2f;
 		for (int row = 0; row < 3; row++) {
-			Shapes2D.panel(context, x - 1, rowY(row) - 1, 131, 16, 5, hover == row ? 0xFF566172 : 0xFF323A46, hover == row ? 0xFF434C5A : 0xFF262D37);
-			Shapes2D.panel(context, x, rowY(row), 129, 14, 4, 0xFF0E1116, 0xFF151920);
+			Shapes2D.panel(context, x - 1, rowY(row) - 1, CONTROL + 2, 18, 5, hover == row ? 0xFF566172 : 0xFF323A46, hover == row ? 0xFF434C5A : 0xFF262D37);
+			Shapes2D.panel(context, x, rowY(row), CONTROL, 16, 4, 0xFF0E1116, 0xFF151920);
 		}
 		// 코너 로드: 세 칸, 로드 굵기로 세기를 보여 준다
-		float sx = x + data.cornerRod * 43;
-		Shapes2D.panel(context, sx + 1, rowY(0) + 1, 41, 12, 3, 0xFF3E4A5C, 0xFF2B3440);
+		Shapes2D.panel(context, x + data.cornerRod * third + 1, rowY(0) + 1, third - 2, 14, 3, 0xFF43506A, 0xFF2D3746);
 		for (int i = 0; i < 3; i++) {
-			float cx = x + i * 43 + 7, cy = rowY(0) + 7, w = 1.5f + i * 1.1f;
-			Shapes2D.panel(context, cx - w, cy - 4, w * 2, 4, 0.8f, PINK, PINK);
-			Shapes2D.panel(context, cx - w, cy, w * 2, 4, 0.8f, CYAN, CYAN);
+			float cx = x + i * third + 8, cy = rowY(0) + 8, w = 1.4f + i;
+			Shapes2D.panel(context, cx - w, cy - 5, w * 2, 5, 0.8f, PINK, PINK);
+			Shapes2D.panel(context, cx - w, cy, w * 2, 5, 0.8f, CYAN, CYAN);
 		}
 		// 엣지 반발
-		float knob = x + (data.edgeRepulsion ? 107 : 91);
-		Shapes2D.panel(context, x + 91, rowY(1) + 2, 34, 10, 5, data.edgeRepulsion ? 0xFF1A6E94 : 0xFF2A313C, data.edgeRepulsion ? 0xFF1F87B4 : 0xFF333B48);
-		Shapes2D.panel(context, knob + 1, rowY(1) + 3, 16, 8, 4, 0xFFF2F6FB, 0xFFC5CEDA);
+		Shapes2D.panel(context, x + CONTROL - 34, rowY(1) + 3, 30, 10, 5, data.edgeRepulsion ? 0xFF1A6E94 : 0xFF2A313C, data.edgeRepulsion ? 0xFF1F87B4 : 0xFF333B48);
+		Shapes2D.panel(context, x + CONTROL - (data.edgeRepulsion ? 19 : 33), rowY(1) + 4, 14, 8, 4, 0xFFF2F6FB, 0xFFC5CEDA);
 		// 루브
 		boolean silk = data.lubeMode == TwistConfig.LUBE_SILK;
-		Shapes2D.panel(context, x + (silk ? 65 : 1), rowY(2) + 1, 63, 12, 3, silk ? 0xFF1F6F92 : 0xFF8A5A1E, silk ? 0xFF175571 : 0xFF6B4415);
+		Shapes2D.panel(context, x + (silk ? half : 0) + 1, rowY(2) + 1, half - 2, 14, 3, silk ? 0xFF1F6F92 : 0xFF9A6522, silk ? 0xFF175571 : 0xFF714A17);
 	}
 
 	private float barY(int i) {
-		return top + 122 + i * 12;
+		return top + 110 + i * 14;
 	}
 
 	private void stats(DrawContext context, TuningStats s) {
-		float x = left + COLUMN + 32, w = 56;
+		float x = left + COLUMN + 38, w = 42;
 		float[] old = fractions(before);
 		for (int i = 0; i < 6; i++) {
-			float y = barY(i) + 2;
+			float y = barY(i) + 2.5f;
 			Shapes2D.panel(context, x, y, w, 4, 2, 0xFF0B0D11, 0xFF0B0D11);
 			float f = MathHelper.clamp(bars[i], 0.03f, 1f);
 			Shapes2D.panel(context, x, y, Math.max(4, w * f), 4, 2, i < 4 ? PINK : CYAN, i < 4 ? 0xFFC22B48 : 0xFF1E93C4);
@@ -388,8 +387,8 @@ public final class TuningScreen extends Screen {
 
 	/** 위에서 내려다본 실제 판정: 부채꼴 = 타격, 바깥 옅은 부채꼴 = 자석 견인. 한 칸 = 1블록. */
 	private void fan(DrawContext context, TuningStats s) {
-		float x = left + COLUMN + 113, y = top + 192, unit = 5.4f;
-		for (int i = 1; i <= 6; i++) {
+		float x = left + COLUMN + 148, y = top + 158, unit = 3.7f;
+		for (int i = 1; i <= 7; i++) {
 			Shapes2D.arc(context, x, y, i * unit - 0.2f, i * unit + 0.2f, -180, 180, 0x18FFFFFF);
 		}
 		float arc = s.halfArc();
@@ -412,7 +411,7 @@ public final class TuningScreen extends Screen {
 		CubeLook look = new CubeLook().progress(SolveScript.progressForCharge(data.cfopCharge));
 		look.explode = explode < 0.01f ? 0f : explode;
 		look.glow = Math.min(1f, explode * 2f);
-		CubeDrawer.draw(new GamePainter(context.getVertexConsumers(), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, null), m, look);
+		CubeDrawer.draw(new GamePainter(context.getVertexConsumers(), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, null, true), m, look);
 		context.draw();
 		context.getMatrices().pop();
 	}
@@ -420,9 +419,11 @@ public final class TuningScreen extends Screen {
 	private void labels(DrawContext context, TuningStats s, int mx, int my) {
 		context.getMatrices().push();
 		context.getMatrices().translate(0, 0, 300);
-		text(context, title, left + COLUMN, top + 9, INK);
-		String gear = String.format("%02d", data.gearIndex());
-		text(context, Text.literal(gear + " / 72"), left + COLUMN + 129 - textRenderer.getWidth(gear + " / 72"), top + 9, GOLD);
+		// 한글은 정수 배율이 아니면 뭉개지므로 모두 원래 크기로 쓴다
+		float x = left + COLUMN, control = x + LABEL;
+		text(context, title, x, top + 10, INK);
+		String gear = String.format("%02d / 72", data.gearIndex());
+		text(context, Text.literal(gear), control + CONTROL - textRenderer.getWidth(gear), top + 10, GOLD);
 
 		// 톱니 위의 숫자
 		for (int i = 0; i < 12; i++) {
@@ -431,47 +432,39 @@ public final class TuningScreen extends Screen {
 		for (int i = 0; i < 6; i++) {
 			ringNumber(context, i + 1, travelAngle + i * 60f, (INNER_IN + INNER_ROOT) / 2f + 1, i + 1 == data.travelGear, 0xFFAEB8C6);
 		}
-		small(context, Text.translatable("tuning.magdrive_twist.tension", data.tensionGear), left + 8, top + 8, CYAN);
-		small(context, Text.translatable("tuning.magdrive_twist.travel", data.travelGear), left + 8, top + 17, GOLD);
+		text(context, Text.translatable("tuning.magdrive_twist.tension", data.tensionGear), left + 9, top + 8, CYAN);
+		text(context, Text.translatable("tuning.magdrive_twist.travel", data.travelGear), left + 9, top + 19, GOLD);
 
-		float x = left + COLUMN;
-		small(context, Text.translatable("tuning.magdrive_twist.corner"), x, rowY(0) - 9, DIM);
+		String[] rows = {"corner", "edge", "lube"};
 		for (int i = 0; i < 3; i++) {
-			small(context, Text.translatable("tuning.magdrive_twist.corner." + i), x + i * 43 + 14, rowY(0) + 4, i == data.cornerRod ? INK : FAINT);
+			text(context, Text.translatable("tuning.magdrive_twist." + rows[i]), x, rowY(i) + 4, DIM);
 		}
-		small(context, Text.translatable("tuning.magdrive_twist.edge"), x, rowY(1) - 9, DIM);
-		small(context, Text.translatable("tuning.magdrive_twist.edge." + (data.edgeRepulsion ? "on" : "off")), x + 6, rowY(1) + 4, data.edgeRepulsion ? CYAN : INK);
-		small(context, Text.translatable("tuning.magdrive_twist.lube"), x, rowY(2) - 9, DIM);
+		for (int i = 0; i < 3; i++) {
+			text(context, Text.translatable("tuning.magdrive_twist.corner." + i), control + i * CONTROL / 3f + 14, rowY(0) + 4, i == data.cornerRod ? INK : FAINT);
+		}
+		text(context, Text.translatable("tuning.magdrive_twist.edge." + (data.edgeRepulsion ? "on" : "off")), control + 6, rowY(1) + 4, data.edgeRepulsion ? CYAN : INK);
 		for (int i = 0; i < 2; i++) {
 			Text name = Text.translatable("tuning.magdrive_twist.lube." + i);
-			small(context, name, x + 32 + i * 64 - textRenderer.getWidth(name) * 0.75f / 2f, rowY(2) + 4, i == data.lubeMode ? INK : FAINT);
+			text(context, name, control + CONTROL * (0.25f + 0.5f * i) - textRenderer.getWidth(name) / 2f, rowY(2) + 4, i == data.lubeMode ? INK : FAINT);
 		}
 
-		small(context, Text.translatable("tuning.magdrive_twist.dps"), x, top + 110, DIM);
-		text(context, Text.literal(String.format("%.1f", shownDps)), x + 32, top + 108, Shapes2D.blend(INK, GOLD, flash));
+		text(context, Text.translatable("tuning.magdrive_twist.dps"), x, top + 94, DIM);
+		text(context, Text.literal(String.format("%.1f", shownDps)), control, top + 94, Shapes2D.blend(INK, GOLD, flash));
 		float change = s.dps() - before.dps();
 		if (Math.abs(change) > 0.05f) {
-			small(context, Text.literal(String.format("%+.1f", change)), x + 62, top + 110, change > 0 ? 0xFF6BE38A : 0xFFFF7A7A);
+			text(context, Text.literal(String.format("%+.1f", change)), control + 34, top + 94, change > 0 ? 0xFF6BE38A : 0xFFFF7A7A);
 		}
-		String[] values = {String.format("%.1f", s.damage()), String.format("%.1f/s", s.attacksPerSecond()), Math.round(s.pierce() * 100) + "%", String.format("%.2fs", s.hitstop() / 20f), String.format("%.1fm", s.range()), Math.round(s.halfArc() * 2) + "°"};
+		String[] values = {String.format("%.1f", s.damage()), String.format("%.1f/s", s.attacksPerSecond()), Math.round(s.pierce() * 100) + "%", String.format("%.2fs", s.hitstop() / 20f), String.format("%.1fm", s.range()), Math.round(s.halfArc() * 2) + "\u00b0"};
 		String[] keys = {"damage", "speed", "pierce", "hitstop", "range", "arc"};
 		for (int i = 0; i < 6; i++) {
-			small(context, Text.translatable("tuning.magdrive_twist." + keys[i]), x, barY(i) + 1, DIM);
-			if (i < 3) {
-				small(context, Text.literal(values[i]), x + 92, barY(i) + 1, INK);
-			} else {
-				// 부채꼴 그림과 겹치지 않게 막대 위에 얹는다
-				small(context, Text.literal(values[i]), x + 33, barY(i) + 1, INK);
-			}
+			text(context, Text.translatable("tuning.magdrive_twist." + keys[i]), x, barY(i), DIM);
+			text(context, Text.literal(values[i]), x + 84, barY(i), INK);
 		}
 
 		int row = rowAt(mx, my), ring = ringAt(mx, my);
 		String hint = ring == TENSION ? "hint.tension" : ring == TRAVEL ? "hint.travel" : row == 0 ? "hint.corner" : row == 1 ? "hint.edge" : row == 2 ? "hint.lube" : "hint.idle";
-		context.getMatrices().pop();
-		context.getMatrices().push();
-		context.getMatrices().translate(0, 0, 300);
 		Text line = Text.translatable("tuning.magdrive_twist." + hint);
-		small(context, line, width / 2f - textRenderer.getWidth(line) * 0.75f / 2f, top + HEIGHT + 5, 0xFFB9C3D1);
+		text(context, line, (width - textRenderer.getWidth(line)) / 2f, Math.min(top + HEIGHT + 4, height - 10), 0xFFC4CDDA);
 		context.getMatrices().pop();
 	}
 
@@ -488,14 +481,6 @@ public final class TuningScreen extends Screen {
 
 	private void text(DrawContext context, Text text, float x, float y, int color) {
 		context.drawText(textRenderer, text, Math.round(x), Math.round(y), color, false);
-	}
-
-	private void small(DrawContext context, Text text, float x, float y, int color) {
-		context.getMatrices().push();
-		context.getMatrices().translate(x, y, 0);
-		context.getMatrices().scale(0.75f, 0.75f, 1);
-		context.drawText(textRenderer, text, 0, 0, color, false);
-		context.getMatrices().pop();
 	}
 
 	private static void play(SoundEvent sound, float pitch, float volume) {

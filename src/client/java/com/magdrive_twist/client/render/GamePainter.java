@@ -15,8 +15,15 @@ public final class GamePainter implements Painter {
 	private final int light, overlay;
 	private final Identifier skin;
 	private final float shine;
+	/** 화면 좌표는 y 가 아래로 자란다. 바닐라처럼 조명 계산에서는 뒤집지 않은 법선을 쓴다. */
+	private final float normalY;
 
 	public GamePainter(VertexConsumerProvider consumers, int light, int overlay, Identifier skin) {
+		this(consumers, light, overlay, skin, false);
+	}
+
+	public GamePainter(VertexConsumerProvider consumers, int light, int overlay, Identifier skin, boolean gui) {
+		this.normalY = gui ? -1f : 1f;
 		this.consumers = consumers;
 		this.light = light;
 		this.overlay = overlay;
@@ -45,7 +52,7 @@ public final class GamePainter implements Painter {
 		float[] d = mesh.data;
 		for (int i = 0, k = 0; i < mesh.vertices; i++, k += Mesh.STRIDE) {
 			float x = d[k], y = d[k + 1], z = d[k + 2], nx = d[k + 3], ny = d[k + 4], nz = d[k + 5];
-			float vx = (a00 * nx + a10 * ny + a20 * nz) * inv, vy = (a01 * nx + a11 * ny + a21 * nz) * inv, vz = (a02 * nx + a12 * ny + a22 * nz) * inv;
+			float vx = (a00 * nx + a10 * ny + a20 * nz) * inv, vy = (a01 * nx + a11 * ny + a21 * nz) * inv * normalY, vz = (a02 * nx + a12 * ny + a22 * nz) * inv;
 			out.vertex(a00 * x + a10 * y + a20 * z + a30, a01 * x + a11 * y + a21 * z + a31, a02 * x + a12 * y + a22 * z + a32,
 					gloss ? r : r * d[k + 8], gloss ? g : g * d[k + 9], gloss ? b : b * d[k + 10], 1f,
 					gloss ? 0.5f + 0.49f * vx : d[k + 6], gloss ? 0.5f - 0.49f * vy : d[k + 7], overlay, at, vx, vy, vz);

@@ -11,7 +11,7 @@
   "tuning.magdrive_twist.title": "맥드라이브 튜닝",
   "tuning.magdrive_twist.tension": "텐션 %s",
   "tuning.magdrive_twist.travel": "트래블 %s",
-  "tuning.magdrive_twist.corner": "코너 자석 로드",
+  "tuning.magdrive_twist.corner": "코너 로드",
   "tuning.magdrive_twist.corner.0": "약",
   "tuning.magdrive_twist.corner.1": "중",
   "tuning.magdrive_twist.corner.2": "강",

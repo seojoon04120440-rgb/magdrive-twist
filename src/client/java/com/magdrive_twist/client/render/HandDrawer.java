@@ -131,10 +131,10 @@ public final class HandDrawer {
 		}
 		out.normalize();
 		Vector3f joint = new Vector3f(root).fma(along * stretch, line).fma(bend, out);
-		float u = (hand == 0 ? 44 : 36) + Math.min(index, slim ? 2 : 3) + 0.5f, v = (hand == 0 ? 16 : 48) + 14.5f;
+		float u = (hand == 0 ? 44 : 36) + Math.min(index, slim ? 2 : 3) + 0.5f, v = (hand == 0 ? 16 : 48) + 14.1f;
 		if (index == Fingers.THUMB) {
 			u = (hand == 0 ? 44 : 36) + 1.5f;
-			v += 1f;
+			v += 0.6f;
 		}
 		segment(root, joint, r * 1.12f, r * 1.02f, u, v - 1.5f, v, false);
 		segment(joint, tip, r * 1.02f, r * 0.86f, u, v, v + 1.0f, true);
