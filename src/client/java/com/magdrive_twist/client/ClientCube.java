@@ -43,7 +43,7 @@ public final class ClientCube {
 	private boolean reverse;
 	private Motion motion;
 	/** 동작 안에서 흐른 틱과 재생 속도. 히트스톱 동안에는 멈춘다. */
-	private float elapsed, speed = 1f;
+	private float elapsed, speed = 1f, speedAfter = 1f;
 	private int swing = -1;
 	private float frozen;
 	private boolean lookAhead;
@@ -100,10 +100,12 @@ public final class ClientCube {
 
 	// ---- 신호 ------------------------------------------------------------
 
-	public void swing(AbstractClientPlayerEntity player, int combo, float ticks) {
+	/** @param windup 서버가 정한 "입력 → 타격" 틱. 모션의 정점이 정확히 이때 온다 */
+	public void swing(AbstractClientPlayerEntity player, int combo, float ticks, float windup) {
 		Motion next = combo == 0 ? Motions.R_CUT : combo == 1 ? Motions.U_FLICK : Motions.DOUBLE_FLICK;
-		// 타격 시점까지는 공격 속도대로 빠르게, 끝 동작은 다음 공격과 겹친다 (영상의 턴 겹치기)
-		start(next, next.ticks / Math.max(5f, ticks * 1.12f), 1.3f);
+		start(next, next.ticks * next.impact / (windup + 0.4f), Math.min(1.3f, windup * 0.6f));
+		// 끝 동작은 다음 공격과 살짝 겹친다 (영상의 턴 겹치기)
+		speedAfter = next.ticks * (1f - next.impact) / Math.max(3f, ticks * 1.15f - windup);
 		swing = combo;
 		if (player != null) {
 			// 몸이 시선 쪽을 바로 보게 해서 궤적과 자세가 맞는다
@@ -126,13 +128,16 @@ public final class ClientCube {
 	}
 
 	public void hitstop(float ticks) {
-		frozen = Math.max(frozen, ticks);
+		// 궁극기는 서버 시간표와 맞물려 있어서 멈추지 않는다
+		if (motion != Motions.CFOP) {
+			frozen = Math.max(frozen, ticks);
+		}
 	}
 
 	private void start(Motion next, float rate, float fade) {
 		snapshot(fade);
 		motion = next;
-		speed = rate;
+		speed = speedAfter = rate;
 		elapsed = 0f;
 		frozen = 0f;
 		idleTime = 0f;
@@ -216,7 +221,12 @@ public final class ClientCube {
 		}
 		blend = Math.min(1f, blend + flow / Math.max(0.1f, blendTicks));
 		if (motion != null) {
-			elapsed += flow * speed;
+			float peak = motion.ticks * motion.impact, step = flow * (elapsed < peak ? speed : speedAfter);
+			if (elapsed < peak && elapsed + step > peak) {
+				// 정점을 넘는 프레임은 남은 시간만 느린 속도로
+				step = peak - elapsed + (step - (peak - elapsed)) * speedAfter / speed;
+			}
+			elapsed += step;
 			if (elapsed >= motion.ticks) {
 				motion = null;
 				swing = -1;

@@ -95,8 +95,9 @@ public final class TwistFx {
 		switch (fx) {
 			case SWING -> {
 				int combo = MathHelper.clamp(Math.round(a), 0, 2);
-				cube.swing(player, combo, b);
-				slash(owner, pos, yaw, pitch, combo, b, TuningStats.of(cube.data), silk);
+				TuningStats stats = TuningStats.of(cube.data);
+				cube.swing(player, combo, b, stats.windup(combo));
+				slash(owner, pos, yaw, pitch, combo, stats, silk);
 			}
 			case HIT -> {
 				cube.hitstop(a * 0.9f);
@@ -236,8 +237,8 @@ public final class TwistFx {
 	}
 
 	/** 스티커 타일 세 줄로 된 베기 궤적. */
-	private static void slash(Entity owner, Vec3d pos, float yaw, float pitch, int combo, float ticks, TuningStats stats, boolean silk) {
-		float wind = Math.max(1f, ticks * (combo == 2 ? 0.42f : 0.32f)), tail = silk ? 11f : 6f, life = wind + tail + 1f;
+	private static void slash(Entity owner, Vec3d pos, float yaw, float pitch, int combo, TuningStats stats, boolean silk) {
+		float wind = stats.windup(combo), tail = silk ? 11f : 6f, life = wind + tail + 1f;
 		float range = stats.range() + 0.3f, half = MathHelper.clamp(stats.halfArc() + 8f, 42f, 150f);
 		float tilt = (float) Math.toRadians(combo == 0 ? 30 : combo == 1 ? -7 : 0);
 		int seed = RANDOM.nextInt(6);

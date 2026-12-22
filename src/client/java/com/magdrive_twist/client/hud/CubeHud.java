@@ -69,7 +69,7 @@ public final class CubeHud {
 		ClientCube cube = ClientCube.of(player);
 		CubeData d = cube.data;
 		// 3인칭에서는 캐릭터를 가리지 않게 핫바 위로 내린다
-		float cx = context.getScaledWindowWidth() / 2f, cy = client.options.getPerspective().isFirstPerson() ? context.getScaledWindowHeight() / 2f : context.getScaledWindowHeight() - 96f, now = ClientCube.now();
+		float cx = context.getScaledWindowWidth() / 2f, cy = client.options.getPerspective().isFirstPerson() ? context.getScaledWindowHeight() / 2f : context.getScaledWindowHeight() - 72f, now = ClientCube.now();
 		boolean solving = timer == 1 && cube.solvingNow();
 		float solveTick = cube.solveTicks();
 		boolean full = d.cfopCharge >= 100 && !solving;
@@ -99,8 +99,8 @@ public final class CubeHud {
 		// 콤보: 다음에 나갈 단계의 타일이 밝다
 		for (int i = 0; i < 3 && !solving; i++) {
 			boolean next = d.twistCombo == i;
-			float s = next ? 2.6f : 1.8f, x = cx + (i - 1) * 7f, y = cy + 25f;
-			Shapes2D.panel(context, x - s, y - s, s * 2, s * 2, 0.9f, next ? 0xFFFFFFFF : 0x90788290, next ? 0xFFD5E2F0 : 0x90788290);
+			float s = next ? 1.7f : 1.2f, x = cx + (i - 1) * 5f, y = cy + 10.5f;
+			Shapes2D.panel(context, x - s, y - s, s * 2, s * 2, 0.6f, next ? 0xFFFFFFFF : 0x90788290, next ? 0xFFD5E2F0 : 0x90788290);
 		}
 		// 룩어헤드: 조준점을 감싸는 노란 고리가 차오른다
 		float look = d.lookAheadBonus ? 1f : player.isUsingItem() ? MathHelper.clamp((player.getItemUseTime() + tickDelta) / TwistConfig.LOOK_AHEAD_HOLD, 0f, 1f) : 0f;
@@ -110,7 +110,7 @@ public final class CubeHud {
 		Shapes2D.end();
 
 		if (full) {
-			label(context, client, MagDriveScreens.cfopKeyName(), cx, cy + 30, Shapes2D.blend(0xFFFFC83A, 0xFFFFFFFF, pulse), 1f);
+			label(context, client, MagDriveScreens.cfopKeyName(), cx, cy - 22, Shapes2D.blend(0xFFFFC83A, 0xFFFFFFFF, pulse), 1f);
 		}
 		if (timer != 0) {
 			timer(context, client, cube, cx, context.getScaledWindowHeight() / 2f, now, solving, solveTick);

@@ -35,9 +35,9 @@ public record TuningStats(float damage, float pierce, int hitstop, float interva
 		return Math.max(4, Math.round(interval * TwistConfig.COMBO_TIME[combo]));
 	}
 
-	/** 입력에서 타격까지 (틱). 너무 늦으면 답답하므로 3틱을 넘지 않는다. */
+	/** 입력에서 타격까지 (틱). 모션의 정점과 맞는 순간이며, 답답하지 않게 상한을 둔다. */
 	public int windup(int combo) {
-		return Math.min(combo == 2 ? 4 : 3, Math.max(1, Math.round(ticks(combo) * (combo == 2 ? 0.42f : 0.32f))));
+		return combo == 2 ? Math.min(5, Math.max(3, Math.round(ticks(combo) * 0.42f))) : Math.min(3, Math.max(2, Math.round(ticks(combo) * 0.32f)));
 	}
 
 	/** 1초에 때리는 횟수 (콤보 한 바퀴 평균). */
