@@ -43,6 +43,11 @@ public class CardTrapEntity extends Entity {
 		return dataTracker.get(SKIN);
 	}
 
+	/** 아직 베는 중인가. 그 뒤로는 연계 재료로만 남는다. */
+	public boolean active() {
+		return age <= DeckConfig.TRAP_TICKS;
+	}
+
 	public ServerPlayerEntity owner() {
 		return owner;
 	}
@@ -53,11 +58,11 @@ public class CardTrapEntity extends Entity {
 		if (getWorld().isClient) {
 			return;
 		}
-		if (owner == null || owner.isRemoved() || !owner.isAlive() || age > DeckConfig.TRAP_TICKS) {
+		if (owner == null || owner.isRemoved() || !owner.isAlive() || age > DeckConfig.TRAP_LINGER) {
 			discard();
 			return;
 		}
-		if (age % 4 == 2) {
+		if (active() && age % 4 == 2) {
 			for (LivingEntity target : Magnetics.around(owner, getPos(), DeckConfig.TRAP_RADIUS, 1.2, false)) {
 				target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 14, 1, false, false, true), owner);
 				Magnetics.strike(owner, target, DeckConfig.TRAP_DAMAGE, 0f, null, 0, FlourishHandler.CARD_DAMAGE);

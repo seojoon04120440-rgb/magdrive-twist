@@ -13,6 +13,8 @@ public final class CardMesh {
 	private static final float R = 0.17f;
 	/** 뒷면 그림 아래에 붙은 옆면 띠의 비율. */
 	private static final float BACK_H = 582f / 630f;
+	/** 뒷면 그림에 나란히 놓인 디자인 수. */
+	private static final float SKINS = 6f;
 	/** 둥근 모서리의 줄: 끝에서 안쪽으로 들어온 거리와 그 자리의 반너비 손해. */
 	private static final float[][] CORNER = {{0f, R * 0.90f}, {R * 0.12f, R * 0.52f}, {R * 0.42f, R * 0.16f}, {R, 0f}};
 	private static final float[][] CORNER_LOW = {{0f, R * 0.75f}, {R * 0.75f, 0f}};
@@ -101,7 +103,7 @@ public final class CardMesh {
 
 	private void corner(Mesh out, boolean back, int id, float x, float y, float z, float bend, float shear, float shade) {
 		float tx = x / (2 * W) * 0.985f, ty = y / (2 * H) * 0.99f;
-		float u = back ? (id + 0.5f + tx) / 4f : (id % 13 + 0.5f - tx) / 13f, v = back ? (0.5f - ty) * BACK_H : (id / 13 + 0.5f - ty) / 4f;
+		float u = back ? (id + 0.5f + tx) / SKINS : (id % 13 + 0.5f - tx) / 13f, v = back ? (0.5f - ty) * BACK_H : (id / 13 + 0.5f - ty) / 4f;
 		put(out, x, y, z, 0, 0, back ? 1 : -1, bend, shear, u, v, shade, shade, shade);
 	}
 
@@ -150,7 +152,7 @@ public final class CardMesh {
 			float nx = ey / l, ny = -ex / l;
 			// 둥근 모서리는 이웃 면과 법선을 나눠 가진다
 			float[] a = smooth(x, y, i, nx, ny, total), b = smooth(x, y, j, nx, ny, total);
-			float ua = (skin + 0.02f + 0.96f * Math.abs(1 - 2 * len[i] / len[total])) / 4f, ub = (skin + 0.02f + 0.96f * Math.abs(1 - 2 * len[i + 1] / len[total])) / 4f;
+			float ua = (skin + 0.02f + 0.96f * Math.abs(1 - 2 * len[i] / len[total])) / SKINS, ub = (skin + 0.02f + 0.96f * Math.abs(1 - 2 * len[i + 1] / len[total])) / SKINS;
 			put(backs, x[i], y[i], -half, a[0], a[1], 0, bend, shear, ua, v1, 1, 1, 1);
 			put(backs, x[j], y[j], -half, b[0], b[1], 0, bend, shear, ub, v1, 1, 1, 1);
 			put(backs, x[j], y[j], half, b[0], b[1], 0, bend, shear, ub, v0, 1, 1, 1);

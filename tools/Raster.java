@@ -15,7 +15,7 @@ public class Raster implements Painter {
 	final float[] depth;
 	final float[] color;
 	final Matrix4f projection;
-	BufferedImage cube, gloss, skin, cardFace, cardBack;
+	BufferedImage cube, gloss, skin, cardFace, cardBack, chip, holo;
 	Vector3f light0 = new Vector3f(0.2f, 1f, -0.7f).normalize(), light1 = new Vector3f(-0.2f, 1f, 0.7f).normalize();
 	float ambient = 0.4f;
 
@@ -39,6 +39,9 @@ public class Raster implements Painter {
 		root = "src/main/resources/assets/cardistry_deck/textures/entity/";
 		cardFace = ImageIO.read(new File(root + "cards_face.png"));
 		cardBack = ImageIO.read(new File(root + "cards_back.png"));
+		root = "src/main/resources/assets/trick_chip/textures/entity/";
+		chip = ImageIO.read(new File(root + "chips.png"));
+		holo = ImageIO.read(new File(root + "holo.png"));
 	}
 
 	@Override
@@ -46,8 +49,10 @@ public class Raster implements Painter {
 		Matrix3f n = new Matrix3f(m).invert().transpose();
 		float tr = (tint >> 16 & 255) / 255f, tg = (tint >> 8 & 255) / 255f, tb = (tint & 255) / 255f;
 		boolean face = texture == Texture.CARD_FACE || texture == Texture.CARD_FACE_FAR, back = texture == Texture.CARD_BACK || texture == Texture.CARD_BACK_FAR;
-		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : face ? cardFace : back ? cardBack : cube;
-		boolean cull = texture == Texture.GLOSS || face || back;
+		boolean chipTex = texture == Texture.CHIP || texture == Texture.CHIP_FAR;
+		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : face ? cardFace : back ? cardBack : chipTex ? chip : texture == Texture.HOLO ? holo : cube;
+		boolean add = texture == Texture.GLOSS || texture == Texture.HOLO;
+		boolean cull = add || face || back || chipTex;
 		float[][] v = new float[4][];
 		for (int q = 0; q < mesh.quads(); q++) {
 			boolean clip = false;
@@ -61,7 +66,7 @@ public class Raster implements Painter {
 					clip = true;
 				}
 				float light = Math.min(1f, (Math.max(0, light0.dot(nn)) + Math.max(0, light1.dot(nn))) * 0.6f + ambient);
-				if (texture != Texture.SKIN && texture != Texture.GLOSS && power > 0) {
+				if (texture != Texture.SKIN && !add && power > 0) {
 					light = light * (1 - power) + power;
 				}
 				float u = d[at + 6], vv = d[at + 7];
@@ -70,12 +75,17 @@ public class Raster implements Painter {
 					vv = 0.5f - 0.49f * nn.y;
 					light = 1;
 				}
+				if (texture == Texture.HOLO) {
+					u = 1.7f * nn.x + 3.1f * u;
+					vv = 1.3f * nn.y + 0.6f * vv;
+					light = 1;
+				}
 				v[k] = new float[] {(c.x / c.w * 0.5f + 0.5f) * w, (0.5f - c.y / c.w * 0.5f) * h, c.z / c.w, 1 / c.w, u / c.w, vv / c.w,
-						texture == Texture.GLOSS ? power * tr : d[at + 8] * tr * light, texture == Texture.GLOSS ? power * tg : d[at + 9] * tg * light, texture == Texture.GLOSS ? power * tb : d[at + 10] * tb * light};
+						add ? power * tr : d[at + 8] * tr * light, add ? power * tg : d[at + 9] * tg * light, add ? power * tb : d[at + 10] * tb * light};
 			}
 			if (!clip) {
-				tri(v[0], v[1], v[2], tex, texture == Texture.GLOSS, cull);
-				tri(v[0], v[2], v[3], tex, texture == Texture.GLOSS, cull);
+				tri(v[0], v[1], v[2], tex, add, cull);
+				tri(v[0], v[2], v[3], tex, add, cull);
 			}
 		}
 	}
@@ -107,7 +117,7 @@ public class Raster implements Painter {
 				}
 				float iw = wa * a[3] + wb * b[3] + wc * c[3];
 				float u = (wa * a[4] + wb * b[4] + wc * c[4]) / iw, v = (wa * a[5] + wb * b[5] + wc * c[5]) / iw;
-				int argb = tex.getRGB(Math.max(0, Math.min(tw - 1, (int) (u * tw))), Math.max(0, Math.min(th - 1, (int) (v * th))));
+				int argb = tex.getRGB(Math.floorMod((int) Math.floor(u * tw), tw), Math.floorMod((int) Math.floor(v * th), th));
 				if ((argb >>> 24) < 26) {
 					continue;
 				}

@@ -23,17 +23,19 @@ public final class CardTrapRenderer extends EntityRenderer<CardTrapEntity> {
 
 	@Override
 	public void render(CardTrapEntity trap, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
-		float age = trap.age + delta, rise = MathHelper.clamp(age / 1.6f, 0f, 1f) * MathHelper.clamp((DeckConfig.TRAP_TICKS + 1.5f - age) / 2f, 0f, 1f);
-		if (rise <= 0f) {
+		float age = trap.age + delta, rise = MathHelper.clamp(age / 1.6f, 0f, 1f);
+		// 베는 시간이 끝나면 하나씩 쓰러져 바닥에 눕고, 치워지기 직전에 작아진다
+		float size = 0.115f * MathHelper.clamp((DeckConfig.TRAP_LINGER - age) / 8f, 0f, 1f);
+		if (rise <= 0f || size <= 0.001f) {
 			return;
 		}
 		MESH.reset();
 		for (int i = 0; i < 7; i++) {
-			float turn = (float) Math.toRadians(trap.getYaw()) + i * 0.8976f, out = 0.30f + 0.26f * (i * 5 % 7) / 7f, lean = 0.45f + 0.10f * (i % 3);
-			Matrix4f m = new Matrix4f().rotateY(turn).translate(0, 0, out).rotateX(lean).translate(0, (rise - 0.55f) * 0.34f, 0).rotateZ((i % 3 - 1) * 0.35f).rotateY(i % 2 == 0 ? 0 : (float) Math.PI).scale(0.115f);
+			float turn = (float) Math.toRadians(trap.getYaw()) + i * 0.8976f, out = 0.30f + 0.26f * (i * 5 % 7) / 7f, fall = MathHelper.clamp((age - DeckConfig.TRAP_TICKS - i * 0.7f) / 4f, 0f, 1f), lean = MathHelper.lerp(fall * fall, 0.45f + 0.10f * (i % 3), 1.555f);
+			Matrix4f m = new Matrix4f().rotateY(turn).translate(0, 0, out).translate(0, fall * (0.012f + 0.004f * i), 0).rotateX(lean).translate(0, (rise - 0.55f) * 0.34f * (1f - fall), 0).rotateZ((i % 3 - 1) * 0.35f).rotateY(i % 2 == 0 ? 0 : (float) Math.PI).scale(size);
 			MESH.card(m, i * 11 + trap.getId(), trap.skin(), 0.06f, false, 1f);
 		}
-		DeckDrawer.flush(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), new Matrix4f(matrices.peek().getPositionMatrix()), MESH, trap.skin(), true, 0.3f);
+		DeckDrawer.flush(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), new Matrix4f(matrices.peek().getPositionMatrix()), MESH, trap.skin(), true, age < DeckConfig.TRAP_TICKS ? 0.3f : 0.1f);
 	}
 
 	@Override

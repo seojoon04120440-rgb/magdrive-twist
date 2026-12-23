@@ -2,6 +2,7 @@ package com.cardistry_deck.item;
 
 import com.cardistry_deck.DeckConfig;
 import com.cardistry_deck.combat.FlourishHandler;
+import com.trick_chip.item.TrickChipItem;
 import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.TooltipContext;
@@ -22,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** 카디스트리 덱. 내구도가 없고 불에 타지 않는다. 공격은 전부 FlourishHandler 가 처리한다. */
 public class CardistryDeckItem extends Item {
-	private static final Formatting[] COLORS = {Formatting.RED, Formatting.BLUE, Formatting.DARK_GRAY, Formatting.GOLD};
+	private static final Formatting[] COLORS = {Formatting.RED, Formatting.BLUE, Formatting.DARK_GRAY, Formatting.GOLD, Formatting.YELLOW, Formatting.LIGHT_PURPLE};
 	/** 클라이언트가 채워 넣는다: 덱 화면 열기, 우클릭 스프링 시작. */
 	public static Runnable openCustomizer = () -> {
 	}, requestSpring = () -> {
@@ -54,6 +55,10 @@ public class CardistryDeckItem extends Item {
 	public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
 		ItemStack stack = user.getStackInHand(hand);
 		if (hand != Hand.MAIN_HAND) {
+			return TypedActionResult.pass(stack);
+		}
+		if (user.isSneaking() && TrickChipItem.inOffHand(user)) {
+			// 왼손의 트릭 칩을 던진다. 덱 화면은 V 로 열 수 있다
 			return TypedActionResult.pass(stack);
 		}
 		if (user.isSneaking()) {

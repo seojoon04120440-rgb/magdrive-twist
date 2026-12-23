@@ -2,12 +2,14 @@ package com.cardistry_deck;
 
 /** 카드 덱의 밸런스 숫자는 전부 여기 있다. */
 public final class DeckConfig {
-	public static final int RED = 0, BLUE = 1, TIGER = 2, GOLD = 3, SKINS = 4;
+	public static final int RED = 0, BLUE = 1, TIGER = 2, GOLD = 3, GILDED = 4, HOLO = 5, SKINS = 6;
 	public static final int TENSION_MIN = 1, TENSION_MAX = 5;
 
 	// ---- 좌클릭: 리플 컷 & 패킷 콤보 ----
 	public static final float RADIUS = 4.5f;
 	public static final float BASE_DAMAGE = 7f;
+	/** 부채로 떠 있는 칩을 베는 거리. */
+	public static final float CHIP_REACH = 8f;
 	/** 오버핸드 팬, 패킷 크로스(한 번에), 더블리프트 스냅의 피해 배율. */
 	public static final float[] COMBO_MULTIPLIER = {1.0f, 0.65f, 1.7f};
 	public static final int[] COMBO_TICKS = {9, 11, 14};
@@ -29,8 +31,8 @@ public final class DeckConfig {
 	/** 날아간 카드가 바닥에 꽂혀 함정이 될 확률과, 한 사람이 깔 수 있는 함정 수. */
 	public static final float TRAP_CHANCE = 0.35f;
 	public static final int TRAP_LIMIT = 8;
-	/** 0.4초. */
-	public static final int TRAP_TICKS = 8;
+	/** 베고 늦추는 시간 0.4초. 그 뒤로는 바닥에 누운 채 5초쯤 남아 큐브와 칩의 연계에 쓰인다. */
+	public static final int TRAP_TICKS = 8, TRAP_LINGER = 100;
 	public static final float TRAP_RADIUS = 1.25f, TRAP_DAMAGE = 1f;
 
 	// ---- 릴리스: 아나콘다 ----
@@ -49,6 +51,14 @@ public final class DeckConfig {
 	public static final float TIGER_PIERCE = 0.5f;
 	public static final int TIGER_SLOW_TICKS = 40;
 	public static final float GOLD_SNAP_RADIUS = 1.5f, GOLD_CHARGE = 1.5f;
+
+	/** 길디드 골드: 아나콘다 폭발 반경. */
+	public static final float GILDED_BURST = 1.6f;
+	/** 홀로: 잇달아 맞힐수록 오르는 치명타 확률과 한계, 치명타 배율, 끊기는 시간. */
+	public static final float HOLO_STEP = 0.03f, HOLO_MAX = 0.45f, HOLO_CRIT_DAMAGE = 1.6f;
+	public static final int HOLO_RESET_TICKS = 40;
+	/** 컷 캔슬이 돌려주는 모멘텀. */
+	public static final float CUT_MOMENTUM = 6f;
 
 	// ---- 충전과 버티기 ----
 	public static final int CHARGE_HIT = 7, CHARGE_EXTRA = 2, CHARGE_CAP = 16, CHARGE_KILL = 5;

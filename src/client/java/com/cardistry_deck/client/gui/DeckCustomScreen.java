@@ -28,7 +28,7 @@ import org.joml.Matrix4f;
  * 클릭, 휠, 숫자 키, 드래그로 고르고 바꿀 때마다 바로 서버로 보낸다.
  */
 public final class DeckCustomScreen extends Screen {
-	private static final int WIDTH = 372, HEIGHT = 216, CARD_TOP = 26, SLOT = 88, FIRST = 10;
+	private static final int WIDTH = 392, HEIGHT = 216, CARD_TOP = 26, SLOT = 63, FIRST = 7;
 	private static final int INK = 0xFFF2EBDD, DIM = 0xFF9C958A, FAINT = 0xFF5D5850, GOLD = 0xFFE9BE5C;
 	private static final CardMesh MESH = new CardMesh();
 
@@ -157,7 +157,7 @@ public final class DeckCustomScreen extends Screen {
 			close();
 			return true;
 		}
-		if (key >= '1' && key <= '4') {
+		if (key >= '1' && key <= '6') {
 			setBack(key - '1');
 			return true;
 		}
@@ -186,7 +186,7 @@ public final class DeckCustomScreen extends Screen {
 		Shapes2D.panel(context, left + 4, top + 140, WIDTH - 8, 0.8f, 0.3f, 0x60E9BE5C, 0x60E9BE5C);
 		for (int i = 0; i < DeckConfig.SKINS; i++) {
 			// 덱이 놓이는 자리. 고른 덱은 금빛 테두리로 밝힌다
-			float x = left + FIRST + i * SLOT + 4, w = SLOT - 8;
+			float x = left + FIRST + i * SLOT + 2.5f, w = SLOT - 5;
 			boolean on = i == data.backDesign;
 			if (on || lift[i] > 0.05f) {
 				int glow = Shapes2D.alpha(on ? GOLD : 0xFFFFFF, on ? 0.95f : 0.25f * lift[i]);
@@ -238,21 +238,21 @@ public final class DeckCustomScreen extends Screen {
 		return new GamePainter(context.getVertexConsumers(), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, null, true);
 	}
 
-	/** 덱 네 벌. 고른 덱은 부채를 펴고, 마우스를 올리면 따라 기운다. */
+	/** 덱 여섯 벌. 고른 덱은 부채를 펴고, 마우스를 올리면 따라 기운다. */
 	private void decks(DrawContext context, float clock) {
 		context.draw();
 		DiffuseLighting.enableGuiDepthLighting();
 		for (int i = 0; i < DeckConfig.SKINS; i++) {
 			context.getMatrices().push();
-			context.getMatrices().translate(left + FIRST + (i + 0.5f) * SLOT, top + CARD_TOP + 47 - lift[i] * 1f, 150);
-			float size = 17.5f + 0.8f * lift[i];
+			context.getMatrices().translate(left + FIRST + (i + 0.5f) * SLOT, top + CARD_TOP + 45 - lift[i] * 1f, 150);
+			float size = 13.0f + 0.8f * lift[i];
 			context.getMatrices().scale(size, -size, size);
 			boolean on = i == data.backDesign;
-			float fan = 13f * smooth(MathHelper.clamp((lift[i] - 0.6f) / 0.4f, 0, 1));
+			float fan = 10f * smooth(MathHelper.clamp((lift[i] - 0.6f) / 0.4f, 0, 1));
 			Matrix4f m = new Matrix4f(context.getMatrices().peek().getPositionMatrix()).rotateX(-0.20f).rotateY(turn[i] + (on ? 0.30f * (float) Math.sin(clock * 1.1f) : -0.25f));
 			MESH.reset();
 			for (int k = 0; k < 4 && fan > 0.5f; k++) {
-				MESH.card(new Matrix4f().translate(0, -0.2f, -0.50f - k * 0.06f).translate(0, -1.5f, 0).rotateZ((float) Math.toRadians(-fan * (k - 1.5f) * 0.9f)).translate(0, 1.5f + 0.45f * fan / 13f, 0).rotateY((float) Math.PI), new int[] {0, 12, 37, 50}[k], i, 0f, true, 0.95f);
+				MESH.card(new Matrix4f().translate(0, -0.2f, -0.50f - k * 0.06f).translate(0, -1.5f, 0).rotateZ((float) Math.toRadians(-fan * (k - 1.5f) * 0.9f)).translate(0, 1.5f + 0.42f * fan / 10f, 0).rotateY((float) Math.PI), new int[] {0, 12, 37, 50}[k], i, 0f, true, 0.95f);
 			}
 			MESH.packet(new Matrix4f().translate(0, -0.15f, 0), 52, 12, i, 0f, 0.06f, true);
 			DeckDrawer.flush(painter(context), m, MESH, i, false, 0f);

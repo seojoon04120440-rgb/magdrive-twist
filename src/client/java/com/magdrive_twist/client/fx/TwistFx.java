@@ -35,7 +35,7 @@ import org.joml.Vector3f;
 
 /** 월드 효과 전부. 서버가 보낸 fx 패킷과 내 입력이 모두 play() 로 들어온다. */
 public final class TwistFx {
-	private static final int WHITE = 0xEAF4FF, HOT = 0xFFF3D0, YELLOW = 0xFFD21E, CYAN = CubeMesh.SOUTH, PINK = CubeMesh.NORTH;
+	private static final int WHITE = 0xEAF4FF, HOT = 0xFFF3D0, YELLOW = 0xFFD21E, CYAN = CubeMesh.SOUTH, PINK = CubeMesh.NORTH, VIOLET = 0xB48CFF, MINT = 0x7CF5D0;
 	private static final int[] FACES = {0xFFD21E, 0xF2F6FF, 0x19D070, 0x2A78FF, 0xFF7A1E, 0xFF3048};
 	/** 큐브 공간의 반변 길이 (블록). */
 	private static final float ARENA = 5f;
@@ -109,7 +109,7 @@ public final class TwistFx {
 				int combo = Math.round(b);
 				for (Vec3d point : points) {
 					lock(point, combo == 2 ? 1.25f : 0.9f);
-					sparks(point, silk ? 5 : 12, silk ? 0.18f : 0.42f, silk ? CYAN : HOT);
+					sparks(point, silk ? 6 : 18, silk ? 0.18f : 0.50f, silk ? RANDOM.nextBoolean() ? VIOLET : MINT : HOT);
 				}
 				if (self) {
 					ScreenShake.add(0.12f + 0.09f * a + (combo == 2 ? 0.25f : 0f));
@@ -202,6 +202,9 @@ public final class TwistFx {
 			}
 			case CFOP_BURST -> {
 				burst(world, pos, a > 0.5f);
+				for (int i = 0; i < 3; i++) {
+					ringWave(pos.add(0, 0.15 + i * 0.7, 0), 0.6f, TwistConfig.CFOP_RADIUS * (1.15f - 0.2f * i), 9f + i * 2, i == 1 ? WHITE : FACES[i * 2], 0.95f - 0.2f * i);
+				}
 				for (Vec3d point : points) {
 					lock(point, 1.7f);
 					sparks(point, 14, 0.55f, HOT);
@@ -210,6 +213,10 @@ public final class TwistFx {
 					CubeHud.solveFinished();
 				}
 				shakeNear(client, pos, 1.35f);
+			}
+			case ANCHOR -> {
+				anchors(pos, points, a, b);
+				shakeNear(client, pos, 0.4f);
 			}
 			case CFOP_CANCEL -> {
 				cube.cancelSolve();
@@ -271,6 +278,36 @@ public final class TwistFx {
 		});
 	}
 
+	/** CARD → CUBE: 카드가 있던 자리마다 두 극의 말뚝이 서고, 자기장이 가운데로 조여 든다. */
+	private static void anchors(Vec3d center, List<Vec3d> points, float ticks, float radius) {
+		add(ticks + 4f, (g, camera, age) -> {
+			float in = ease(age / 4f), out = MathHelper.clamp((ticks + 4f - age) / 5f, 0f, 1f), alpha = in * out;
+			Vector3f c = relative(center.add(0, 0.08, 0), camera), x = new Vector3f(1, 0, 0), z = new Vector3f(0, 0, 1);
+			for (int i = 0; i < 3; i++) {
+				float t = (age * 0.09f + i / 3f) % 1f, r = radius * (1 - t);
+				g.ring(c, x, z, r, r + 0.22f, i == 1 ? PINK : CYAN, 0.7f * alpha * t, 0f, 56);
+			}
+			for (int i = 0; i < points.size(); i++) {
+				Vector3f foot = relative(points.get(i).add(0, 0.03, 0), camera), top = new Vector3f(foot).add(0, 1.5f * in, 0), middle = new Vector3f(foot).lerp(top, 0.5f);
+				double turn = age * 0.12 + i;
+				Vector3f u = new Vector3f((float) Math.cos(turn) * 0.34f, 0, (float) Math.sin(turn) * 0.34f), v = new Vector3f(-(float) Math.sin(turn) * 0.34f, 0, (float) Math.cos(turn) * 0.34f);
+				g.tile(foot, u, v, PINK, alpha, alpha * 0.4f);
+				g.tile(top, u, v, CYAN, alpha, alpha * 0.4f);
+				g.ribbon(foot, middle, 0.07f, PINK, 0.9f * alpha, 0.6f * alpha);
+				g.ribbon(middle, top, 0.07f, CYAN, 0.6f * alpha, 0.9f * alpha);
+				// 가운데로 휘어 드는 자기력선
+				Vector3f last = top;
+				for (int k = 1; k <= 8; k++) {
+					float t = k / 8f;
+					Vector3f p = new Vector3f(top).lerp(new Vector3f(c).add(0, 0.6f, 0), t).add(0, 0.7f * (float) Math.sin(Math.PI * t), 0);
+					float flow = 0.35f + 0.65f * MathHelper.clamp(1f - Math.abs((age * 0.16f + i * 0.2f) % 1f - t) * 4f, 0f, 1f);
+					g.ribbon(last, p, 0.05f, k % 2 == 0 ? WHITE : CYAN, 0.7f * flow * alpha, 0.7f * flow * alpha);
+					last = p;
+				}
+			}
+		});
+	}
+
 	/** 스티커 타일 세 줄로 된 베기 궤적. */
 	private static void slash(Entity owner, Vec3d pos, float yaw, float pitch, int combo, TuningStats stats, boolean silk) {
 		float wind = stats.windup(combo), tail = silk ? 11f : 6f, life = wind + tail + 1f;
@@ -326,7 +363,7 @@ public final class TwistFx {
 			// 바깥 날: 드라이는 하얗게 달아오른 선, 실크는 안쪽까지 번지는 넓은 띠
 			Vector3f out = new Vector3f(at).fma(range + 0.06f, radial), in = new Vector3f(at).fma(silk ? inner - cell : range - 0.10f, radial);
 			if (lastOut != null) {
-				int color = silk ? CYAN : HOT;
+				int color = silk ? j % 2 == 0 ? VIOLET : MINT : HOT;
 				float peak = silk ? 0.42f : 0.95f;
 				g.quad(lastIn, lastOut, out, in, color, 0f, lastAlpha * peak, alpha * peak, 0f);
 				if (!silk) {
@@ -405,7 +442,7 @@ public final class TwistFx {
 				}
 				Vector3f at = new Vector3f(a).lerp(b, k).add(0, (float) Math.sin(k * Math.PI) * lift, 0);
 				if (last != null) {
-					g.ribbon(last, at, 0.16f * (1f - t * 0.7f), CYAN, 0.55f * (1f - t), 0.55f * (1f - t));
+					g.ribbon(last, at, 0.16f * (1f - t * 0.7f), i % 4 < 2 ? VIOLET : MINT, 0.6f * (1f - t), 0.6f * (1f - t));
 					g.ribbon(last, at, 0.045f, WHITE, 0.9f * (1f - t), 0.9f * (1f - t));
 				}
 				last = at;

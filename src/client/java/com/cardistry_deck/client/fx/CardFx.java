@@ -33,7 +33,7 @@ import org.joml.Vector3f;
 
 /** 카드 월드 효과 전부. 궤적도 폭발도 모두 진짜 카드 메시로 만들고, 빛은 그 위에 얇게 얹는다. */
 public final class CardFx {
-	private static final int[] COLORS = {0xFF5A48, 0x4FA4FF, 0xC3CCE6, 0xFFC94A}, SECOND = {0xFFD890, 0xDDF0FF, 0xE23A34, 0xFFF3C4};
+	private static final int[] COLORS = {0xFF5A48, 0x4FA4FF, 0xC3CCE6, 0xFFC94A, 0xFFB338}, SECOND = {0xFFD890, 0xDDF0FF, 0xE23A34, 0xFFF3C4, 0xFFF0B8};
 	private static final int INK = 0x0B0B12;
 	/** 카드 1인치 = 몇 블록 (월드 효과). */
 	private static final float INCH = 0.125f;
@@ -78,7 +78,26 @@ public final class CardFx {
 	}
 
 	public static int color(int skin) {
-		return COLORS[MathHelper.clamp(skin, 0, 3)];
+		// 홀로는 시간에 따라 무지개를 돈다
+		return skin == DeckConfig.HOLO ? rainbow(ClientCube.now() * 0.045f) : COLORS[MathHelper.clamp(skin, 0, 4)];
+	}
+
+	public static int second(int skin) {
+		return skin == DeckConfig.HOLO ? rainbow(ClientCube.now() * 0.045f + 0.33f) : SECOND[MathHelper.clamp(skin, 0, 4)];
+	}
+
+	/** 너무 어두운 색이 끼지 않는 옅은 무지개. */
+	private static int rainbow(float t) {
+		int rgb = 0;
+		for (int i = 0; i < 3; i++) {
+			rgb = rgb << 8 | Math.round(150 + 105 * MathHelper.cos((t + i / 3f) * MathHelper.TAU));
+		}
+		return rgb;
+	}
+
+	/** 다른 무기의 효과가 카드를 조금 흩날릴 때. */
+	public static void puff(Vec3d at, int skin, int count) {
+		scatter(at, skin, count, 0.15f, 0.14f);
 	}
 
 	public static void clear() {
@@ -128,7 +147,7 @@ public final class CardFx {
 					suction(point, pos, skin);
 				}
 			}
-			case CRIT -> edgeSpark(pos);
+			case CRIT -> edgeSpark(pos, skin);
 			case CUT -> {
 				deck.cut(player);
 				curtain(ownerId, pos, yaw, skin, a);
@@ -233,7 +252,7 @@ public final class CardFx {
 				Vector3f d0 = arc(frame, from, to, t0), d1 = arc(frame, from, to, t1);
 				Vector3f in0 = new Vector3f(o).fma(reach * 0.46f, d0), in1 = new Vector3f(o).fma(reach * 0.46f, d1), out0 = new Vector3f(o).fma(reach, d0), out1 = new Vector3f(o).fma(reach, d1);
 				blade(g, skin, in0, out0, out1, in1, 0f, 0.42f * glow0, 0.42f * glow1, 0f);
-				g.ribbon(out0, out1, 0.045f, SECOND[skin], 0.9f * glow0, 0.9f * glow1);
+				g.ribbon(out0, out1, 0.045f, second(skin), 0.9f * glow0, 0.9f * glow1);
 			}
 		});
 	}
@@ -248,7 +267,7 @@ public final class CardFx {
 		if (skin == DeckConfig.TIGER) {
 			g.flat(a, b, c, d, INK, aa * 1.6f, ab * 1.6f, ac * 1.6f, ad * 1.6f);
 		} else {
-			g.quad(a, b, c, d, COLORS[skin], aa, ab, ac, ad);
+			g.quad(a, b, c, d, color(skin), aa, ab, ac, ad);
 		}
 	}
 
@@ -273,8 +292,8 @@ public final class CardFx {
 		}, (g, o, age) -> {
 			float t = ease(age / 7f), fade = 1f - age / life, r = 0.6f + radius * t;
 			Vector3f x = new Vector3f(1, 0, 0), z = new Vector3f(0, 0, 1);
-			g.ring(o, x, z, r * 0.70f, r, COLORS[skin], 0f, 0.55f * fade, 56);
-			g.ring(new Vector3f(o).add(0, -0.85f, 0), x, z, r * 0.88f, r, SECOND[skin], 0f, 0.75f * fade, 56);
+			g.ring(o, x, z, r * 0.70f, r, color(skin), 0f, 0.55f * fade, 56);
+			g.ring(new Vector3f(o).add(0, -0.85f, 0), x, z, r * 0.88f, r, second(skin), 0f, 0.75f * fade, 56);
 		});
 	}
 
@@ -291,15 +310,15 @@ public final class CardFx {
 			double angle = (mirror ? -0.65 : 0.65) + turn;
 			Vector3f d = new Vector3f(side).mul((float) Math.cos(angle)).add(0, (float) Math.sin(angle), 0), front = new Vector3f(o).fma(-0.45f, away);
 			Vector3f a = new Vector3f(front).fma(-half, d), b = new Vector3f(front).fma(half, d);
-			g.ribbon(a, front, 0.085f * scale * (1 - t), COLORS[skin], 0f, 1f - t);
-			g.ribbon(front, b, 0.085f * scale * (1 - t), COLORS[skin], 1f - t, 0f);
+			g.ribbon(a, front, 0.085f * scale * (1 - t), color(skin), 0f, 1f - t);
+			g.ribbon(front, b, 0.085f * scale * (1 - t), color(skin), 1f - t, 0f);
 			g.ribbon(a, front, 0.030f * scale * (1 - t), 0xFFFFFF, 0f, 1f - t);
 			g.ribbon(front, b, 0.030f * scale * (1 - t), 0xFFFFFF, 1f - t, 0f);
 		});
 	}
 
-	/** 레드 백 치명타: 카드 모서리에서 튀는 별 모양 불꽃. */
-	private static void edgeSpark(Vec3d at) {
+	/** 레드 백과 홀로의 치명타: 카드 모서리에서 튀는 별 모양 불꽃. */
+	private static void edgeSpark(Vec3d at, int skin) {
 		float turn = RANDOM.nextFloat() * 3f, life = 8f;
 		effect(-1, at, 0, 0, life, null, (g, o, age) -> {
 			float t = age / life;
@@ -312,7 +331,7 @@ public final class CardFx {
 			for (int i = 0; i < 10; i++) {
 				double angle = turn + Math.PI * 2 * i / 10;
 				float from = 0.15f + 0.5f * ease(t), to = from + (i % 2 == 0 ? 0.75f : 0.40f) * (1 - t);
-				g.ribbon(Glow.polar(c, side, up, angle, from), Glow.polar(c, side, up, angle, to), 0.05f * (1 - t), i % 2 == 0 ? 0xFFE9A0 : 0xFF6A30, 1f - t, 0f);
+				g.ribbon(Glow.polar(c, side, up, angle, from), Glow.polar(c, side, up, angle, to), 0.05f * (1 - t), skin == DeckConfig.HOLO ? rainbow(i * 0.1f + age * 0.05f) : i % 2 == 0 ? 0xFFE9A0 : 0xFF6A30, 1f - t, 0f);
 			}
 		});
 	}
@@ -360,7 +379,7 @@ public final class CardFx {
 				Vector3f d0 = flat(yaw + s0 * 92f), d1 = flat(yaw + s1 * 92f);
 				Vector3f a = new Vector3f(o).fma(r, d0), b = new Vector3f(o).fma(r, d1);
 				blade(g, skin, new Vector3f(a).add(0, 0.05f, 0), new Vector3f(a).add(0, 2.2f, 0), new Vector3f(b).add(0, 2.2f, 0), new Vector3f(b).add(0, 0.05f, 0), 0.34f * fade, 0.04f, 0.04f, 0.34f * fade);
-				g.ribbon(a.add(0, 0.05f, 0), b.add(0, 0.05f, 0), 0.05f, SECOND[skin], 0.9f * fade, 0.9f * fade);
+				g.ribbon(a.add(0, 0.05f, 0), b.add(0, 0.05f, 0), 0.05f, second(skin), 0.9f * fade, 0.9f * fade);
 			}
 		});
 		Vec3d center = pos.add(Vec3d.fromPolar(0, yaw).multiply(2.2)).add(0, 1.1, 0);
@@ -402,7 +421,7 @@ public final class CardFx {
 			for (int i = 0; i < steps; i++) {
 				float t0 = head * i / steps, t1 = head * (i + 1) / steps, k0 = i / (float) steps, k1 = (i + 1) / (float) steps;
 				Vector3f a = AnacondaRelease.path(Vec3d.ZERO, line, t0).toVector3f().add(o), b = AnacondaRelease.path(Vec3d.ZERO, line, t1).toVector3f().add(o);
-				g.ribbon(a, b, 0.55f + 0.45f * charge, COLORS[skin], 0.30f * k0 * k0 * fade, 0.30f * k1 * k1 * fade);
+				g.ribbon(a, b, 0.55f + 0.45f * charge, color(skin), 0.30f * k0 * k0 * fade, 0.30f * k1 * k1 * fade);
 			}
 		});
 	}
@@ -419,16 +438,16 @@ public final class CardFx {
 		effect(-1, at, skin, 0, life, null, (g, o, age) -> {
 			float t = age / life, grow = ease(t), fade = (1 - t) * (1 - t);
 			Vector3f x = new Vector3f(1, 0, 0), y = new Vector3f(0, 1, 0), z = new Vector3f(0, 0, 1);
-			g.ring(o, x, z, radius * grow * 0.72f, radius * grow, COLORS[skin], 0f, 0.8f * fade, 52);
-			g.ring(o, new Vector3f(0.8f, 0.6f, 0), z, radius * grow * 0.58f, radius * grow * 0.70f, SECOND[skin], 0f, 0.6f * fade, 44);
-			g.ring(o, new Vector3f(0.6f, -0.8f, 0), z, radius * grow * 0.58f, radius * grow * 0.70f, SECOND[skin], 0f, 0.6f * fade, 44);
+			g.ring(o, x, z, radius * grow * 0.72f, radius * grow, color(skin), 0f, 0.8f * fade, 52);
+			g.ring(o, new Vector3f(0.8f, 0.6f, 0), z, radius * grow * 0.58f, radius * grow * 0.70f, second(skin), 0f, 0.6f * fade, 44);
+			g.ring(o, new Vector3f(0.6f, -0.8f, 0), z, radius * grow * 0.58f, radius * grow * 0.70f, second(skin), 0f, 0.6f * fade, 44);
 			Vector3f away = new Vector3f(o).normalize(), side = away.cross(y, new Vector3f());
 			if (side.lengthSquared() > 1e-4f && age < 5f) {
 				side.normalize();
 				Vector3f up = side.cross(away, new Vector3f());
 				for (int i = 0; i < 14; i++) {
 					double angle = i * 0.4488 + radius;
-					g.ribbon(Glow.polar(o, side, up, angle, radius * 0.10f), Glow.polar(o, side, up, angle, radius * (0.45f + 0.35f * hash(i)) * grow), 0.06f, SECOND[skin], fade, 0f);
+					g.ribbon(Glow.polar(o, side, up, angle, radius * 0.10f), Glow.polar(o, side, up, angle, radius * (0.45f + 0.35f * hash(i)) * grow), 0.06f, second(skin), fade, 0f);
 				}
 			}
 		});
@@ -480,18 +499,18 @@ public final class CardFx {
 			float fade = Math.min(1f, age / 4f) * MathHelper.clamp((life - age) / 3f, 0f, 1f), spin = age * 0.05f;
 			Vector3f x = new Vector3f((float) Math.cos(spin), 0, (float) Math.sin(spin)), z = new Vector3f((float) -Math.sin(spin), 0, (float) Math.cos(spin)), floor = new Vector3f(o).add(0, 0.05f, 0);
 			float r = radius * ease(age / 6f);
-			g.ring(floor, x, z, r * 0.95f, r, SECOND[skin], 0.1f * fade, 0.8f * fade, 72);
-			g.ring(floor, x, z, r * 0.60f, r * 0.95f, COLORS[skin], 0f, 0.14f * fade, 72);
+			g.ring(floor, x, z, r * 0.95f, r, second(skin), 0.1f * fade, 0.8f * fade, 72);
+			g.ring(floor, x, z, r * 0.60f, r * 0.95f, color(skin), 0f, 0.14f * fade, 72);
 			// 오각별 마법진
 			for (int k = 0; k < 5; k++) {
 				double a = Math.PI * 2 * k / 5, b = Math.PI * 2 * (k + 2) / 5;
-				g.ribbon(Glow.polar(floor, x, z, a, r * 0.95f), Glow.polar(floor, x, z, b, r * 0.95f), 0.05f, COLORS[skin], 0.6f * fade, 0.6f * fade);
+				g.ribbon(Glow.polar(floor, x, z, a, r * 0.95f), Glow.polar(floor, x, z, b, r * 0.95f), 0.05f, color(skin), 0.6f * fade, 0.6f * fade);
 			}
 			// 묶음과 중심을 잇는 실
 			for (int k = 0; k < 5; k++) {
 				if (age > 6 && age < DeckConfig.SYBIL_FIRST + k * DeckConfig.SYBIL_GAP) {
 					Vector3f p = packet(k, age).toVector3f().add(o);
-					g.ribbon(p, new Vector3f(o).add(0, 0.9f, 0), 0.06f, SECOND[skin], 0.7f * fade, 0.1f);
+					g.ribbon(p, new Vector3f(o).add(0, 0.9f, 0), 0.06f, second(skin), 0.7f * fade, 0.1f);
 				}
 			}
 		});
@@ -511,7 +530,7 @@ public final class CardFx {
 			}
 		}, (g, o, age) -> {
 			float t = age / life;
-			g.ring(new Vector3f(o).add(0, 0.1f + 1.9f * ease(t), 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), 0.85f, 1.05f, SECOND[skin], 0f, 0.8f * (1 - t), 40);
+			g.ring(new Vector3f(o).add(0, 0.1f + 1.9f * ease(t), 0), new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), 0.85f, 1.05f, second(skin), 0f, 0.8f * (1 - t), 40);
 		});
 	}
 

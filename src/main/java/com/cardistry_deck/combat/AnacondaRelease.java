@@ -58,7 +58,7 @@ public final class AnacondaRelease {
 		if (tick < DeckConfig.SNAKE_TICKS) {
 			return false;
 		}
-		float radius = 2.6f + 1.7f * charge;
+		float radius = 2.6f + 1.7f * charge + (skin == DeckConfig.GILDED ? DeckConfig.GILDED_BURST : 0f);
 		List<LivingEntity> hit = Magnetics.around(player, to.add(0, -1, 0), radius, 2.8, false);
 		int kills = 0;
 		for (LivingEntity target : hit) {

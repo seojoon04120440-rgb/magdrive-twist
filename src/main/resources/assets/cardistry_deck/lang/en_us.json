@@ -3,7 +3,7 @@
   "entity.cardistry_deck.playing_card": "Playing Card",
   "entity.cardistry_deck.card_trap": "Card Trap",
   "deck.cardistry_deck.title": "Choose your deck",
-  "deck.cardistry_deck.hint": "Click / 1-4 back, wheel tension",
+  "deck.cardistry_deck.hint": "Click or 1-6: back, wheel: tension",
   "deck.cardistry_deck.back.0": "Classic Red",
   "deck.cardistry_deck.back.1": "Classic Blue",
   "deck.cardistry_deck.back.2": "Black Tiger",
@@ -37,5 +37,9 @@
   "subtitles.cardistry_deck.card_land": "Card sticks",
   "subtitles.cardistry_deck.card_curtain": "Card curtain",
   "subtitles.cardistry_deck.card_anaconda": "Anaconda",
-  "subtitles.cardistry_deck.card_burst": "Cards scatter"
+  "subtitles.cardistry_deck.card_burst": "Cards scatter",
+  "deck.cardistry_deck.back.4": "Gilded Gold",
+  "deck.cardistry_deck.back.5": "Holo",
+  "deck.cardistry_deck.back.4.desc": "Gilt edges glow and the anaconda bursts much wider",
+  "deck.cardistry_deck.back.5.desc": "Shifts colour with the angle; consecutive hits raise the crit chance"
 }

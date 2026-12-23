@@ -1,0 +1,101 @@
+{
+  "chip_all_in": {
+    "subtitle": "subtitles.trick_chip.chip_all_in",
+    "sounds": [
+      "trick_chip:chip_all_in"
+    ]
+  },
+  "chip_burst": {
+    "subtitle": "subtitles.trick_chip.chip_burst",
+    "sounds": [
+      "trick_chip:chip_burst_1",
+      "trick_chip:chip_burst_2",
+      "trick_chip:chip_burst_3"
+    ]
+  },
+  "chip_catch": {
+    "subtitle": "subtitles.trick_chip.chip_catch",
+    "sounds": [
+      "trick_chip:chip_catch_1",
+      "trick_chip:chip_catch_2",
+      "trick_chip:chip_catch_3",
+      "trick_chip:chip_catch_4",
+      "trick_chip:chip_catch_5"
+    ]
+  },
+  "chip_hit": {
+    "subtitle": "subtitles.trick_chip.chip_hit",
+    "sounds": [
+      "trick_chip:chip_hit_1",
+      "trick_chip:chip_hit_2",
+      "trick_chip:chip_hit_3",
+      "trick_chip:chip_hit_4",
+      "trick_chip:chip_hit_5"
+    ]
+  },
+  "chip_land": {
+    "subtitle": "subtitles.trick_chip.chip_land",
+    "sounds": [
+      "trick_chip:chip_land_1",
+      "trick_chip:chip_land_2",
+      "trick_chip:chip_land_3",
+      "trick_chip:chip_land_4"
+    ]
+  },
+  "chip_ping": {
+    "subtitle": "subtitles.trick_chip.chip_ping",
+    "sounds": [
+      "trick_chip:chip_ping_1",
+      "trick_chip:chip_ping_2",
+      "trick_chip:chip_ping_3"
+    ]
+  },
+  "chip_ricochet": {
+    "subtitle": "subtitles.trick_chip.chip_ricochet",
+    "sounds": [
+      "trick_chip:chip_ricochet_1",
+      "trick_chip:chip_ricochet_2",
+      "trick_chip:chip_ricochet_3",
+      "trick_chip:chip_ricochet_4",
+      "trick_chip:chip_ricochet_5"
+    ]
+  },
+  "chip_roll": {
+    "subtitle": "subtitles.trick_chip.chip_roll",
+    "sounds": [
+      "trick_chip:chip_roll_1",
+      "trick_chip:chip_roll_2",
+      "trick_chip:chip_roll_3",
+      "trick_chip:chip_roll_4",
+      "trick_chip:chip_roll_5",
+      "trick_chip:chip_roll_6"
+    ]
+  },
+  "chip_snap": {
+    "subtitle": "subtitles.trick_chip.chip_snap",
+    "sounds": [
+      "trick_chip:chip_snap_1",
+      "trick_chip:chip_snap_2",
+      "trick_chip:chip_snap_3",
+      "trick_chip:chip_snap_4",
+      "trick_chip:chip_snap_5"
+    ]
+  },
+  "chip_spread": {
+    "subtitle": "subtitles.trick_chip.chip_spread",
+    "sounds": [
+      "trick_chip:chip_spread_1",
+      "trick_chip:chip_spread_2",
+      "trick_chip:chip_spread_3"
+    ]
+  },
+  "chip_toss": {
+    "subtitle": "subtitles.trick_chip.chip_toss",
+    "sounds": [
+      "trick_chip:chip_toss_1",
+      "trick_chip:chip_toss_2",
+      "trick_chip:chip_toss_3",
+      "trick_chip:chip_toss_4"
+    ]
+  }
+}

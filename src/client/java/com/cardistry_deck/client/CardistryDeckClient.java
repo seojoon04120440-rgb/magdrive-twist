@@ -21,7 +21,9 @@ import com.cardistry_deck.registry.ModEntities;
 import com.cardistry_deck.registry.ModItems;
 import com.cardistry_deck.registry.ModSounds;
 import com.magdrive_twist.client.ClientCube;
+import com.magdrive_twist.client.ClientMomentum;
 import com.magdrive_twist.client.MagDriveTwistClient;
+import com.magdrive_twist.momentum.Weapon;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -121,7 +123,10 @@ public class CardistryDeckClient implements ClientModInitializer {
 			nextSwing = now + DeckConfig.CUT_TICKS;
 			return true;
 		}
-		if (now - lastSwing > DeckConfig.COMBO_RESET_TICKS || now < lastSwing) {
+		int carried = ClientMomentum.carriedStep(Weapon.CARD);
+		if (carried >= 0) {
+			combo = carried;
+		} else if (now - lastSwing > DeckConfig.COMBO_RESET_TICKS || now < lastSwing) {
 			combo = 0;
 		}
 		int ticks = DeckConfig.ticks(combo, d.backDesign);
@@ -131,6 +136,7 @@ public class CardistryDeckClient implements ClientModInitializer {
 		nextSwing = now + ticks;
 		lastSwing = now;
 		combo = (combo + 1) % 3;
+		ClientMomentum.attacked(Weapon.CARD, combo);
 		return true;
 	}
 
@@ -184,6 +190,7 @@ public class CardistryDeckClient implements ClientModInitializer {
 	/** 스프링 소리는 쏟고 있는 사람마다 하나씩 붙는다. */
 	private static void sounds(MinecraftClient client) {
 		SPRING_SOUNDS.values().removeIf(SpringSound::isDone);
+		SpringSound.playing = SPRING_SOUNDS.size();
 		for (AbstractClientPlayerEntity player : client.world.getPlayers()) {
 			if (CardistryDeckItem.isHeld(player) && DeckData.read(player.getMainHandStack()).isSpringing && !SPRING_SOUNDS.containsKey(player.getId())) {
 				ClientDeck.of(player).data.isSpringing = true;

@@ -27,13 +27,18 @@ import org.joml.Matrix4f;
  * 72단 톱니 다이얼. 바깥 톱니 = 텐션 12단, 안쪽 톱니 = 트래블 6단, 가운데 = 지금 큐브(로드에 마우스를 올리면 분해되어 자석이 보인다).
  * 휠, 클릭, 드래그로 조절하고 바꿀 때마다 서버로 보낸다.
  */
-public final class TuningScreen extends Screen {
+public final class TensionDialScreen extends Screen {
 	private static final int WIDTH = 392, HEIGHT = 214;
 	private static final int INK = 0xFFE8EDF4, DIM = 0xFF8D97A6, FAINT = 0xFF566070, CYAN = 0xFF35C8FF, PINK = 0xFFFF4D6A, GOLD = 0xFFFFC83A;
 	private static final float OUTER_TIP = 92, OUTER_ROOT = 85, OUTER_IN = 66, INNER_TIP = 63, INNER_ROOT = 57, INNER_IN = 42;
 	private static final int NONE = 0, TENSION = 1, TRAVEL = 2;
 	/** 오른쪽 열의 왼쪽 끝, 이름표 너비, 조작 칸 너비. */
 	private static final int COLUMN = 208, LABEL = 58, CONTROL = 118;
+
+	/** 원클릭 프리셋: 텐션, 트래블, 코너, 엣지, 루브. */
+	private static final int[][] PRESETS = {{2, 6, TwistConfig.CORNER_LIGHT, 0, TwistConfig.LUBE_DRY}, {6, 4, TwistConfig.CORNER_MEDIUM, 1, TwistConfig.LUBE_SILK}, {12, 2, TwistConfig.CORNER_STRONG, 1, TwistConfig.LUBE_DRY}};
+	private static final String[] PRESET_NAMES = {"speed", "balanced", "heavy"};
+	private static final int[] PRESET_COLORS = {0xFF35C8FF, 0xFFB08CFF, 0xFFFF6A4A};
 
 	private final CubeData data;
 	/** 화면을 열 때의 수치. 막대에 옅은 눈금으로 남겨 비교하게 한다. */
@@ -46,7 +51,7 @@ public final class TuningScreen extends Screen {
 	private float shownDps, flash;
 	private long lastFrame = Util.getMeasuringTimeMs(), lastChange;
 
-	public TuningScreen(CubeData data) {
+	public TensionDialScreen(CubeData data) {
 		super(Text.translatable("tuning.magdrive_twist.title"));
 		this.data = data;
 		this.before = TuningStats.of(data);
@@ -163,6 +168,19 @@ public final class TuningScreen extends Screen {
 			dragStart = ring;
 			return true;
 		}
+		int preset = presetAt(mx, my);
+		if (preset >= 0) {
+			if (preset != activePreset()) {
+				int[] p = PRESETS[preset];
+				data.tensionGear = p[0];
+				data.travelGear = p[1];
+				data.cornerRod = p[2];
+				data.edgeRepulsion = p[3] == 1;
+				data.lubeMode = p[4];
+				changed(ModSounds.TUNE_OPEN, 1.2f - 0.14f * preset);
+			}
+			return true;
+		}
 		int row = rowAt(mx, my);
 		if (row == 0) {
 			int rod = MathHelper.clamp((int) ((mx - left - COLUMN - LABEL) / (CONTROL / 3f)), 0, 2);
@@ -243,7 +261,39 @@ public final class TuningScreen extends Screen {
 	}
 
 	private float rowY(int row) {
-		return top + 27 + row * 20;
+		return top + 23 + row * 18.5f;
+	}
+
+	/** 프리셋 단추 세 개의 자리. */
+	private float presetY() {
+		return top + 80;
+	}
+
+	private float presetX(int i) {
+		return left + COLUMN + i * (LABEL + CONTROL + 2) / 3f;
+	}
+
+	private static float presetWidth() {
+		return (LABEL + CONTROL + 2) / 3f - 4;
+	}
+
+	private int presetAt(double mx, double my) {
+		for (int i = 0; i < PRESETS.length; i++) {
+			if (mx >= presetX(i) && mx <= presetX(i) + presetWidth() && my >= presetY() && my <= presetY() + 13) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	private int activePreset() {
+		for (int i = 0; i < PRESETS.length; i++) {
+			int[] p = PRESETS[i];
+			if (data.tensionGear == p[0] && data.travelGear == p[1] && data.cornerRod == p[2] && data.edgeRepulsion == (p[3] == 1) && data.lubeMode == p[4]) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	// ---- 그리기 ------------------------------------------------------------
@@ -353,6 +403,12 @@ public final class TuningScreen extends Screen {
 			Shapes2D.panel(context, x - 1, rowY(row) - 1, CONTROL + 2, 18, 5, hover == row ? 0xFF566172 : 0xFF323A46, hover == row ? 0xFF434C5A : 0xFF262D37);
 			Shapes2D.panel(context, x, rowY(row), CONTROL, 16, 4, 0xFF0E1116, 0xFF151920);
 		}
+		int active = activePreset(), over = presetAt(mx, my);
+		for (int i = 0; i < PRESETS.length; i++) {
+			boolean on = i == active;
+			Shapes2D.panel(context, presetX(i) - 1, presetY() - 1, presetWidth() + 2, 15, 4.5f, on ? PRESET_COLORS[i] : over == i ? 0xFF667284 : 0xFF3A4350, on ? Shapes2D.light(PRESET_COLORS[i], 0.6f) : 0xFF2A313C);
+			Shapes2D.panel(context, presetX(i), presetY(), presetWidth(), 13, 3.5f, on ? Shapes2D.light(PRESET_COLORS[i], 0.42f) : 0xFF1B2028, on ? Shapes2D.light(PRESET_COLORS[i], 0.26f) : 0xFF14181E);
+		}
 		// 코너 로드: 세 칸, 로드 굵기로 세기를 보여 준다
 		Shapes2D.panel(context, x + data.cornerRod * third + 1, rowY(0) + 1, third - 2, 14, 3, 0xFF43506A, 0xFF2D3746);
 		for (int i = 0; i < 3; i++) {
@@ -369,7 +425,7 @@ public final class TuningScreen extends Screen {
 	}
 
 	private float barY(int i) {
-		return top + 108 + i * 13.5f;
+		return top + 112 + i * 13f;
 	}
 
 	private void stats(DrawContext context, TuningStats s) {
@@ -421,9 +477,9 @@ public final class TuningScreen extends Screen {
 		context.getMatrices().translate(0, 0, 300);
 		// 한글은 정수 배율이 아니면 뭉개지므로 모두 원래 크기로 쓴다
 		float x = left + COLUMN, control = x + LABEL;
-		text(context, title, x, top + 10, INK);
+		text(context, title, x, top + 8, INK);
 		String gear = String.format("%02d / 72", data.gearIndex());
-		text(context, Text.literal(gear), control + CONTROL - textRenderer.getWidth(gear), top + 10, GOLD);
+		text(context, Text.literal(gear), control + CONTROL - textRenderer.getWidth(gear), top + 8, GOLD);
 
 		// 톱니 위의 숫자
 		for (int i = 0; i < 12; i++) {
@@ -448,11 +504,16 @@ public final class TuningScreen extends Screen {
 			text(context, name, control + CONTROL * (0.25f + 0.5f * i) - textRenderer.getWidth(name) / 2f, rowY(2) + 4, i == data.lubeMode ? INK : FAINT);
 		}
 
-		text(context, Text.translatable("tuning.magdrive_twist.dps"), x, top + 94, DIM);
-		text(context, Text.literal(String.format("%.1f", shownDps)), control, top + 94, Shapes2D.blend(INK, GOLD, flash));
+		for (int i = 0; i < PRESETS.length; i++) {
+			Text name = Text.translatable("tuning.magdrive_twist.preset." + PRESET_NAMES[i]);
+			text(context, name, presetX(i) + (presetWidth() - textRenderer.getWidth(name)) / 2f, presetY() + 3, i == activePreset() ? 0xFFFFFFFF : i == presetAt(mx, my) ? INK : DIM);
+		}
+
+		text(context, Text.translatable("tuning.magdrive_twist.dps"), x, top + 99, DIM);
+		text(context, Text.literal(String.format("%.1f", shownDps)), control, top + 99, Shapes2D.blend(INK, GOLD, flash));
 		float change = s.dps() - before.dps();
 		if (Math.abs(change) > 0.05f) {
-			text(context, Text.literal(String.format("%+.1f", change)), control + 34, top + 94, change > 0 ? 0xFF6BE38A : 0xFFFF7A7A);
+			text(context, Text.literal(String.format("%+.1f", change)), control + 34, top + 99, change > 0 ? 0xFF6BE38A : 0xFFFF7A7A);
 		}
 		String[] values = {String.format("%.1f", s.damage()), String.format("%.1f/s", s.attacksPerSecond()), Math.round(s.pierce() * 100) + "%", String.format("%.2fs", s.hitstop() / 20f), String.format("%.1fm", s.range()), Math.round(s.halfArc() * 2) + "\u00b0", String.format("%.1fs", s.lockTicks() / 20f)};
 		String[] keys = {"damage", "speed", "pierce", "hitstop", "range", "arc", "lock"};
@@ -462,7 +523,7 @@ public final class TuningScreen extends Screen {
 		}
 
 		int row = rowAt(mx, my), ring = ringAt(mx, my);
-		String hint = ring == TENSION ? "hint.tension" : ring == TRAVEL ? "hint.travel" : row == 0 ? "hint.corner" : row == 1 ? "hint.edge" : row == 2 ? "hint.lube" : "hint.idle";
+		String hint = ring == TENSION ? "hint.tension" : ring == TRAVEL ? "hint.travel" : row == 0 ? "hint.corner" : row == 1 ? "hint.edge" : row == 2 ? "hint.lube" : presetAt(mx, my) >= 0 ? "hint.preset." + PRESET_NAMES[presetAt(mx, my)] : "hint.idle";
 		Text line = Text.translatable("tuning.magdrive_twist." + hint);
 		text(context, line, (width - textRenderer.getWidth(line)) / 2f, Math.min(top + HEIGHT + 4, height - 10), 0xFFC4CDDA);
 		context.getMatrices().pop();

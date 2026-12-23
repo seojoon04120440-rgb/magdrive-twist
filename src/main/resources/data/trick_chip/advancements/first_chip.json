@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_chip:trick_chip"
+    },
+    "title": {
+      "translate": "advancement.trick_chip.first_chip"
+    },
+    "description": {
+      "translate": "advancement.trick_chip.first_chip.desc"
+    },
+    "background": "minecraft:textures/block/red_wool.png",
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_chip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trick_chip:trick_chip"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

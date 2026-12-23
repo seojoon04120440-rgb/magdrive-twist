@@ -21,6 +21,9 @@ public final class CubeHud {
 	private static int timer;
 	private static float finishedAt;
 	private static boolean lookAheadRun;
+	/** 컷인: 지금 단계와 그 단계가 시작된 시각. */
+	private static int cutStage;
+	private static float cutAt = -1000f;
 
 	private CubeHud() {
 	}
@@ -112,6 +115,12 @@ public final class CubeHud {
 		if (full && timer == 0) {
 			label(context, client, MagDriveScreens.cfopKeyName(), cx, cy - 22, Shapes2D.blend(0xFFFFC83A, 0xFFFFFFFF, pulse), 1f);
 		}
+		if (solving) {
+			cutIn(context, client, cx, context.getScaledWindowHeight() / 2f, now, solveTick);
+		} else {
+			cutStage = 0;
+		}
+		badge(context, client, player, d);
 		if (timer != 0) {
 			timer(context, client, cube, cx, context.getScaledWindowHeight() / 2f, now, solving, solveTick);
 		}
@@ -134,6 +143,51 @@ public final class CubeHud {
 		String name = timer == 2 ? (lookAheadRun ? "SOLVED  +LOOK-AHEAD" : "SOLVED") : NAMES[CfopTimeline.stageAt(solveTick) - 1];
 		int nameColor = timer == 2 ? 0xFF7CFFA0 : STAGES[CfopTimeline.stageAt(solveTick) - 1];
 		label(context, client, name, cx, cy - 26, Shapes2D.alpha(nameColor, alpha), 1f);
+	}
+
+	/** C → F → O → P 가 도장처럼 찍히는 컷인. 새 글자는 크게 들어와 제자리에 박힌다. */
+	private static void cutIn(DrawContext context, MinecraftClient client, float cx, float cy, float now, float solveTick) {
+		int stage = CfopTimeline.stageAt(solveTick);
+		if (stage != cutStage) {
+			cutStage = stage;
+			cutAt = now;
+		}
+		float slam = MathHelper.clamp((now - cutAt) / 2.2f, 0f, 1f), y = cy - 78f;
+		for (int i = 0; i < 4; i++) {
+			if (i >= stage) {
+				continue;
+			}
+			boolean fresh = i == stage - 1;
+			float x = cx + (i - 1.5f) * 25f, scale = fresh ? 2.6f - 1.6f * slam * slam : 1f, alpha = fresh ? 0.35f + 0.65f * slam : 0.75f;
+			context.getMatrices().push();
+			context.getMatrices().translate(x, y, 0);
+			context.getMatrices().multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(fresh ? -16f * (1f - slam) - 4f : -4f));
+			context.getMatrices().scale(scale, scale, 1f);
+			Shapes2D.begin(context);
+			if (fresh) {
+				// 글자 뒤로 번지는 빛
+				Shapes2D.arc(context, 0, 0, 9f, 9f + 9f * slam, 0, 360, Shapes2D.alpha(STAGES[i], 0.45f * (1f - slam)));
+			}
+			Shapes2D.panel(context, -10.5f, -10.5f, 21f, 21f, 4f, Shapes2D.alpha(0x0C0E12, alpha), Shapes2D.alpha(0x0C0E12, alpha));
+			Shapes2D.panel(context, -9.2f, -9.2f, 18.4f, 18.4f, 3f, Shapes2D.alpha(STAGES[i], alpha), Shapes2D.alpha(Shapes2D.light(0xFF000000 | STAGES[i], 0.78f), alpha));
+			Shapes2D.end();
+			context.getMatrices().scale(1.6f, 1.6f, 1f);
+			String letter = "CFOP".substring(i, i + 1);
+			context.drawText(client.textRenderer, letter, Math.round(-client.textRenderer.getWidth(letter) / 2f), -4, Shapes2D.alpha(0x12151A, Math.max(0.1f, alpha)), false);
+			context.getMatrices().pop();
+		}
+	}
+
+	/** 핫바 오른쪽: 지금 텐션, 트래블, 루브. */
+	private static void badge(DrawContext context, MinecraftClient client, ClientPlayerEntity player, CubeData d) {
+		float x = context.getScaledWindowWidth() / 2f + 97f + (player.getMainArm() == net.minecraft.util.Arm.LEFT && !player.getOffHandStack().isEmpty() ? 29f : 0f), y = context.getScaledWindowHeight() - 21f;
+		String gear = "T" + d.tensionGear + " \u00b7 V" + d.travelGear;
+		boolean silk = d.lubeMode == TwistConfig.LUBE_SILK;
+		Shapes2D.begin(context);
+		Shapes2D.panel(context, x, y, 16f + client.textRenderer.getWidth(gear), 19f, 3f, 0xA0181B21, 0xA00D0F13);
+		Shapes2D.panel(context, x + 4f, y + 4f, 3f, 11f, 1f, silk ? 0xFFB48CFF : 0xFFFFB84A, silk ? 0xFF7CF5D0 : 0xFFFF7A2E);
+		Shapes2D.end();
+		context.drawText(client.textRenderer, gear, Math.round(x + 11), Math.round(y + 6), 0xFFE4EAF2, false);
 	}
 
 	private static void label(DrawContext context, MinecraftClient client, String text, float x, float y, int color, float scale) {

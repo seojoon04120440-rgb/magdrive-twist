@@ -2,6 +2,7 @@ package com.magdrive_twist.combat;
 
 import com.magdrive_twist.MagDriveTwistMod;
 import com.magdrive_twist.TwistConfig;
+import com.magdrive_twist.momentum.MomentumCore;
 import com.magdrive_twist.network.ModPackets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -278,11 +279,13 @@ public final class Magnetics {
 	public static boolean strike(ServerPlayerEntity player, LivingEntity target, float damage, float pierce, Vec3d push, int hitstop, RegistryKey<DamageType> type) {
 		DamageSource source = new DamageSource(player.getWorld().getRegistryManager().get(RegistryKeys.DAMAGE_TYPE).entryOf(type), player);
 		Vec3d before = target.getVelocity();
+		damage *= MomentumCore.power(player);
 		target.timeUntilRegen = 0;
 		if (!target.damage(source, pierced(target, damage, pierce))) {
 			return false;
 		}
 		player.onAttacking(target);
+		MomentumCore.hit(player);
 		if (!target.isAlive()) {
 			// 처치하면 허기와 체력을 조금 채운다. 싸우다 말고 밥을 먹으러 빠질 일이 줄어든다
 			player.heal(TwistConfig.KILL_HEAL);

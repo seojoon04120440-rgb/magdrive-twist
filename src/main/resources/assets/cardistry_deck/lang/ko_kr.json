@@ -3,7 +3,7 @@
   "entity.cardistry_deck.playing_card": "날아가는 카드",
   "entity.cardistry_deck.card_trap": "카드 함정",
   "deck.cardistry_deck.title": "덱 고르기",
-  "deck.cardistry_deck.hint": "클릭·1~4 뒷면 · 휠 텐션",
+  "deck.cardistry_deck.hint": "클릭·1~6 뒷면 · 휠 텐션",
   "deck.cardistry_deck.back.0": "클래식 레드",
   "deck.cardistry_deck.back.1": "클래식 블루",
   "deck.cardistry_deck.back.2": "흑호",
@@ -37,5 +37,9 @@
   "subtitles.cardistry_deck.card_land": "카드가 꽂힘",
   "subtitles.cardistry_deck.card_curtain": "카드 장막",
   "subtitles.cardistry_deck.card_anaconda": "아나콘다",
-  "subtitles.cardistry_deck.card_burst": "카드가 흩어짐"
+  "subtitles.cardistry_deck.card_burst": "카드가 흩어짐",
+  "deck.cardistry_deck.back.4": "길디드 골드",
+  "deck.cardistry_deck.back.5": "홀로",
+  "deck.cardistry_deck.back.4.desc": "금세공 옆면이 빛나고, 아나콘다가 훨씬 넓게 터진다",
+  "deck.cardistry_deck.back.5.desc": "보는 각도마다 색이 바뀌고, 연달아 맞힐수록 치명타가 잘 난다"
 }

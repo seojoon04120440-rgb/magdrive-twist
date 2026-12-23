@@ -2,6 +2,7 @@ package com.magdrive_twist.client.render;
 
 import com.cardistry_deck.CardistryDeckMod;
 import com.magdrive_twist.MagDriveTwistMod;
+import com.trick_chip.TrickChipMod;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -13,6 +14,8 @@ import org.joml.Matrix4f;
 public final class GamePainter implements Painter {
 	public static final Identifier CUBE = MagDriveTwistMod.id("textures/entity/cube.png"), GLOSS = MagDriveTwistMod.id("textures/entity/gloss.png");
 	private static final Identifier CARD_FACE = card("cards_face"), CARD_BACK = card("cards_back"), CARD_FACE_FAR = card("cards_face_far"), CARD_BACK_FAR = card("cards_back_far");
+	public static final Identifier CHIP = TrickChipMod.id("textures/entity/chips.png");
+	private static final Identifier CHIP_FAR = TrickChipMod.id("textures/entity/chips_far.png"), HOLO = TrickChipMod.id("textures/entity/holo.png");
 	private final VertexConsumerProvider consumers;
 	private final int light, overlay;
 	private final Identifier skin;
@@ -49,6 +52,9 @@ public final class GamePainter implements Painter {
 			case CARD_BACK -> RenderLayer.getEntityCutout(CARD_BACK);
 			case CARD_FACE_FAR -> RenderLayer.getEntityCutout(CARD_FACE_FAR);
 			case CARD_BACK_FAR -> RenderLayer.getEntityCutout(CARD_BACK_FAR);
+			case CHIP -> RenderLayer.getEntityCutout(CHIP);
+			case CHIP_FAR -> RenderLayer.getEntityCutout(CHIP_FAR);
+			case HOLO -> RenderLayer.getEyes(HOLO);
 		};
 	}
 
@@ -57,7 +63,7 @@ public final class GamePainter implements Painter {
 		if (mesh.isEmpty()) {
 			return;
 		}
-		boolean gloss = texture == Texture.GLOSS, glow = texture == Texture.CUBE && power > 0f;
+		boolean holo = texture == Texture.HOLO, gloss = texture == Texture.GLOSS || holo, glow = texture == Texture.CUBE && power > 0f;
 		boolean card = !gloss && texture != Texture.CUBE && texture != Texture.SKIN;
 		VertexConsumer out = consumers.getBuffer(layer(texture));
 		float scale = (float) Math.sqrt(m.m00() * m.m00() + m.m01() * m.m01() + m.m02() * m.m02());
@@ -79,7 +85,7 @@ public final class GamePainter implements Painter {
 			float vx = (a00 * nx + a10 * ny + a20 * nz) * inv, vy = (a01 * nx + a11 * ny + a21 * nz) * inv * normalY, vz = (a02 * nx + a12 * ny + a22 * nz) * inv;
 			out.vertex(a00 * x + a10 * y + a20 * z + a30, a01 * x + a11 * y + a21 * z + a31, a02 * x + a12 * y + a22 * z + a32,
 					gloss ? r : r * d[k + 8], gloss ? g : g * d[k + 9], gloss ? b : b * d[k + 10], 1f,
-					gloss ? 0.5f + 0.49f * vx : d[k + 6], gloss ? 0.5f - 0.49f * vy : d[k + 7], overlay, at, vx, vy, vz);
+					holo ? 1.7f * vx + 3.1f * d[k + 6] : gloss ? 0.5f + 0.49f * vx : d[k + 6], holo ? 1.3f * vy + 0.6f * d[k + 7] : gloss ? 0.5f - 0.49f * vy : d[k + 7], overlay, at, vx, vy, vz);
 		}
 	}
 }

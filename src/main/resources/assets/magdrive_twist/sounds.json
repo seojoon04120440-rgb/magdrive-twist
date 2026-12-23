@@ -173,5 +173,24 @@
     "sounds": [
       "magdrive_twist:cfop_burst"
     ]
+  },
+  "anchor": {
+    "subtitle": "subtitles.magdrive_twist.anchor",
+    "sounds": [
+      "magdrive_twist:anchor"
+    ]
+  },
+  "cfop_solve": {
+    "subtitle": "subtitles.magdrive_twist.cfop_solve",
+    "sounds": [
+      "magdrive_twist:cfop_solve_1",
+      "magdrive_twist:cfop_solve_2"
+    ]
+  },
+  "crossover": {
+    "subtitle": "subtitles.magdrive_twist.crossover",
+    "sounds": [
+      "magdrive_twist:crossover"
+    ]
   }
 }

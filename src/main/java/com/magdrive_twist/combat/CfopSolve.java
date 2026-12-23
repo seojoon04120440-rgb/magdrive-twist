@@ -204,7 +204,7 @@ final class CfopSolve {
 		for (LivingEntity target : targets) {
 			double near = 1 - Math.min(1, Magnetics.flatDistance(center, target) / radius(CfopTimeline.PLL)) * 0.35;
 			Vec3d push = Magnetics.away(center, target, Magnetics.flatLook(player)).multiply(TwistConfig.BURST_KNOCKBACK * near).add(0, 0.5, 0);
-			Magnetics.strike(player, target, (float) (scaled(TwistConfig.BURST_DAMAGE, CfopTimeline.PLL) * near), 0.5f, push, 3);
+			Magnetics.strike(player, target, (float) (scaled(TwistConfig.BURST_DAMAGE, CfopTimeline.PLL) * near), 0.5f, push, TwistConfig.PLL_HITSTOP);
 		}
 		if (!targets.isEmpty()) {
 			player.heal(TwistConfig.BURST_HEAL);

@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** 덱 ItemStack 의 NBT. 읽을 때 늘 범위를 바로잡는다. */
 public final class DeckData {
-	/** 0 클래식 레드, 1 클래식 블루, 2 흑호, 3 금박. */
+	/** 0 클래식 레드, 1 클래식 블루, 2 흑호, 3 금박, 4 길디드 골드, 5 홀로. */
 	public int backDesign;
 	public int springTension = 3;
 	public int flourishCharge;

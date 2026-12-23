@@ -33,7 +33,7 @@
   "tuning.magdrive_twist.hint.travel": "트래블이 크면 넓게 베고 모서리 너머도 닿는다. 작으면 정확히 맞힌 적이 더 아프다",
   "tuning.magdrive_twist.hint.corner": "강할수록 멀리서 끌어오고, 끌려온 적을 오래 붙잡아 반격을 막는다",
   "tuning.magdrive_twist.hint.edge": "반발: 맞은 적 둘레를 튕겨 낸다 / 결속: 맞은 적들을 한데 묶는다",
-  "tuning.magdrive_twist.hint.lube": "드라이: 빠르고 연타할수록 강해진다 / 실크: 둔화 + 옆의 적 둘에게 번진다",
+  "tuning.magdrive_twist.hint.lube": "드라이: 빠르고 연타할수록 강해진다 / 실크: 1.5초 묶고 옆의 적 둘에게 30% 번진다",
   "advancement.magdrive_twist.first_cube": "자석 196개의 감촉",
   "advancement.magdrive_twist.first_cube.desc": "맥드라이브 트위스트 큐브를 손에 넣자",
   "death.attack.magdrive_twist": "%1$s이(가) %2$s의 트위스트에 정렬당했습니다",
@@ -57,5 +57,14 @@
   "subtitles.magdrive_twist.cfop_oll": "윗면이 맞춰짐",
   "subtitles.magdrive_twist.cfop_pll": "자리가 맞춰짐",
   "subtitles.magdrive_twist.cfop_burst": "큐브 완성",
-  "tuning.magdrive_twist.lock": "고정"
+  "tuning.magdrive_twist.lock": "고정",
+  "tuning.magdrive_twist.preset.speed": "스피드",
+  "tuning.magdrive_twist.preset.balanced": "밸런스",
+  "tuning.magdrive_twist.preset.heavy": "헤비",
+  "tuning.magdrive_twist.hint.preset.speed": "스피드: 텐션 2 · 트래블 6 · 코너 약 · 결속 · 드라이. 쉴 새 없이 연타",
+  "tuning.magdrive_twist.hint.preset.balanced": "밸런스: 텐션 6 · 트래블 4 · 코너 중 · 반발 · 실크. 붙잡고 번지게",
+  "tuning.magdrive_twist.hint.preset.heavy": "헤비: 텐션 12 · 트래블 2 · 코너 강 · 반발 · 드라이. 한 방에 뚫기",
+  "subtitles.magdrive_twist.cfop_solve": "다음 단계로 넘어감",
+  "subtitles.magdrive_twist.crossover": "무기가 이어짐",
+  "subtitles.magdrive_twist.anchor": "자석 말뚝이 박힘"
 }

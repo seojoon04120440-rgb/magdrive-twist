@@ -34,9 +34,9 @@ public final class TwistConfig {
 
 	// ---- 루브 ----
 	public static final float DRY_SPEED = 0.82f;
-	public static final int SILK_SLOW_TICKS = 40;
+	public static final int SILK_SLOW_TICKS = 30;
 	public static final int SILK_CHAIN = 2;
-	public static final float SILK_CHAIN_RANGE = 4f, SILK_CHAIN_DAMAGE = 0.35f;
+	public static final float SILK_CHAIN_RANGE = 4f, SILK_CHAIN_DAMAGE = 0.30f;
 	/** 드라이 상태에서 멈추지 않고 때리면 오르는 회전수 보너스(한 번에)와 한계. */
 	public static final float DRY_RPM_STEP = 0.03f, DRY_RPM_MAX = 0.24f;
 
@@ -54,6 +54,8 @@ public final class TwistConfig {
 	public static final float CFOP_RADIUS = 8f;
 	public static final float CROSS_DAMAGE = 4f, PAIR_DAMAGE = 5f, RING_DAMAGE = 8f, BURST_DAMAGE = 15f;
 	public static final float BURST_KNOCKBACK = 1.15f;
+	/** 마지막 PLL 폭발의 히트스톱. */
+	public static final int PLL_HITSTOP = 2;
 	public static final float LOOK_AHEAD_BONUS = 1.35f;
 	/** 인스펙션(우클릭)을 이만큼 유지하면 룩어헤드. */
 	public static final int LOOK_AHEAD_HOLD = 14;

@@ -231,17 +231,106 @@ def foil():
     lo, mid, hi = np.array([.36, .22, .04]), np.array([.86, .63, .20]), np.array([1, .95, .70]); t = v[..., None]; rgb = np.where(t < .55, lo + (mid - lo) * t / .55, mid + (hi - mid) * (t - .55) / .5)
     return Image.fromarray((np.clip(rgb, 0, 1) * 255).astype('uint8')).convert('RGBA').resize((BW, BH), Image.LANCZOS)
 
+def gilded():
+    """길디드 골드: 검은 옻칠 위에 금 세공. 옆면 도금이 주인공이라 바탕은 어둡게 눌러 둔다"""
+    s, c = surface(BW, BH); cx, cy = BW / 2, BH / 2; g = cairo.RadialGradient(cx, cy, 30, cx, cy, 360); g.add_color_stop_rgb(0, .13, .10, .12); g.add_color_stop_rgb(1, .035, .03, .045); c.set_source(g); c.paint()
+    def metal(): gold(c, 0, 0, BW, BH)
+    for ins, wid in ((14, 9), (30, 2.2), (37, 1.0)): rounded(c, ins, ins, BW - 2 * ins, BH - 2 * ins, max(6, 20 - ins * .3)); metal(); c.set_line_width(wid); c.stroke()
+    c.save(); rounded(c, 38, 38, BW - 76, BH - 76, 8); c.clip()
+    # 부채 비늘 (아르데코)
+    R = 34
+    for row in range(-1, 20):
+        for col in range(-1, 9):
+            x, y = 38 + col * R * 2 * .82 + (R * .82 if row % 2 else 0), 30 + row * R * .86
+            for k in range(4): c.new_path(); c.arc(x, y + R, R - k * 7.5, math.pi, TAU); metal(); c.set_line_width(1.5 - .25 * k); c.stroke()
+    c.restore()
+    c.new_path(); c.save(); c.translate(cx, cy); c.scale(1, 1.22); c.arc(0, 0, 112, 0, TAU); c.restore(); c.set_source_rgb(.05, .04, .055); c.fill_preserve(); metal(); c.set_line_width(5); c.stroke()
+    for k in range(64):
+        a = TAU * k / 64; r0, r1 = 78, 100 if k % 2 else 93; metal(); c.set_line_width(1.6); c.move_to(cx + r0 * math.cos(a), cy + r0 * 1.22 * math.sin(a)); c.line_to(cx + r1 * math.cos(a), cy + r1 * 1.22 * math.sin(a)); c.stroke()
+    for k in range(4): metal(); guilloche(c, cx, cy, 62 - k * 9, 12 - 2 * k, 12, 1, 1.4, k * .6, 1.22)
+    for flip in (0, 1):
+        c.save(); c.translate(cx, cy); c.rotate(math.pi * flip); suit(c, 0, 0, -34, 24); metal(); c.fill(); c.restore()
+    suit(c, 3, cx, cy, 9); c.set_source_rgb(1, .95, .75); c.fill()
+    for x in (62, BW - 62):
+        for y in (64, BH - 64): suit(c, 3, x, y, 15); c.set_source_rgb(.05, .04, .055); c.fill_preserve(); metal(); c.set_line_width(2.4); c.stroke()
+    return image(s)
+
+def rainbow(t):
+    t = np.asarray(t) % 1.0; return np.stack([.5 + .5 * np.cos(TAU * (t + p)) for p in (0, .67, .33)], -1)
+
+def holo():
+    """홀로: 은빛 판을 깎은 면으로 채운다. 무지개는 게임에서 보는 각도에 따라 덧입혀지므로 여기서는 옅게만 넣는다"""
+    h, w = BH * SS, BW * SS; y, x = np.mgrid[0:h, 0:w].astype(float); u, v = x / w, y / h; cell = 9.0
+    a, b = u * cell + v * cell * BH / BW, u * cell - v * cell * BH / BW; fa, fb = a % 1, b % 1; facet = np.where(fa > fb, 1.0, .0) * .5 + np.where(fa + fb > 1, 1.0, .0) * .5
+    base = .60 + .26 * facet + .06 * np.sin(6 * (u + v)); rgb = base[..., None] * np.array([.93, .95, 1.0]) * .86 + .20 * rainbow((np.floor(a) * .13 + np.floor(b) * .21 + facet * .18)) - .02
+    im = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype('uint8')).convert('RGBA').resize((BW, BH), Image.LANCZOS); s, c = surface(BW, BH); cx, cy = BW / 2, BH / 2
+    for ins, wid, col in ((16, 12, (.98, .99, 1)), (29, 2.4, (.20, .22, .34)), (35, 1.2, (.20, .22, .34))): rounded(c, ins, ins, BW - 2 * ins, BH - 2 * ins, 14); c.set_source_rgb(*col); c.set_line_width(wid); c.stroke()
+    pts = [(cx + r * math.cos(TAU * k / 12 - TAU / 4), cy + 1.15 * r * math.sin(TAU * k / 12 - TAU / 4)) for k, r in enumerate([122, 78] * 6)]
+    c.new_path(); [c.line_to(*p) for p in pts]; c.close_path(); c.set_source_rgba(.10, .11, .20, .90); c.fill_preserve(); c.set_source_rgb(1, 1, 1); c.set_line_width(4); c.stroke()
+    for k in range(12): c.move_to(cx, cy); c.line_to(*pts[k]); c.set_source_rgba(1, 1, 1, .55); c.set_line_width(1.3); c.stroke()
+    for q in range(3): c.new_path(); [c.line_to(cx + (px - cx) * (.78 - .22 * q), cy + (py - cy) * (.78 - .22 * q)) for px, py in pts]; c.close_path(); c.set_source_rgba(1, 1, 1, .7); c.set_line_width(1.6); c.stroke()
+    suit(c, 3, cx, cy, 26); c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.10, .11, .20); c.set_line_width(3); c.stroke()
+    im.alpha_composite(image(s)); return im
+
+# ---- 트릭 칩 -------------------------------------------------------------
+CHIP = 512
+# 몸통, 어두운 몸통, 금속 두 색, 가운데 판
+CHIPS = [((.74, .09, .12), (.42, .03, .06), (.99, .83, .45), (.66, .44, .12), (.50, .04, .07)), ((.10, .25, .66), (.03, .09, .32), (.93, .96, 1), (.52, .58, .68), (.05, .13, .40)),
+         ((.10, .10, .12), (.03, .03, .04), (.86, .16, .12), (.45, .04, .04), (.05, .05, .065)), ((.90, .68, .25), (.55, .36, .09), (1, .98, .90), (.80, .70, .48), (.70, .48, .14)),
+         ((.075, .06, .08), (.02, .02, .03), (1, .84, .42), (.62, .40, .10), (.04, .03, .045)), ((.84, .87, .95), (.52, .56, .70), (.98, .99, 1), (.60, .64, .78), (.13, .14, .24))]
+
+def chip_face(i):
+    """칩 앞면 512px. 반지름 1 = 251px. 금속 조각 자리(8개, 폭 18도, 반지름 .70 이상)는 ChipMesh 의 금속 모델과 맞물린다"""
+    body, dark, metal1, metal2, inlay = CHIPS[i]; s, c = surface(CHIP, CHIP); cc = CHIP / 2; R = 251
+    def metal(a=0.0):
+        g = cairo.LinearGradient(cc - R * math.cos(a), cc - R * math.sin(a), cc + R * math.cos(a), cc + R * math.sin(a))
+        for t, k in ((0, .25), (.18, 1), (.38, .35), (.6, .95), (.8, .3), (1, .8)): g.add_color_stop_rgb(t, *[m2 + (m1 - m2) * k for m1, m2 in zip(metal1, metal2)])
+        c.set_source(g)
+    g = cairo.RadialGradient(cc, cc, R * .5, cc, cc, R * 1.02); g.add_color_stop_rgb(0, *body); g.add_color_stop_rgb(.8, *body); g.add_color_stop_rgb(1, *dark); c.set_source(g); c.paint()
+    for k in range(72): c.save(); c.translate(cc, cc); c.rotate(TAU * k / 72); c.move_to(R * .935, 0); c.line_to(R * .995, 0); c.set_source_rgba(0, 0, 0, .16); c.set_line_width(3); c.stroke(); c.restore()
+    for r, w in ((.905, 2.2), (.675, 2.2)): c.new_path(); c.arc(cc, cc, R * r, 0, TAU); metal(.5); c.set_line_width(w); c.stroke()
+    for k in range(8):
+        a = TAU * k / 8; c.save(); c.translate(cc, cc); c.rotate(a)
+        c.new_path(); c.arc(0, 0, R * 1.02, -math.radians(9.6), math.radians(9.6)); c.arc_negative(0, 0, R * .695, math.radians(9.6), -math.radians(9.6)); c.close_path(); metal(.9 - a); c.fill_preserve(); c.set_source_rgba(*metal2, 1); c.set_line_width(2.5); c.stroke()
+        c.new_path(); c.arc(0, 0, R * .965, -math.radians(7.4), math.radians(7.4)); c.arc_negative(0, 0, R * .735, math.radians(6.6), -math.radians(6.6)); c.close_path(); c.set_source_rgba(*metal2, .8); c.set_line_width(1.6); c.stroke()
+        c.translate(R * .85, 0); c.rotate(TAU / 4); suit(c, k % 4, 0, 0, 15); c.set_source_rgb(*dark); c.fill(); c.restore()
+        # 조각 사이: 주사위 눈처럼 박힌 점과 문양
+        c.save(); c.translate(cc, cc); c.rotate(a + TAU / 16); c.translate(R * .79, 0); c.rotate(TAU / 4); rounded(c, -21, -21, 42, 42, 9); c.set_source_rgba(*dark, .8); c.fill_preserve(); metal(1.2); c.set_line_width(2.4); c.stroke()
+        n = k % 6 + 1; spots = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, -1), (-1, 1), (1, 1)], 5: [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)], 6: [(-1, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (1, 1)]}[n]
+        for px, py in spots: c.new_path(); c.arc(px * 9.5, py * 9.5, 4, 0, TAU); metal(.3); c.fill()
+        c.restore()
+    c.new_path(); c.arc(cc, cc, R * .60, 0, TAU); metal(1.1); c.fill()
+    g = cairo.RadialGradient(cc, cc - 30, 10, cc, cc, R * .56); g.add_color_stop_rgb(0, *[min(1, v * 1.5 + .03) for v in inlay]); g.add_color_stop_rgb(1, *inlay); c.new_path(); c.arc(cc, cc, R * .555, 0, TAU); c.set_source(g); c.fill()
+    for k in range(24): c.save(); c.translate(cc, cc); c.rotate(TAU * k / 24); rounded(c, R * .485, -5.5, 10, 11, 2.5); metal(.7); c.fill(); c.restore()
+    for k in range(5): metal(.4 + k); guilloche(c, cc, cc, R * (.40 - .055 * k), 9 - k, 16, 1, 1.5, k * .5)
+    c.new_path(); c.arc(cc, cc, R * .205, 0, TAU); c.set_source_rgb(*inlay); c.fill_preserve(); metal(.2); c.set_line_width(4.5); c.stroke()
+    suit(c, (0, 0, 0, 3, 0, 3)[i], cc, cc, 31); metal(.95); c.fill()
+    return image(s)
+
+def chip_edge(i):
+    """옆면 띠 (가로 한 바퀴)"""
+    body, dark, m1, m2, _ = CHIPS[i]; w = CHIP * 3; x = np.arange(w) / w * 8; near = np.abs((x + .5) % 1 - .5) * 45; ins = near < 9.6; y = np.linspace(-1, 1, 16)[:, None]
+    knurl = .84 + .16 * np.cos(x * TAU * 9); col = np.where(ins[:, None], np.array(m1) * (.70 + .30 * np.cos(near / 9.6 * 2.2))[:, None], np.array(body) * knurl[:, None]); a = col[None] * (1 - .28 * y[..., None] ** 2)
+    a[7:9, ~ins] = np.array(m1) * .8; return Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).convert('RGBA')
+
 faces = Image.new('RGBA', (W * 13, H * 4))
 for kind in range(4):
     for rank in range(1, 14): faces.paste(face(rank, kind), ((rank - 1) * W, kind * H))
-backs = Image.new('RGBA', (BW * 4, BH + 48), (255, 255, 255, 255))
-for i, im in enumerate((ornate((.80, .08, .13), (.47, .02, .07), 'gold', 0), ornate((.11, .26, .66), (.03, .09, .33), 'silver', 1), tiger(), foil())): backs.paste(im.convert('RGBA'), (i * BW, 0))
+backs = Image.new('RGBA', (BW * 6, BH + 48), (255, 255, 255, 255))
+for i, im in enumerate((ornate((.80, .08, .13), (.47, .02, .07), 'gold', 0), ornate((.11, .26, .66), (.03, .09, .33), 'silver', 1), tiger(), foil(), gilded(), holo())): backs.paste(im.convert('RGBA'), (i * BW, 0))
 # 옆면: 카드 52장이 겹친 결. 덱마다 도금 색이 다르다 (금 / 은 / 흑 / 금)
 rng = np.random.default_rng(5); lines = np.repeat(rng.uniform(.70, 1.0, (24, 1)), 2, 0)[:48] * np.where(np.arange(48)[:, None] % 2 == 0, .82, 1.0)
-for i, col in enumerate(((.93, .74, .34), (.84, .88, .95), (.17, .17, .20), (1.0, .82, .36))):
+for i, col in enumerate(((.93, .74, .34), (.84, .88, .95), (.17, .17, .20), (1.0, .82, .36), (1.0, .86, .42), (.86, .92, 1.0))):
     x = np.linspace(0, 1, BW); shine = .74 + .26 * np.sin(x * 9 + i) ** 2; e = np.clip(lines * shine[None, :], 0, 1)[..., None] * np.array(col) * 255
     backs.paste(Image.fromarray(e.astype('uint8')).convert('RGBA'), (i * BW, BH))
 def save(im, name):
     im = im.convert('RGBA'); im.save(OUT / f'{name}.png'); small = im.resize((im.width // 4, im.height // 4), Image.LANCZOS); small.save(OUT / f'{name}_far.png')
     for n in (name, name + '_far'): (OUT / f'{n}.png.mcmeta').write_text('{ "texture": { "blur": true } }\n')
-save(faces, 'cards_face'); save(backs, 'cards_back'); print(faces.size, backs.size)
+save(faces, 'cards_face'); save(backs, 'cards_back')
+OUT = OUT.parents[2] / 'trick_chip/textures/entity'; OUT.mkdir(parents=True, exist_ok=True)
+chips = Image.new('RGBA', (CHIP * 3, CHIP * 2 + 96))
+for i in range(6): chips.paste(chip_face(i), (i % 3 * CHIP, i // 3 * CHIP)); chips.paste(chip_edge(i), (0, CHIP * 2 + i * 16))
+save(chips, 'chips')
+# 무지개 반사판: 보는 각도와 카드 위 자리에 따라 읽는 자리가 달라진다. 상하좌우로 이어진다
+n = 128; y, x = np.mgrid[0:n, 0:n] / n; t = x + y; band = np.clip(np.cos(TAU * (x * 2 - y)) * .5 + .5, 0, 1) ** 2; h = rainbow(t) * (.35 + .65 * band)[..., None]
+save(Image.fromarray((h * 255).astype('uint8')), 'holo'); print(faces.size, backs.size, chips.size)

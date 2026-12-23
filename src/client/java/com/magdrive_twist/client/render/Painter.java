@@ -10,7 +10,11 @@ public interface Painter {
 	enum Texture {
 		CUBE, GLOSS, SKIN,
 		/** 카디스트리 덱. FAR 는 멀리서 자글거리지 않는 작은 그림이다. */
-		CARD_FACE, CARD_BACK, CARD_FACE_FAR, CARD_BACK_FAR
+		CARD_FACE, CARD_BACK, CARD_FACE_FAR, CARD_BACK_FAR,
+		/** 트릭 칩. */
+		CHIP, CHIP_FAR,
+		/** 홀로그램 무지개. 보는 각도와 표면의 자리에 따라 색이 흐른다. 빛으로 더해진다. */
+		HOLO
 	}
 
 	/**

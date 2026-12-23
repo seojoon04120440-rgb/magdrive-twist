@@ -42,7 +42,9 @@ public final class ModPackets {
 		/** 실크 연쇄. points = 순서대로 이어지는 자리 */
 		CHAIN,
 		CFOP_START, CFOP_CROSS, CFOP_PAIR, CFOP_RING, CFOP_PERMUTE, CFOP_BURST, CFOP_CANCEL,
-		LOOK_AHEAD, CHARGED;
+		LOOK_AHEAD, CHARGED,
+		/** 카드 함정이 자석 말뚝이 됨. pos = 중심, a = 틱, b = 반경, points = 말뚝 */
+		ANCHOR;
 
 		private static final Fx[] VALUES = values();
 

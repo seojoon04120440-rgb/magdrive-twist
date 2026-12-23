@@ -86,7 +86,7 @@ public class DeckGameTest implements FabricGameTest {
 		wanted.springTension = -4;
 		FlourishHandler.customize(player, wanted);
 		DeckData d = data(player);
-		check(context, player, d.backDesign == 3 && d.springTension == 1 && d.flourishCharge == 40, "settings should be clamped and keep the charge");
+		check(context, player, d.backDesign == DeckConfig.SKINS - 1 && d.springTension == 1 && d.flourishCharge == 40, "settings should be clamped and keep the charge");
 		ItemStack stack = player.getMainHandStack();
 		check(context, player, !stack.isDamageable() && stack.getItem().isFireproof() && stack.getMaxCount() == 1, "deck should be unbreakable and fireproof");
 		var recipe = context.getWorld().getServer().getRecipeManager().get(CardistryDeckMod.id("cardistry_deck"));
@@ -141,7 +141,7 @@ public class DeckGameTest implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "decktrap", tickLimit = 80)
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "decktrap", tickLimit = 200)
 	public void landedCardsBecomeTraps(TestContext context) {
 		ServerPlayerEntity player = player(context, d -> d.springTension = 1);
 		player.setPitch(60);
@@ -155,8 +155,9 @@ public class DeckGameTest implements FabricGameTest {
 			check(context, player, seen[0], "some cards should stick in the ground");
 			player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 		});
-		context.waitAndRun(60, () -> {
-			check(context, player, context.getWorld().getEntitiesByClass(CardTrapEntity.class, area, e -> true).isEmpty() && context.getWorld().getEntitiesByClass(PlayingCardEntity.class, area, e -> true).isEmpty(), "cards and traps should not linger");
+		context.waitAndRun(62, () -> check(context, player, context.getWorld().getEntitiesByClass(CardTrapEntity.class, area, e -> e.active()).isEmpty() && context.getWorld().getEntitiesByClass(PlayingCardEntity.class, area, e -> true).isEmpty(), "flying cards should be gone and traps should have stopped cutting"));
+		context.waitAndRun(44 + DeckConfig.TRAP_LINGER, () -> {
+			check(context, player, context.getWorld().getEntitiesByClass(CardTrapEntity.class, area, e -> true).isEmpty(), "the cards on the floor should be cleaned up");
 			finish(context, player);
 		});
 	}

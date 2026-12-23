@@ -1,6 +1,7 @@
 package com.magdrive_twist.item;
 
 import com.magdrive_twist.combat.TwistCombat;
+import com.trick_chip.item.TrickChipItem;
 import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.TooltipContext;
@@ -52,6 +53,10 @@ public class MagDriveCubeItem extends Item {
 		if (hand != Hand.MAIN_HAND) {
 			return TypedActionResult.pass(stack);
 		}
+		if (user.isSneaking() && TrickChipItem.inOffHand(user)) {
+			// 왼손의 트릭 칩을 던진다. 튜닝 화면은 V 로 열 수 있다
+			return TypedActionResult.pass(stack);
+		}
 		if (user.isSneaking()) {
 			if (world.isClient) {
 				openTuning.run();
@@ -70,7 +75,7 @@ public class MagDriveCubeItem extends Item {
 	/** 우클릭을 왼손 아이템에 양보해야 하는가. 토템처럼 쓸 수 없는 것이나 배부를 때의 음식이면 인스펙션을 한다. */
 	private static boolean offHandFirst(PlayerEntity user) {
 		ItemStack off = user.getOffHandStack();
-		if (off.isEmpty() || off.getItem() instanceof MagDriveCubeItem) {
+		if (off.isEmpty() || off.getItem() instanceof MagDriveCubeItem || off.getItem() instanceof TrickChipItem) {
 			return false;
 		}
 		FoodComponent food = off.getItem().getFoodComponent();

@@ -5,7 +5,7 @@ import com.magdrive_twist.TwistConfig;
 import com.magdrive_twist.client.anim.CuberAnimation;
 import com.magdrive_twist.client.fx.ScreenShake;
 import com.magdrive_twist.client.fx.TwistFx;
-import com.magdrive_twist.client.gui.TuningScreen;
+import com.magdrive_twist.client.gui.TensionDialScreen;
 import com.magdrive_twist.client.hud.CubeHud;
 import com.magdrive_twist.client.render.CubeFeature;
 import com.magdrive_twist.client.render.CubeItemRenderer;
@@ -13,6 +13,7 @@ import com.magdrive_twist.combat.TwistCombat;
 import com.magdrive_twist.item.CubeData;
 import com.magdrive_twist.item.MagDriveCubeItem;
 import com.magdrive_twist.item.TuningStats;
+import com.magdrive_twist.momentum.Weapon;
 import com.magdrive_twist.network.ModPackets;
 import com.magdrive_twist.network.ModPackets.Fx;
 import com.magdrive_twist.registry.ModItems;
@@ -78,7 +79,7 @@ public class MagDriveTwistClient implements ClientModInitializer {
 			CubeData data = CubeData.readAll(buf);
 			client.execute(() -> {
 				ClientCube.byId(id).data = data;
-				if (client.player != null && client.player.getId() == id && client.currentScreen instanceof TuningScreen screen) {
+				if (client.player != null && client.player.getId() == id && client.currentScreen instanceof TensionDialScreen screen) {
 					screen.synced(data);
 				}
 			});
@@ -125,7 +126,10 @@ public class MagDriveTwistClient implements ClientModInitializer {
 		if (cube.solvingNow() || now < nextTwist && nextTwist - now < 40f) {
 			return true;
 		}
-		if (now - lastTwist > TwistConfig.COMBO_RESET_TICKS || now < lastTwist) {
+		int carried = ClientMomentum.carriedStep(Weapon.CUBE);
+		if (carried >= 0) {
+			combo = carried;
+		} else if (now - lastTwist > TwistConfig.COMBO_RESET_TICKS || now < lastTwist) {
 			combo = 0;
 		}
 		CubeData d = CubeData.read(player.getMainHandStack());
@@ -137,6 +141,7 @@ public class MagDriveTwistClient implements ClientModInitializer {
 		nextTwist = now + ticks;
 		lastTwist = now;
 		combo = (combo + 1) % 3;
+		ClientMomentum.attacked(Weapon.CUBE, combo);
 		return true;
 	}
 
@@ -200,13 +205,13 @@ public class MagDriveTwistClient implements ClientModInitializer {
 
 	private static void openTuning(MinecraftClient client) {
 		if (client.player != null && client.currentScreen == null && MagDriveCubeItem.isHeld(client.player) && !ClientCube.of(client.player).solvingNow()) {
-			client.setScreen(new TuningScreen(CubeData.read(client.player.getMainHandStack())));
+			client.setScreen(new TensionDialScreen(CubeData.read(client.player.getMainHandStack())));
 		}
 	}
 
 	public static boolean isTuning(Entity player) {
 		MinecraftClient client = MinecraftClient.getInstance();
-		return player == client.player && client.currentScreen instanceof TuningScreen;
+		return player == client.player && client.currentScreen instanceof TensionDialScreen;
 	}
 
 	public static void sendTuning(CubeData data) {

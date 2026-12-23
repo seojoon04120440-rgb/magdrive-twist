@@ -1,6 +1,6 @@
 package com.magdrive_twist.shots;
 
-import com.magdrive_twist.client.gui.TuningScreen;
+import com.magdrive_twist.client.gui.TensionDialScreen;
 import com.magdrive_twist.item.CubeData;
 import com.magdrive_twist.network.ModPackets;
 import com.magdrive_twist.registry.ModItems;
@@ -37,11 +37,14 @@ public class ShotRunner implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		// SHOTS=cube 면 큐브, 아니면 카드 덱을 찍는다
-		if ("cube".equals(System.getenv("SHOTS"))) {
+		// SHOTS=cube 면 큐브, deck 이면 카드 덱, 아니면 트릭 칩과 연계를 찍는다
+		String what = System.getenv("SHOTS");
+		if ("cube".equals(what)) {
 			write();
-		} else {
+		} else if ("deck".equals(what)) {
 			DeckShots.write(this);
+		} else {
+			ChipShots.write(this);
 		}
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}
@@ -118,10 +121,10 @@ public class ShotRunner implements ClientModInitializer {
 			c.options.attackKey.setPressed(true);
 		});
 		at(705, c -> c.options.attackKey.setPressed(false));
-		at(730, c -> c.setScreen(new TuningScreen(CubeData.read(c.player.getMainHandStack()))));
+		at(730, c -> c.setScreen(new TensionDialScreen(CubeData.read(c.player.getMainHandStack()))));
 		at(770, c -> shot(c, "12_gui"));
 		at(772, c -> {
-			if (c.currentScreen instanceof TuningScreen s) {
+			if (c.currentScreen instanceof TensionDialScreen s) {
 				s.mouseScrolled(0, 0, 1);
 				s.mouseScrolled(0, 0, 1);
 				s.mouseClicked(s.width / 2.0 + 130, s.height / 2.0 - 51, 0);
@@ -179,8 +182,16 @@ public class ShotRunner implements ClientModInitializer {
 		at(1160, MinecraftClient::scheduleStop);
 	}
 
+	/** 같은 틱에 여러 번 적으면 차례로 한다. */
 	void at(int tick, Consumer<MinecraftClient> action) {
-		script.put(tick, action);
+		script.merge(tick, action, Consumer::andThen);
+	}
+
+	/** from 부터 to 까지 매 틱 한다. */
+	void follow(int from, int to, Consumer<MinecraftClient> action) {
+		for (int t = from; t <= to; t++) {
+			at(t, action);
+		}
 	}
 
 	private void tick(MinecraftClient client) {

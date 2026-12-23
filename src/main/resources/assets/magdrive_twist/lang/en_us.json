@@ -33,7 +33,7 @@
   "tuning.magdrive_twist.hint.travel": "High travel sweeps wide. Low travel rewards precise aim",
   "tuning.magdrive_twist.hint.corner": "Stronger rods pull from further and hold enemies longer",
   "tuning.magdrive_twist.hint.edge": "Repulse scatters the crowd. Bond locks them together",
-  "tuning.magdrive_twist.hint.lube": "Dry: fast, ramps up. Silk: slows and spreads to two more",
+  "tuning.magdrive_twist.hint.lube": "Dry: fast, stronger as you chain / Silk: holds for 1.5 s and spreads 30% to two others",
   "advancement.magdrive_twist.first_cube": "The Feel of 196 Magnets",
   "advancement.magdrive_twist.first_cube.desc": "Obtain a MagDrive Twist Cube",
   "death.attack.magdrive_twist": "%1$s was aligned by %2$s's twist",
@@ -57,5 +57,14 @@
   "subtitles.magdrive_twist.cfop_oll": "Last layer oriented",
   "subtitles.magdrive_twist.cfop_pll": "Last layer permuted",
   "subtitles.magdrive_twist.cfop_burst": "Cube solved",
-  "tuning.magdrive_twist.lock": "Lock"
+  "tuning.magdrive_twist.lock": "Lock",
+  "tuning.magdrive_twist.preset.speed": "Speed",
+  "tuning.magdrive_twist.preset.balanced": "Balanced",
+  "tuning.magdrive_twist.preset.heavy": "Heavy",
+  "tuning.magdrive_twist.hint.preset.speed": "Speed: tension 2, travel 6, light corners, dry. Never stop twisting",
+  "tuning.magdrive_twist.hint.preset.balanced": "Balanced: tension 6, travel 4, medium corners, silk. Hold and spread",
+  "tuning.magdrive_twist.hint.preset.heavy": "Heavy: tension 12, travel 2, strong corners, dry. Punch through",
+  "subtitles.magdrive_twist.cfop_solve": "Next stage",
+  "subtitles.magdrive_twist.crossover": "Weapons link",
+  "subtitles.magdrive_twist.anchor": "Magnet anchors drop"
 }

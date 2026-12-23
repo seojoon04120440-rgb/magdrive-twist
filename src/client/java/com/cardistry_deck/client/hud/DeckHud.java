@@ -20,7 +20,7 @@ import net.minecraft.util.math.MathHelper;
 public final class DeckHud {
 	private static final Identifier BACK = CardistryDeckMod.id("textures/entity/cards_back_far.png");
 	/** cards_back_far.png 의 크기: 뒷면 하나 104 × 145.5. */
-	private static final int TEX_W = 416, TEX_H = 157;
+	private static final int TEX_W = 624, TEX_H = 157;
 	private static float shown, spring;
 	private static int denied, flash;
 

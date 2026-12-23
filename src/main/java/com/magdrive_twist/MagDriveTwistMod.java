@@ -1,6 +1,7 @@
 package com.magdrive_twist;
 
 import com.magdrive_twist.combat.TwistCombat;
+import com.magdrive_twist.momentum.MomentumCore;
 import com.magdrive_twist.network.ModPackets;
 import com.magdrive_twist.registry.ModItems;
 import com.magdrive_twist.registry.ModSounds;
@@ -22,6 +23,7 @@ public class MagDriveTwistMod implements ModInitializer {
 		ModSounds.register();
 		ModItems.register();
 		ModPackets.registerServer();
+		MomentumCore.register();
 		TwistCombat.register();
 	}
 }

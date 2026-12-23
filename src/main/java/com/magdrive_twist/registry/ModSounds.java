@@ -17,6 +17,10 @@ public final class ModSounds {
 	public static final SoundEvent GEAR_TICK = sound("gear_tick"), ROD_SWITCH = sound("rod_switch"), LUBE = sound("lube"), TUNE_OPEN = sound("tune_open");
 	public static final SoundEvent LOOK_AHEAD = sound("look_ahead"), CHARGED = sound("charged");
 	public static final SoundEvent CFOP_CROSS = sound("cfop_cross"), CFOP_F2L = sound("cfop_f2l"), CFOP_OLL = sound("cfop_oll"), CFOP_PLL = sound("cfop_pll"), CFOP_BURST = sound("cfop_burst");
+	/** C → F → O → P 로 넘어갈 때마다 음높이가 한 칸씩 오르는 소리. */
+	public static final SoundEvent CFOP_SOLVE = sound("cfop_solve");
+	/** 무기 연계 성공, 카드가 자석 말뚝으로 바뀌는 소리. */
+	public static final SoundEvent CROSSOVER = sound("crossover"), ANCHOR = sound("anchor");
 
 	/** 이 층이 이 루브에서 돌 때의 소리. */
 	public static SoundEvent turn(int axis, int layer, boolean silk) {

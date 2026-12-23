@@ -4,6 +4,10 @@ import com.magdrive_twist.TwistConfig;
 import com.magdrive_twist.item.CubeData;
 import com.magdrive_twist.item.MagDriveCubeItem;
 import com.magdrive_twist.item.TuningStats;
+import com.magdrive_twist.momentum.AnchorField;
+import com.magdrive_twist.momentum.MomentumCore;
+import com.magdrive_twist.momentum.SoundGate;
+import com.magdrive_twist.momentum.Weapon;
 import com.magdrive_twist.network.ModPackets;
 import com.magdrive_twist.network.ModPackets.Fx;
 import com.magdrive_twist.registry.ModSounds;
@@ -124,7 +128,11 @@ public final class TwistCombat {
 		CubeData d = CubeData.read(stack);
 		TuningStats stats = TuningStats.of(d);
 		long now = player.getWorld().getTime();
-		if (now - rt.lastSwing > TwistConfig.COMBO_RESET_TICKS || now < rt.lastSwing) {
+		int carried = MomentumCore.carriedStep(player, Weapon.CUBE);
+		if (carried >= 0) {
+			// 다른 무기에서 막 넘어왔으면 콤보를 그 자리에서 잇는다
+			d.twistCombo = carried;
+		} else if (now - rt.lastSwing > TwistConfig.COMBO_RESET_TICKS || now < rt.lastSwing) {
 			d.twistCombo = 0;
 			rt.rpm = 0;
 		}
@@ -135,6 +143,8 @@ public final class TwistCombat {
 		rt.hitCombo = combo;
 		d.twistCombo = (combo + 1) % 3;
 		d.write(stack);
+		MomentumCore.attacked(player, Weapon.CUBE, d.twistCombo);
+		AnchorField.trigger(player);
 
 		fx(player, Fx.SWING, player.getPos(), combo, ticks, List.of(), false);
 		float weight = (d.tensionGear - 1) / 11f;
@@ -208,7 +218,7 @@ public final class TwistCombat {
 				kills++;
 			}
 			if (!dry) {
-				target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, TwistConfig.SILK_SLOW_TICKS, 1, false, false, true), player);
+				restrain(player, target);
 			}
 		}
 		fx(player, Fx.HIT, player.getPos(), stats.hitstop(), combo, Magnetics.centers(targets), true);
@@ -231,6 +241,7 @@ public final class TwistCombat {
 
 	/** 엣지 반발: 주 대상을 중심으로 나머지를 밖으로 튕긴다. */
 	private static void pulse(ServerPlayerEntity player, LivingEntity primary, List<LivingEntity> hit) {
+		MomentumCore.pulsed(player);
 		Vec3d at = primary.getPos();
 		for (LivingEntity target : Magnetics.around(player, at, TwistConfig.PULSE_RADIUS, 2, false)) {
 			if (target == primary) {
@@ -258,6 +269,12 @@ public final class TwistCombat {
 		fx(player, Fx.BIND, player.getPos(), 0, 0, Magnetics.centers(hit), true);
 	}
 
+	/** 실크 구속: 1.5초 동안 붙잡고, 풀리지 않는 보스에게는 느려짐이 남는다. */
+	private static void restrain(ServerPlayerEntity player, LivingEntity target) {
+		Magnetics.lock(player, target, TwistConfig.SILK_SLOW_TICKS);
+		target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, TwistConfig.SILK_SLOW_TICKS, 3, false, false, true), player);
+	}
+
 	/** 실크 루브: 맞은 적에서 가까운 적으로 잔상이 이어진다. */
 	private static void chain(ServerPlayerEntity player, LivingEntity from, List<LivingEntity> hit, float damage) {
 		List<Vec3d> path = new ArrayList<>(List.of(Magnetics.center(from)));
@@ -271,7 +288,7 @@ public final class TwistCombat {
 				break;
 			}
 			Magnetics.strike(player, next, damage * TwistConfig.SILK_CHAIN_DAMAGE, 0, null, 0);
-			next.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, TwistConfig.SILK_SLOW_TICKS, 1, false, false, true), player);
+			restrain(player, next);
 			done.add(next);
 			path.add(Magnetics.center(next));
 			last = next;
@@ -329,6 +346,8 @@ public final class TwistCombat {
 		rt.hitDelay = -1;
 		rt.solve = new CfopSolve(player, d.tensionGear, d.lookAheadBonus || rt.lookAhead > 0);
 		rt.lookAhead = 0;
+		MomentumCore.attacked(player, Weapon.CUBE, 0);
+		AnchorField.trigger(player);
 		d.lookAheadBonus = rt.solve.lookAhead;
 		d.cfopStage = 1;
 		d.cfopTicks = 0;
@@ -348,6 +367,10 @@ public final class TwistCombat {
 			d.cfopCharge = 0;
 			d.lookAheadBonus = false;
 		} else {
+			if (rt.solve.stage() != d.cfopStage || rt.solve.tick == 1) {
+				// 단계가 넘어갈 때마다 음높이가 한 칸씩 오른다
+				SoundGate.play(player.getServerWorld(), player.getEyePos(), ModSounds.CFOP_SOLVE, SoundCategory.PLAYERS, 0.8f, 0.92f + 0.13f * (rt.solve.stage() - 1));
+			}
 			d.cfopStage = rt.solve.stage();
 			d.cfopTicks = rt.solve.tick;
 		}

@@ -93,6 +93,9 @@ public class PlayingCardEntity extends ProjectileEntity {
 		} else {
 			setVelocity(getVelocity().add(0, -0.028, 0));
 		}
+		if (getOwner() instanceof ServerPlayerEntity owner && !getWorld().isClient) {
+			FlourishHandler.pierceChips(owner, getPos(), getPos().add(getVelocity()));
+		}
 		HitResult hit = ProjectileUtil.getCollision(this, this::canHit);
 		Vec3d next = getPos().add(getVelocity());
 		if (hit.getType() == HitResult.Type.ENTITY) {

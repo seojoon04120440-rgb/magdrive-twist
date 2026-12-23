@@ -8,9 +8,10 @@ import org.joml.Vector3f;
 /** DeckRig 를 카드 메시로 바꿔 그린다. */
 public final class DeckDrawer {
 	private static final CardMesh MESH = new CardMesh();
-	/** 덱마다 광택의 색과 세기: 코팅지, 코팅지, 무광 흑박, 금박. */
-	private static final int[] SHEEN = {0xFFF4E4, 0xE8F1FF, 0xC8D4F0, 0xFFD27A};
-	private static final float[] SHEEN_POWER = {0.16f, 0.16f, 0.26f, 0.62f};
+	/** 덱마다 광택의 색과 세기: 코팅지, 코팅지, 무광 흑박, 금박, 금세공, 홀로그램. */
+	private static final int[] SHEEN = {0xFFF4E4, 0xE8F1FF, 0xC8D4F0, 0xFFD27A, 0xFFCF70, 0xF2F6FF};
+	private static final float[] SHEEN_POWER = {0.16f, 0.16f, 0.26f, 0.62f, 0.50f, 0.30f};
+	private static final int GILDED = 4, HOLO = 5;
 	private static final int STREAM = 26, RIBBON = 46;
 
 	private DeckDrawer() {
@@ -24,9 +25,16 @@ public final class DeckDrawer {
 
 	/** 메시에 담긴 카드들을 광택까지 그린다. 월드 효과와 투사체도 이것을 쓴다. */
 	public static void flush(Painter painter, Matrix4f base, CardMesh mesh, int skin, boolean far, float glow) {
+		if (skin == GILDED) {
+			glow = Math.max(glow, 0.35f); // 금세공 옆면은 어두운 곳에서도 은은하게 빛난다
+		}
 		painter.draw(mesh.faces, base, far ? Painter.Texture.CARD_FACE_FAR : Painter.Texture.CARD_FACE, 0xFFFFFF, glow);
 		painter.draw(mesh.backs, base, far ? Painter.Texture.CARD_BACK_FAR : Painter.Texture.CARD_BACK, 0xFFFFFF, glow);
-		painter.draw(mesh.backs, base, Painter.Texture.GLOSS, SHEEN[skin], SHEEN_POWER[skin]);
+		painter.draw(mesh.backs, base, Painter.Texture.GLOSS, SHEEN[skin], SHEEN_POWER[skin] * (skin == GILDED ? 1f + glow : 1f));
+		if (skin == HOLO) {
+			painter.draw(mesh.backs, base, Painter.Texture.HOLO, 0xFFFFFF, 0.42f + 0.35f * glow);
+			painter.draw(mesh.faces, base, Painter.Texture.HOLO, 0xFFFFFF, 0.10f + 0.20f * glow);
+		}
 		if (!far) {
 			painter.draw(mesh.faces, base, Painter.Texture.GLOSS, 0xFFF6EA, 0.10f);
 		}

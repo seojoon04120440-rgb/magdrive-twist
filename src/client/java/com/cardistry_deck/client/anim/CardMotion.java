@@ -19,18 +19,27 @@ public final class CardMotion {
 		void apply(CardPose pose);
 	}
 
+	private final CardPose restHands, restBody;
+
 	CardMotion(float ticks, float impact) {
-		this.ticks = ticks;
-		this.impact = impact;
-		hands.add(new Key(0, CardPose.hands()));
-		body.add(new Key(0, CardPose.body().set(CardPose.STANCE, 1)));
+		this(ticks, impact, CardPose.hands(), CardPose.body());
 	}
 
-	CardMotion hand(float at, Edit edit) {
+	/** 다른 무기(트릭 칩)는 제 기본 자세에서 시작하고 끝난다. */
+	public CardMotion(float ticks, float impact, CardPose restHands, CardPose restBody) {
+		this.ticks = ticks;
+		this.impact = impact;
+		this.restHands = restHands;
+		this.restBody = restBody.set(CardPose.STANCE, 1);
+		hands.add(new Key(0, restHands));
+		body.add(new Key(0, restBody));
+	}
+
+	public CardMotion hand(float at, Edit edit) {
 		return add(hands, at, edit);
 	}
 
-	CardMotion body(float at, Edit edit) {
+	public CardMotion body(float at, Edit edit) {
 		return add(body, at, edit);
 	}
 
@@ -42,9 +51,9 @@ public final class CardMotion {
 	}
 
 	/** 기본 자세로 돌아오며 끝난다. */
-	CardMotion done() {
-		hands.add(new Key(1, CardPose.hands()));
-		CardPose end = CardPose.body().set(CardPose.STANCE, 1);
+	public CardMotion done() {
+		hands.add(new Key(1, restHands));
+		CardPose end = restBody.copy();
 		// 한 바퀴 돈 몸은 되감지 않고 그 자리에서 끝난다
 		end.set(CardPose.SPIN, Math.round(body.get(body.size() - 1).pose.get(CardPose.SPIN) / 360f) * 360f);
 		body.add(new Key(1, end));
@@ -52,7 +61,7 @@ public final class CardMotion {
 	}
 
 	/** 마지막 키에서 멈춘 채 끝난다 (이어지는 동작용). */
-	CardMotion build() {
+	public CardMotion build() {
 		handCurves = curves(hands);
 		bodyCurves = curves(body);
 		return this;
