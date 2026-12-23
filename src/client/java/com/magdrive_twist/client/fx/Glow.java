@@ -10,6 +10,8 @@ public final class Glow {
 	final Matrix4f view;
 	/** true = 색 밑칠, false = 더하기 빛. 효과마다 두 번 불리고 각자 자기 몫만 그린다. */
 	public final boolean base;
+	/** true 면 하늘을 배경으로 해도 색이 남도록 밑칠을 진하게 한다. */
+	public boolean rich;
 
 	public Glow(VertexConsumer out, Matrix4f view, boolean base) {
 		this.out = out;
@@ -23,7 +25,7 @@ public final class Glow {
 
 	/** 더하기 빛. 밝은 배경에서 하얗게 날아가지 않도록 같은 모양의 밑칠을 조금 깐다. */
 	public void quad(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int color, float aa, float ab, float ac, float ad) {
-		float k = base ? 0.45f : 0.80f;
+		float k = rich ? base ? 0.88f : 0.42f : base ? 0.45f : 0.80f;
 		emit(a, b, c, d, color, aa * k, ab * k, ac * k, ad * k);
 	}
 

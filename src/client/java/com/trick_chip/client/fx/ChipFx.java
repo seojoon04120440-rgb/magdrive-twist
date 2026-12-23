@@ -136,7 +136,7 @@ public final class ChipFx {
 			case HOP -> {
 				if (!points.isEmpty()) {
 					float bow = (RANDOM.nextFloat() - 0.5f) * (b > 3f ? 1.6f : 0.7f);
-					fly(pos, points.get(0), a, skin, 0.24f, bow);
+					fly(pos, points.get(0), a, skin, 0.29f, bow);
 				}
 			}
 			case HOP_HIT -> {
@@ -352,11 +352,12 @@ public final class ChipFx {
 			}
 			int light = WorldRenderer.getLightmapCoordinates(context.world(), BlockPos.ofFloored(at));
 			Matrix4f m = new Matrix4f(view).translate(p).rotateY(f.spin).rotateX((now - f.born) * 2.2f + f.spin).rotateZ(now * 0.3f).scale(f.size);
-			ChipDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), m, f.skin, p.length() < 8f, 0.6f);
+			ChipDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), m, f.skin, p.length() < 3f, 0.6f);
 		}
 		consumers.draw();
 		for (int pass = 0; pass < 2; pass++) {
 			Glow g = new Glow(consumers.getBuffer(pass == 0 ? FxLayers.COLOR : FxLayers.GLOW), view, pass == 0);
+			g.rich = true;
 			for (Flight f : FLIGHTS) {
 				path(g, f, camera, now);
 			}

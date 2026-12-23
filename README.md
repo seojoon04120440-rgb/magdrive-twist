@@ -1,6 +1,6 @@
 # MagDrive Twist (Fabric 1.20.1)
 
-스피드큐브와 플레잉 카드로 싸우는 무기 모드. 무기 두 개가 jar 하나에 들어 있다. 받는 곳: [Releases](https://github.com/seojoon04120440-rgb/magdrive-twist/releases)
+스피드큐브, 플레잉 카드, 카지노 칩으로 싸우는 무기 모드. 무기 세 개가 jar 하나에 들어 있다. 받는 곳: [Releases](https://github.com/seojoon04120440-rgb/magdrive-twist/releases)
 
 - 조작과 조합법: `RELEASE_NOTES.md`
 - 밸런스 숫자: `src/main/java/com/magdrive_twist/TwistConfig.java`, 튜닝 → 수치 식: `item/TuningStats.java`
@@ -18,6 +18,17 @@
 - 월드 효과: `client/fx/CardFx.java`, 화면: `client/gui/DeckCustomScreen.java`, `client/hud/DeckHud.java`
 - 미리보기: `tools/preview.sh PreviewCards out.png attack|more`, `PreviewCardBody out.png`
 - 카드 그림·소리 생성: `tools/gen_cards.py`(pip cairocffi 필요), `tools/gen_card_sounds.py`
-- 화면 캡처는 카드가 기본이고, 큐브는 환경 변수 `SHOTS=cube`
 
-팬이 만든 모드이며 큐브·카드 제조사와 관계가 없습니다. 카드 앞뒷면은 모두 직접 그린 그림입니다.
+## 트릭 칩 (`com.trick_chip`)
+- 밸런스 숫자: `ChipConfig.java`, 전투: `combat/ChipCombat.java`, 도탄: `combat/ChipRicochetHandler.java`, 던진 칩: `entity/TrickChipEntity.java`
+- 칩 메시: `client/render/ChipMesh.java` → `ChipDrawer.java`, 손과 너클 롤: `ChipHands.java`
+- 모션 표: `client/anim/ChipMotions.java` → `ChipSolver`(팔 IK) → `ChipAnimation`(playerAnimator)
+- 월드 효과: `client/fx/ChipFx.java`, 화면 표시: `client/hud/ChipHud.java`
+- 미리보기: `tools/preview.sh PreviewChips out.png idle|attack`, `PreviewChipBody out.png`, 소리 생성: `tools/gen_chip_sounds.py`
+
+## 무기 연계 (`com.magdrive_twist.momentum`)
+- `MomentumCore`(모멘텀, 스왑 버퍼), `Crossover`(연계 셋), `AnchorField`(카드 말뚝), `SoundGate`(겹치는 소리 조절), 화면 표시: `client/hud/MomentumHud.java`
+
+화면 캡처(`runShots`)는 칩과 연계가 기본이고, 환경 변수 `SHOTS=deck` 은 카드, `SHOTS=cube` 는 큐브
+
+팬이 만든 모드이며 큐브·카드·칩 제조사와 관계가 없습니다. 카드와 칩의 그림은 모두 직접 그린 것입니다.

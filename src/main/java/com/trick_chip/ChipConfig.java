@@ -34,7 +34,7 @@ public final class ChipConfig {
 	public static final float[] RICOCHET_DAMAGE = {8f, 12f, 10f};
 	public static final float HOP_FALLOFF = 0.75f;
 	/** 한 번 튀는 데 걸리는 틱. */
-	public static final int HOP_TICKS = 2;
+	public static final int HOP_TICKS = 3;
 	public static final int BLOCK_BOUNCES = 3;
 	public static final float SHOCK_RADIUS = 3f, SHOCK_DAMAGE = 7f;
 	/** 다음 칩이 이어 터지는 간격(0.05초)과 이어지는 거리. */

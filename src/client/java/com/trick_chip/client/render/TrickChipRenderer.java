@@ -5,6 +5,7 @@ import com.magdrive_twist.client.ClientCube;
 import com.magdrive_twist.client.fx.FxLayers;
 import com.magdrive_twist.client.fx.Glow;
 import com.magdrive_twist.client.render.GamePainter;
+import com.trick_chip.ChipConfig;
 import com.trick_chip.client.fx.ChipFx;
 import com.trick_chip.entity.TrickChipEntity;
 import net.minecraft.client.render.OverlayTexture;
@@ -21,7 +22,7 @@ import org.joml.Vector3f;
 /** 던진 칩. 동전처럼 뒤집히며 날고, 지나온 포물선이 금빛으로 남는다. 스윗스팟 동안에는 별 네 개가 달린 고리가 감싼다. */
 public final class TrickChipRenderer extends EntityRenderer<TrickChipEntity> {
 	/** 칩 반지름 (블록). */
-	public static final float RADIUS = 0.27f;
+	public static final float RADIUS = 0.31f;
 
 	public TrickChipRenderer(EntityRendererFactory.Context context) {
 		super(context);
@@ -40,11 +41,10 @@ public final class TrickChipRenderer extends EntityRenderer<TrickChipEntity> {
 		if (ground) {
 			m.rotateX((float) Math.PI / 2).rotateZ(chip.getId());
 		} else {
-			// 정점에서는 천천히 돌아 앞면이 보인다
-			m.rotateX(back ? age * 1.7f : sweet ? age * 0.42f : age * 0.95f).rotateZ(age * 0.12f);
+			m.rotateX(back ? age * 1.7f : flip(age, chip.wide())).rotateZ(age * 0.16f);
 		}
 		// 막 던진 칩이 눈앞을 가리지 않도록 손에서 멀어지며 제 크기가 된다
-		boolean fine = chip.squaredDistanceTo(dispatcher.camera.getPos()) < 144;
+		boolean fine = chip.squaredDistanceTo(dispatcher.camera.getPos()) < 9;
 		ChipDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), m.scale(RADIUS * Math.min(1f, 0.30f + age * 0.14f)), chip.skin(), fine, sweet ? 0.7f : 0.25f);
 
 		// 빛은 카메라 기준 좌표로 그린다
@@ -54,6 +54,7 @@ public final class TrickChipRenderer extends EntityRenderer<TrickChipEntity> {
 		int color = CardFx.color(chip.skin());
 		for (boolean under : new boolean[] {true, false}) {
 			Glow g = new Glow(consumers.getBuffer(under ? FxLayers.COLOR : FxLayers.GLOW), view, under);
+			g.rich = true;
 			if (!ground) {
 				Vector3f last = center;
 				for (int i = 0; i < chip.trail.length && chip.trail[i] != null; i++) {
@@ -70,12 +71,23 @@ public final class TrickChipRenderer extends EntityRenderer<TrickChipEntity> {
 			}
 			if (sweet) {
 				float pulse = 0.5f + 0.5f * MathHelper.sin(now * 0.8f);
-				ChipFx.star(g, center, RADIUS * (1.75f + 0.12f * pulse), now * 0.05f, 0.75f + 0.25f * pulse, chip.wide() ? 8 : 4);
+				// 멀리 떠도 잘 보이게 거리만큼 키운다
+				ChipFx.star(g, center, RADIUS * (1.55f + 0.10f * pulse) * Math.max(1f, center.length() / 4.5f), now * 0.05f, 0.75f + 0.25f * pulse, chip.wide() ? 8 : 4);
 			} else if (ground) {
 				float wave = (age * 0.06f) % 1f;
 				g.ring(center, new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), RADIUS * (1f + wave), RADIUS * (1.12f + wave), color, 0f, 0.6f * (1 - wave), 24);
 			}
 		}
+	}
+
+	/** 던진 동안은 동전처럼 뒤집히고, 정점에서는 앞면을 보인 채 흔들리며 머물다가, 다시 뒤집히며 떨어진다. */
+	private static float flip(float age, boolean wide) {
+		float from = wide ? ChipConfig.WIDE_FROM : ChipConfig.SWEET_FROM, to = wide ? ChipConfig.WIDE_TO : ChipConfig.SWEET_TO, spin = 0.95f;
+		if (age < from) {
+			return spin * age;
+		}
+		float start = spin * from, face = (float) Math.PI * (float) Math.ceil(start / Math.PI) - 0.25f, t = Math.min(1f, (Math.min(age, to) - from) / 3f), hover = MathHelper.lerp(t * (2f - t), start, face) + 0.42f * t * MathHelper.sin((Math.min(age, to) - from) * 0.42f);
+		return age <= to ? hover : hover + spin * (age - to);
 	}
 
 	@Override

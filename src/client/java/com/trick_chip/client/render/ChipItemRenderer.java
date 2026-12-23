@@ -29,7 +29,7 @@ public final class ChipItemRenderer implements BuiltinItemRendererRegistry.Dynam
 			case HEAD -> m.scale(0.8f);
 			default -> m.translate(0, 0.02f, 0.02f).rotateX(0.5f).scale(0.17f);
 		}
-		ChipDrawer.draw(new GamePainter(consumers, light, overlay, null, gui), m, ChipData.skin(stack), true, 0f);
+		ChipDrawer.draw(new GamePainter(consumers, light, overlay, null, gui), m, ChipData.skin(stack), mode != ModelTransformationMode.GROUND && !held, 0f);
 	}
 
 	private static boolean drawnByFeature(ItemStack stack) {
