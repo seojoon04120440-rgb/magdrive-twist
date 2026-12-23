@@ -68,7 +68,8 @@ public final class ChipHud {
 			Shapes2D.panel(context, bx + 4f, by + 4f, 3f, 11f, 1f, color, Shapes2D.light(color, 0.7f));
 			Shapes2D.end();
 			context.drawText(client.textRenderer, name, Math.round(bx + 10), Math.round(by + 6), 0xFFE8E2D4, false);
-			if (ClientMomentum.momentum >= 100 && !ClientChip.of(player).goingAllIn()) {
+			// 연계 표시와 겹치지 않게 그동안은 숨긴다
+			if (ClientMomentum.momentum >= 100 && Math.abs(now - ClientMomentum.crossoverAt) > 42f && !ClientChip.of(player).goingAllIn()) {
 				String text = "[" + MagDriveTwistClient.cfopKeyText() + "] ALL-IN";
 				context.drawText(client.textRenderer, text, Math.round(cx - client.textRenderer.getWidth(text) / 2f), Math.round(cy + 26), Shapes2D.blend(color, 0xFFFFFFFF, pulse), true);
 			}
