@@ -17,7 +17,7 @@ public final class YoyoConfig {
 	public static final int[] WINDUP = {2, 2, 3}, FLIGHT = {9, 11, 14}, INTERVAL = {11, 13, 17};
 	public static final int COMBO_RESET_TICKS = 28;
 	public static final float[] DAMAGE = {6f, 6.5f, 8f};
-	public static final float PASS_REACH = 7f, SWEEP_RADIUS = 4.6f, BREAK_REACH = 4.2f, HIT_RADIUS = 0.75f;
+	public static final float PASS_REACH = 7f, PASS_PIERCE = 1.6f, SWEEP_RADIUS = 4.6f, BREAK_REACH = 4.2f, HIT_RADIUS = 0.75f;
 	/** 브레이크어웨이가 땅을 찍는 순간(나가 있는 시간의 비율)과 충격파. */
 	public static final float SLAM_AT = 0.56f, SLAM_RADIUS = 2.8f, SLAM_DAMAGE = 9f;
 	/** 던질 때 코앞의 적은 줄에 스쳐 밀려나고 굳는다. 둘러싸여도 숨 돌릴 자리가 생긴다. */

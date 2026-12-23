@@ -213,6 +213,10 @@ public final class YoyoFx {
 	public static void tick(MinecraftClient client) {
 		for (AbstractClientPlayerEntity player : client.world.getPlayers()) {
 			ClientYoyo yoyo = ClientYoyo.of(player);
+			if (yoyo.grinding()) {
+				// 맞은 자리에서 회전으로 갈리는 불꽃
+				ChipFx.grind(yoyo.position(player, 1f), Vec3d.fromPolar(-50, player.getYaw() + 180), 9);
+			}
 			if (yoyo.move != YoyoCombat.SLEEP || !yoyo.out()) {
 				continue;
 			}

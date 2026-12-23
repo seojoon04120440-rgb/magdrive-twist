@@ -2,8 +2,12 @@ package com.trick_yoyo.combat;
 
 import com.trick_yoyo.YoyoConfig;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
@@ -30,11 +34,13 @@ public final class YoyoPath {
 		t = MathHelper.clamp(t, 0f, 1f);
 		switch (move) {
 			case PASS -> {
-				// 낮게 나가서 끝에서 잠깐 맺히고, 위로 넘어 돌아오는 납작한 고리
-				double out = t < 0.40f ? 1 - Math.pow(1 - t / 0.40f, 3) : t < 0.52f ? 1 : 1 - Math.pow((t - 0.52f) / 0.48f, 1.7);
-				double bow = t < 0.46f ? -0.30 * Math.sin(Math.PI * t / 0.46f) : 0.42 * Math.sin(Math.PI * (t - 0.46f) / 0.54f);
+				// 손 위로 나가 가슴팍에 박히고, 회전으로 갈며 타고 오르다가, 머리 옆으로 튕겨 큰 고리를 그리며 돌아온다
+				double out = t < 0.34f ? 1 - Math.pow(1 - t / 0.34f, 2.2) : t < 0.58f ? 1 : 1 - Math.pow((t - 0.58f) / 0.42f, 1.7);
+				double grind = MathHelper.clamp((t - 0.34f) / 0.24f, 0, 1), fly = MathHelper.clamp((t - 0.58f) / 0.42f, 0, 1);
+				double bow = t < 0.34f ? 0.24 * Math.sin(Math.PI * t / 0.34f) - 0.10 * t / 0.34f : -0.10 + 0.52 * grind * grind * (1 - fly) + 0.10 * fly + 0.55 * Math.sin(Math.PI * fly) * (1 - 0.4 * fly);
+				double wide = -0.16 * Math.sin(Math.PI * Math.min(1, t / 0.58f)) - 0.55 * Math.sin(Math.PI * fly);
 				Vec3d tip = eye.add(look.multiply(reach));
-				return hand.lerp(tip, out).add(up.multiply(bow)).add(right.multiply(0.22 * Math.sin(Math.PI * 2 * t)));
+				return hand.lerp(tip, out).add(up.multiply(bow)).add(right.multiply(wide));
 			}
 			case SWEEP -> {
 				// 오른쪽 뒤에서 왼쪽 뒤까지 크게 휩쓴다. 시선을 따라 기울어진 면 위의 호다
@@ -66,11 +72,18 @@ public final class YoyoPath {
 	/** 벽에 막히면 그만큼 짧게 던진다. */
 	public static double reach(Entity player, int move, float tickDelta) {
 		return switch (move) {
-			case PASS -> blocked(player, player.getRotationVec(tickDelta), YoyoConfig.PASS_REACH, tickDelta);
+			case PASS -> contact(player, player.getRotationVec(tickDelta), blocked(player, player.getRotationVec(tickDelta), YoyoConfig.PASS_REACH, tickDelta), tickDelta);
 			case BREAK -> blocked(player, Vec3d.fromPolar(0, player.getYaw(tickDelta)), YoyoConfig.BREAK_REACH, tickDelta);
 			case SWEEP -> YoyoConfig.SWEEP_RADIUS;
 			default -> YoyoConfig.LOOP_RADIUS;
 		};
+	}
+
+	/** 조준선에 처음 걸리는 몸의 앞면까지. 요요가 몸 뒤로 사라지지 않고 앞에서 맞는 게 보인다. */
+	private static double contact(Entity player, Vec3d dir, double range, float tickDelta) {
+		Vec3d eye = player.getCameraPosVec(tickDelta), end = eye.add(dir.multiply(range));
+		EntityHitResult hit = ProjectileUtil.raycast(player, eye, end, new Box(eye, end).expand(1), e -> e instanceof LivingEntity && e.isAlive() && e.canHit() && !e.isSpectator(), range * range);
+		return hit == null ? range : Math.max(1.3, hit.getPos().distanceTo(eye) - 0.22);
 	}
 
 	public static double blocked(Entity player, Vec3d dir, double range, float tickDelta) {

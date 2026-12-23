@@ -370,12 +370,13 @@ public final class YoyoCombat {
 			looping(player, rt, before, t);
 		} else {
 			// 나가는 길과 돌아오는 길에서 한 번씩 맞는다
-			int leg = t < (rt.move == PASS ? 0.50f : rt.move == BREAK ? YoyoConfig.SLAM_AT : 2f) ? 0 : 1;
+			int leg = t < (rt.move == PASS ? 0.58f : rt.move == BREAK ? YoyoConfig.SLAM_AT : 2f) ? 0 : 1;
 			if (leg != rt.leg) {
 				rt.leg = leg;
 				rt.hit.clear();
 			}
-			strikeAlong(player, rt, before, rt.pos, leg);
+			// 전방 던지기는 맨 앞의 몸에서 멈추지만, 충격은 바로 뒤의 적까지 꿰뚫는다
+			strikeAlong(player, rt, before, rt.move == PASS && leg == 0 ? rt.pos.add(player.getRotationVec(1f).multiply(YoyoConfig.PASS_PIERCE)) : rt.pos, leg);
 			if (rt.move == BREAK && !rt.slammed && t >= YoyoConfig.SLAM_AT) {
 				rt.slammed = true;
 				slam(player, rt);

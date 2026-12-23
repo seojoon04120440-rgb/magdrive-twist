@@ -46,6 +46,7 @@ public final class ClientYoyo {
 	public Vec3d center = Vec3d.ZERO;
 	public float starYaw;
 	public List<Vec3d> relay = List.of();
+	private double reach = -1;
 	private Vec3d bindFrom = Vec3d.ZERO, sleepAt, sleepBefore;
 	/** 카드 커튼이 끝나는 시각. */
 	public float curtainFrom = -1000f, curtainUntil = -1000f;
@@ -93,6 +94,7 @@ public final class ClientYoyo {
 		blendTicks = next == YoyoCombat.BIND ? 0.8f : 1.3f;
 		move = next;
 		clock = 0f;
+		reach = -1;
 		speed = rate;
 		relay = List.of();
 		still = 0f;
@@ -170,6 +172,12 @@ public final class ClientYoyo {
 		return lead;
 	}
 
+	/** 전방 던지기가 무언가에 막혀 그 앞에서 갈리는 중인가. */
+	public boolean grinding() {
+		float t = (clock - YoyoConfig.WINDUP[YoyoCombat.PASS]) / YoyoConfig.FLIGHT[YoyoCombat.PASS];
+		return move == YoyoCombat.PASS && reach > 0 && reach < YoyoConfig.PASS_REACH - 0.1 && t > 0.24f && t < 0.62f;
+	}
+
 	public float rpm() {
 		return shownRpm;
 	}
@@ -186,7 +194,10 @@ public final class ClientYoyo {
 			case YoyoCombat.PASS, YoyoCombat.SWEEP, YoyoCombat.BREAK, YoyoCombat.LOOP -> {
 				boolean loop = move == YoyoCombat.LOOP;
 				float t = (clock - (loop ? YoyoConfig.LOOP_WINDUP : YoyoConfig.WINDUP[move])) / (loop ? YoyoConfig.LOOP_TICKS : YoyoConfig.FLIGHT[move]);
-				yield YoyoPath.at(move, t, eye, player.getYaw(delta), player.getPitch(delta), side(), YoyoPath.reach(player, move, delta));
+				double want = YoyoPath.reach(player, move, delta);
+				// 맞은 적이 쓰러지거나 밀려나도 요요가 순간이동하지 않는다
+				reach = reach < 0 || t <= 0 ? want : reach + MathHelper.clamp(want - reach, -0.45, 0.05);
+				yield YoyoPath.at(move, t, eye, player.getYaw(delta), player.getPitch(delta), side(), reach);
 			}
 			case YoyoCombat.SLEEP -> {
 				if (player != MinecraftClient.getInstance().player) {
