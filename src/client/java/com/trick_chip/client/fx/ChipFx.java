@@ -220,8 +220,9 @@ public final class ChipFx {
 
 	private static void flash(Vec3d pos, int color, float size) {
 		add(8f, (g, camera, age) -> {
-			float t = age / 8f, fade = (1 - t) * (1 - t);
+			float t = age / 8f;
 			Vector3f c = relative(pos, camera);
+			float fade = (1 - t) * (1 - t) * near(c);
 			star(g, c, 0.30f + 0.65f * size * ease(t), 0.3f * t, fade, 4);
 			Vector3f[] axes = facing(c);
 			g.ring(c, axes[0], axes[1], 0.55f * size * ease(t), 0.85f * size * ease(t), color, 0f, 0.8f * fade, 36);
@@ -286,6 +287,7 @@ public final class ChipFx {
 
 	/** 카메라를 보는 고리와 뾰족한 별. points = 별의 수. */
 	public static void star(Glow g, Vector3f c, float radius, float turn, float alpha, int points) {
+		alpha *= near(c);
 		if (alpha <= 0.01f) {
 			return;
 		}
@@ -300,6 +302,11 @@ public final class ChipFx {
 				g.ribbon(at, Glow.polar(at, axes[0], axes[1], spike, radius * (k % 2 == 0 ? 0.42f : 0.20f)), radius * 0.055f, WHITE, alpha, 0f);
 			}
 		}
+	}
+
+	/** 눈앞에서 터진 빛이 화면을 덮지 않게 가까울수록 옅게. */
+	private static float near(Vector3f c) {
+		return MathHelper.clamp((c.length() - 0.7f) / 2.3f, 0f, 1f);
 	}
 
 	private static Vector3f[] facing(Vector3f c) {

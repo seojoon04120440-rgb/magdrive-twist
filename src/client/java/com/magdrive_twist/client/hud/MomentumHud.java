@@ -116,10 +116,21 @@ public final class MomentumHud {
 			context.drawText(client.textRenderer, label, Math.round(-client.textRenderer.getWidth(label) / 2f), 0, Shapes2D.alpha(age < 5f ? 0xFFFFFF : 0xFFE9B0, fade), true);
 			context.getMatrices().pop();
 			float x = cx;
-			icon(context, icons[kind.from.ordinal()], x - 20f, y + 11f, 0.9f * Math.min(1f, fade * 2f));
+			icon(context, held(client, kind.from), x - 20f, y + 11f, 0.9f * Math.min(1f, fade * 2f));
 			context.drawText(client.textRenderer, "\u2192", Math.round(cx - 3), Math.round(y + 14), Shapes2D.alpha(0xFFC94A, fade), true);
-			icon(context, icons[kind.to.ordinal()], x + 6f, y + 11f, 0.9f * pop * Math.min(1f, fade * 2f));
+			icon(context, held(client, kind.to), x + 6f, y + 11f, 0.9f * pop * Math.min(1f, fade * 2f));
 		}
+	}
+
+	/** 가진 무기의 지금 모습(스킨)을 그대로 보여 준다. */
+	private static ItemStack held(MinecraftClient client, Weapon weapon) {
+		for (int i = 0; i < client.player.getInventory().size(); i++) {
+			ItemStack stack = client.player.getInventory().getStack(i);
+			if (Weapon.of(stack) == weapon) {
+				return stack;
+			}
+		}
+		return icons[weapon.ordinal()];
 	}
 
 	private static void icon(DrawContext context, ItemStack stack, float x, float y, float scale) {

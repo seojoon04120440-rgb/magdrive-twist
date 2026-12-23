@@ -15,6 +15,7 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -87,6 +88,13 @@ public class TrickChipEntity extends Entity {
 	/** 지금이 황금 스윗스팟인가. */
 	public boolean sweet() {
 		return airborne() && ChipConfig.sweet(age, wide());
+	}
+
+	/** 바닐라는 투사체가 아닌 엔티티의 처음 속도를 버린다. 양쪽이 같은 포물선을 그리려면 여기서 받아야 한다. */
+	@Override
+	public void onSpawnPacket(EntitySpawnS2CPacket packet) {
+		super.onSpawnPacket(packet);
+		setVelocity(packet.getVelocityX(), packet.getVelocityY(), packet.getVelocityZ());
 	}
 
 	/** 한 번 맞은 칩은 다시 맞지 않는다. */

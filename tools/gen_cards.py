@@ -265,9 +265,9 @@ def holo():
     base = .60 + .26 * facet + .06 * np.sin(6 * (u + v)); rgb = base[..., None] * np.array([.93, .95, 1.0]) * .86 + .20 * rainbow((np.floor(a) * .13 + np.floor(b) * .21 + facet * .18)) - .02
     im = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype('uint8')).convert('RGBA').resize((BW, BH), Image.LANCZOS); s, c = surface(BW, BH); cx, cy = BW / 2, BH / 2
     for ins, wid, col in ((16, 12, (.98, .99, 1)), (29, 2.4, (.20, .22, .34)), (35, 1.2, (.20, .22, .34))): rounded(c, ins, ins, BW - 2 * ins, BH - 2 * ins, 14); c.set_source_rgb(*col); c.set_line_width(wid); c.stroke()
-    pts = [(cx + r * math.cos(TAU * k / 12 - TAU / 4), cy + 1.15 * r * math.sin(TAU * k / 12 - TAU / 4)) for k, r in enumerate([122, 78] * 6)]
+    pts = [(cx + r * math.cos(TAU * k / 16 - TAU / 4), cy + 1.15 * r * math.sin(TAU * k / 16 - TAU / 4)) for k, r in enumerate([124, 88] * 8)]
     c.new_path(); [c.line_to(*p) for p in pts]; c.close_path(); c.set_source_rgba(.10, .11, .20, .90); c.fill_preserve(); c.set_source_rgb(1, 1, 1); c.set_line_width(4); c.stroke()
-    for k in range(12): c.move_to(cx, cy); c.line_to(*pts[k]); c.set_source_rgba(1, 1, 1, .55); c.set_line_width(1.3); c.stroke()
+    for k in range(16): c.move_to(cx, cy); c.line_to(*pts[k]); c.set_source_rgba(1, 1, 1, .55); c.set_line_width(1.3); c.stroke()
     for q in range(3): c.new_path(); [c.line_to(cx + (px - cx) * (.78 - .22 * q), cy + (py - cy) * (.78 - .22 * q)) for px, py in pts]; c.close_path(); c.set_source_rgba(1, 1, 1, .7); c.set_line_width(1.6); c.stroke()
     suit(c, 3, cx, cy, 26); c.set_source_rgb(1, 1, 1); c.fill_preserve(); c.set_source_rgb(.10, .11, .20); c.set_line_width(3); c.stroke()
     im.alpha_composite(image(s)); return im

@@ -6,6 +6,7 @@ import static com.magdrive_twist.shots.ShotRunner.serverPlayer;
 import static com.magdrive_twist.shots.ShotRunner.shot;
 
 import com.cardistry_deck.client.gui.DeckCustomScreen;
+import com.cardistry_deck.entity.CardTrapEntity;
 import com.cardistry_deck.item.DeckData;
 import com.magdrive_twist.client.gui.TensionDialScreen;
 import com.magdrive_twist.item.CubeData;
@@ -22,6 +23,7 @@ import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Arm;
+import net.minecraft.util.math.Vec3d;
 
 /** 트릭 칩과 세 무기 연계를 찍는 순서. 핫바는 칩, 덱, 큐브. */
 final class ChipShots {
@@ -115,12 +117,21 @@ final class ChipShots {
 			c.player.getInventory().selectedSlot = 0;
 			mobs(c);
 		});
-		press(r, 721, 723, false);
-		r.at(740, c -> r.record(44, "09_fp_domino"));
+		// 함정 하나의 바로 위에 칩을 띄운다
+		r.at(728, c -> {
+			r.record(48, "09_fp_domino");
+			c.getServer().execute(() -> {
+				ServerPlayerEntity player = serverPlayer(c);
+				for (CardTrapEntity trap : player.getWorld().getEntitiesByClass(CardTrapEntity.class, player.getBoundingBox().expand(12), e -> true)) {
+					player.getWorld().spawnEntity(new TrickChipEntity(player.getWorld(), player, trap.getPos().add(0, 0.6, 0), new Vec3d(0, 0.25, 0), 5, false));
+					return;
+				}
+			});
+		});
 		// 3인칭
 		reset(r, 800, 0);
 		r.at(802, c -> c.options.setPerspective(Perspective.THIRD_PERSON_FRONT));
-		r.at(830, c -> shot(c, "10_tp_idle_front"));
+		r.at(812, c -> r.record(8, "10_tp_idle_front"));
 		r.at(834, c -> {
 			c.options.setPerspective(Perspective.THIRD_PERSON_BACK);
 			mobs(c);
@@ -138,7 +149,6 @@ final class ChipShots {
 		});
 		press(r, 917, 919, false);
 		r.at(926, c -> {
-			c.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
 			ClientPlayNetworking.send(ModPackets.ALL_IN, PacketByteBufs.empty());
 		});
 		// 왼손 칩 + 덱, 큐브
@@ -196,7 +206,7 @@ final class ChipShots {
 		});
 		r.at(1300, c -> c.options.useKey.setPressed(false));
 		r.at(1325, c -> {
-			command(c, "kill @e[type=!player]");
+			clean(c);
 			for (int i = 0; i < 6; i++) {
 				command(c, "item replace entity @s inventory." + i + " with cardistry_deck:cardistry_deck{backDesign:" + i + "}");
 			}
@@ -214,7 +224,8 @@ final class ChipShots {
 		r.at(1385, c -> shot(c, "23_dropped"));
 		// 서바이벌: 왼손에 빵을 들고 싸운다
 		r.at(1390, c -> {
-			for (String s : new String[] {"kill @e[type=!player]", "clear @s", "gamemode survival", "difficulty hard", "tp @s 0.5 -60 0.5 0 8", "item replace entity @s weapon.offhand with minecraft:bread 16"}) {
+			clean(c);
+			for (String s : new String[] {"clear @s", "gamemode survival", "difficulty hard", "tp @s 0.5 -60 0.5 0 8", "item replace entity @s weapon.offhand with minecraft:bread 16"}) {
 				command(c, s);
 			}
 			c.getServer().execute(() -> serverPlayer(c).getHungerManager().setFoodLevel(18));
@@ -237,7 +248,7 @@ final class ChipShots {
 		r.at(1605, c -> {
 			c.options.attackKey.setPressed(false);
 			c.options.useKey.setPressed(false);
-			command(c, "kill @e[type=!player]");
+			clean(c);
 			command(c, "gamemode creative");
 			c.options.getMainArm().setValue(Arm.LEFT);
 			c.options.sendClientSettings();
@@ -250,10 +261,16 @@ final class ChipShots {
 	/** 적과 칩을 치우고 뒷면이 back 인 덱과 함께 다시 준다. */
 	private static void reset(ShotRunner r, int at, int back) {
 		r.at(at, c -> {
-			command(c, "kill @e[type=!player]");
+			clean(c);
 			command(c, "tp @s 0.5 -60 0.5 0 8");
 			give(c, back);
 		});
+	}
+
+	/** 죽는 연기와 떨어진 물건이 화면에 남지 않게 아래로 치운다. */
+	private static void clean(MinecraftClient c) {
+		command(c, "execute as @e[type=!player] run tp @s 0 -320 0");
+		c.getToastManager().clear();
 	}
 
 	private static void press(ShotRunner r, int from, int to, boolean attack) {

@@ -43,8 +43,9 @@ public final class TrickChipRenderer extends EntityRenderer<TrickChipEntity> {
 			// 정점에서는 천천히 돌아 앞면이 보인다
 			m.rotateX(back ? age * 1.7f : sweet ? age * 0.42f : age * 0.95f).rotateZ(age * 0.12f);
 		}
+		// 막 던진 칩이 눈앞을 가리지 않도록 손에서 멀어지며 제 크기가 된다
 		boolean fine = chip.squaredDistanceTo(dispatcher.camera.getPos()) < 144;
-		ChipDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), m.scale(RADIUS), chip.skin(), fine, sweet ? 0.7f : 0.25f);
+		ChipDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), m.scale(RADIUS * Math.min(1f, 0.30f + age * 0.14f)), chip.skin(), fine, sweet ? 0.7f : 0.25f);
 
 		// 빛은 카메라 기준 좌표로 그린다
 		Vec3d eye = dispatcher.camera.getPos(), at = chip.getLerpedPos(delta);
