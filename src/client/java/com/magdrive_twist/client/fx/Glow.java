@@ -25,7 +25,7 @@ public final class Glow {
 
 	/** 더하기 빛. 밝은 배경에서 하얗게 날아가지 않도록 같은 모양의 밑칠을 조금 깐다. */
 	public void quad(Vector3f a, Vector3f b, Vector3f c, Vector3f d, int color, float aa, float ab, float ac, float ad) {
-		float k = rich ? base ? 0.88f : 0.42f : base ? 0.45f : 0.80f;
+		float k = rich ? base ? 0.92f : 0.24f : base ? 0.45f : 0.80f;
 		emit(a, b, c, d, color, aa * k, ab * k, ac * k, ad * k);
 	}
 

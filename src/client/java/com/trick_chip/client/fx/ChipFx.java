@@ -27,7 +27,7 @@ import org.joml.Vector3f;
 
 /** 칩 월드 효과. 튀어 다니는 것은 언제나 진짜 칩이고, 빛은 지나간 길에만 남는다. */
 public final class ChipFx {
-	public static final int GOLD = 0xFFD66B;
+	public static final int GOLD = 0xFFC640;
 	private static final int WHITE = 0xFFF8E4;
 	private static final Random RANDOM = Random.create();
 	private static final List<Effect> EFFECTS = new ArrayList<>();
@@ -210,10 +210,12 @@ public final class ChipFx {
 		add(14f, (g, camera, age) -> {
 			float t = age / 14f, open = ease(t);
 			Vector3f c = relative(pos, camera);
-			star(g, c, 0.5f + 1.5f * open, 0.8f * t, 1f - t, 8);
+			// 손 앞에서 일어난 연계는 화면을 덮지 않게 작게
+			float size = MathHelper.clamp(c.length() / 3f, 0.28f, 1f);
+			star(g, c, (0.5f + 1.5f * open) * size, 0.8f * t, 1f - t, 8);
 			Vector3f[] axes = facing(c);
-			g.ring(c, axes[0], axes[1], 1.1f * open, 1.35f * open, first, 0f, 0.8f * (1 - t), 40);
-			g.ring(c, axes[0], axes[1], 1.6f * open, 2.0f * open, second, 0f, 0.8f * (1 - t), 40);
+			g.ring(c, axes[0], axes[1], 1.1f * open * size, 1.35f * open * size, first, 0f, 0.8f * (1 - t), 40);
+			g.ring(c, axes[0], axes[1], 1.6f * open * size, 2.0f * open * size, second, 0f, 0.8f * (1 - t), 40);
 		});
 		sparks(pos, 26, 0.45f, GOLD);
 	}
