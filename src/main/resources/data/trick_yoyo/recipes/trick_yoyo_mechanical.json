@@ -1,0 +1,38 @@
+{
+  "type": "create:mechanical_crafting",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "acceptMirrored": false,
+  "pattern": [
+    "IB BI",
+    "ICMCI",
+    "IBSBI"
+  ],
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    },
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "item": "trick_yoyo:trick_yoyo",
+    "count": 1
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_yoyo:trick_yoyo"
+    },
+    "title": {
+      "translate": "advancement.trick_yoyo.first_yoyo"
+    },
+    "description": {
+      "translate": "advancement.trick_yoyo.first_yoyo.desc"
+    },
+    "background": "minecraft:textures/block/light_blue_concrete.png",
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_yoyo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trick_yoyo:trick_yoyo"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ package com.magdrive_twist.client.render;
 import com.cardistry_deck.CardistryDeckMod;
 import com.magdrive_twist.MagDriveTwistMod;
 import com.trick_chip.TrickChipMod;
+import com.trick_yoyo.TrickYoyoMod;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -16,6 +17,8 @@ public final class GamePainter implements Painter {
 	private static final Identifier CARD_FACE = card("cards_face"), CARD_BACK = card("cards_back"), CARD_FACE_FAR = card("cards_face_far"), CARD_BACK_FAR = card("cards_back_far");
 	public static final Identifier CHIP = TrickChipMod.id("textures/entity/chips.png");
 	private static final Identifier CHIP_FAR = TrickChipMod.id("textures/entity/chips_far.png"), HOLO = TrickChipMod.id("textures/entity/holo.png");
+	public static final Identifier YOYO = TrickYoyoMod.id("textures/entity/yoyo.png");
+	private static final Identifier YOYO_FAR = TrickYoyoMod.id("textures/entity/yoyo_far.png");
 	private final VertexConsumerProvider consumers;
 	private final int light, overlay;
 	private final Identifier skin;
@@ -54,6 +57,8 @@ public final class GamePainter implements Painter {
 			case CARD_BACK_FAR -> RenderLayer.getEntityCutout(CARD_BACK_FAR);
 			case CHIP -> RenderLayer.getEntityCutout(CHIP);
 			case CHIP_FAR -> RenderLayer.getEntityCutout(CHIP_FAR);
+			case YOYO -> RenderLayer.getEntityCutout(YOYO);
+			case YOYO_FAR -> RenderLayer.getEntityCutout(YOYO_FAR);
 			case HOLO -> RenderLayer.getEyes(HOLO);
 		};
 	}

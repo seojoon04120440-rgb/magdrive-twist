@@ -15,7 +15,7 @@ public class Raster implements Painter {
 	final float[] depth;
 	final float[] color;
 	final Matrix4f projection;
-	BufferedImage cube, gloss, skin, cardFace, cardBack, chip, holo;
+	BufferedImage cube, gloss, skin, cardFace, cardBack, chip, holo, yoyo;
 	Vector3f light0 = new Vector3f(0.2f, 1f, -0.7f).normalize(), light1 = new Vector3f(-0.2f, 1f, 0.7f).normalize();
 	float ambient = 0.4f;
 
@@ -42,6 +42,7 @@ public class Raster implements Painter {
 		root = "src/main/resources/assets/trick_chip/textures/entity/";
 		chip = ImageIO.read(new File(root + "chips.png"));
 		holo = ImageIO.read(new File(root + "holo.png"));
+		yoyo = ImageIO.read(new File("src/main/resources/assets/trick_yoyo/textures/entity/yoyo.png"));
 	}
 
 	@Override
@@ -49,10 +50,10 @@ public class Raster implements Painter {
 		Matrix3f n = new Matrix3f(m).invert().transpose();
 		float tr = (tint >> 16 & 255) / 255f, tg = (tint >> 8 & 255) / 255f, tb = (tint & 255) / 255f;
 		boolean face = texture == Texture.CARD_FACE || texture == Texture.CARD_FACE_FAR, back = texture == Texture.CARD_BACK || texture == Texture.CARD_BACK_FAR;
-		boolean chipTex = texture == Texture.CHIP || texture == Texture.CHIP_FAR;
-		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : face ? cardFace : back ? cardBack : chipTex ? chip : texture == Texture.HOLO ? holo : cube;
+		boolean yoyoTex = texture == Texture.YOYO || texture == Texture.YOYO_FAR, chipTex = texture == Texture.CHIP || texture == Texture.CHIP_FAR;
+		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : face ? cardFace : back ? cardBack : chipTex ? chip : yoyoTex ? yoyo : texture == Texture.HOLO ? holo : cube;
 		boolean add = texture == Texture.GLOSS || texture == Texture.HOLO;
-		boolean cull = add || face || back || chipTex;
+		boolean cull = add || face || back || chipTex || yoyoTex;
 		float[][] v = new float[4][];
 		for (int q = 0; q < mesh.quads(); q++) {
 			boolean clip = false;

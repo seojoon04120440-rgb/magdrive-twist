@@ -1,0 +1,96 @@
+{
+  "yoyo_bind_snap": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_bind_snap",
+    "sounds": [
+      "trick_yoyo:yoyo_bind_snap_1",
+      "trick_yoyo:yoyo_bind_snap_2",
+      "trick_yoyo:yoyo_bind_snap_3"
+    ]
+  },
+  "yoyo_burst": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_burst",
+    "sounds": [
+      "trick_yoyo:yoyo_burst_1",
+      "trick_yoyo:yoyo_burst_2"
+    ]
+  },
+  "yoyo_catch": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_catch",
+    "sounds": [
+      "trick_yoyo:yoyo_catch_1",
+      "trick_yoyo:yoyo_catch_2",
+      "trick_yoyo:yoyo_catch_3"
+    ]
+  },
+  "yoyo_flick": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_flick",
+    "sounds": [
+      "trick_yoyo:yoyo_flick_1",
+      "trick_yoyo:yoyo_flick_2",
+      "trick_yoyo:yoyo_flick_3",
+      "trick_yoyo:yoyo_flick_4"
+    ]
+  },
+  "yoyo_grind": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_grind",
+    "sounds": [
+      "trick_yoyo:yoyo_grind_1",
+      "trick_yoyo:yoyo_grind_2",
+      "trick_yoyo:yoyo_grind_3"
+    ]
+  },
+  "yoyo_hit": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_hit",
+    "sounds": [
+      "trick_yoyo:yoyo_hit_1",
+      "trick_yoyo:yoyo_hit_2",
+      "trick_yoyo:yoyo_hit_3",
+      "trick_yoyo:yoyo_hit_4"
+    ]
+  },
+  "yoyo_looping": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_looping",
+    "sounds": [
+      "trick_yoyo:yoyo_looping"
+    ]
+  },
+  "yoyo_part": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_part",
+    "sounds": [
+      "trick_yoyo:yoyo_part_1",
+      "trick_yoyo:yoyo_part_2",
+      "trick_yoyo:yoyo_part_3"
+    ]
+  },
+  "yoyo_slam": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_slam",
+    "sounds": [
+      "trick_yoyo:yoyo_slam_1",
+      "trick_yoyo:yoyo_slam_2",
+      "trick_yoyo:yoyo_slam_3"
+    ]
+  },
+  "yoyo_sleep_loop": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_sleep_loop",
+    "sounds": [
+      "trick_yoyo:yoyo_sleep_loop"
+    ]
+  },
+  "yoyo_string": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_string",
+    "sounds": [
+      "trick_yoyo:yoyo_string_1",
+      "trick_yoyo:yoyo_string_2",
+      "trick_yoyo:yoyo_string_3"
+    ]
+  },
+  "yoyo_throw": {
+    "subtitle": "subtitles.trick_yoyo.yoyo_throw",
+    "sounds": [
+      "trick_yoyo:yoyo_throw_1",
+      "trick_yoyo:yoyo_throw_2",
+      "trick_yoyo:yoyo_throw_3",
+      "trick_yoyo:yoyo_throw_4"
+    ]
+  }
+}

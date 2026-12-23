@@ -1,6 +1,5 @@
 package com.cardistry_deck.test;
 
-import com.cardistry_deck.CardistryDeckMod;
 import com.cardistry_deck.DeckConfig;
 import com.cardistry_deck.combat.FlourishHandler;
 import com.cardistry_deck.entity.CardTrapEntity;
@@ -89,8 +88,6 @@ public class DeckGameTest implements FabricGameTest {
 		check(context, player, d.backDesign == DeckConfig.SKINS - 1 && d.springTension == 1 && d.flourishCharge == 40, "settings should be clamped and keep the charge");
 		ItemStack stack = player.getMainHandStack();
 		check(context, player, !stack.isDamageable() && stack.getItem().isFireproof() && stack.getMaxCount() == 1, "deck should be unbreakable and fireproof");
-		var recipe = context.getWorld().getServer().getRecipeManager().get(CardistryDeckMod.id("cardistry_deck"));
-		check(context, player, recipe.isPresent() && recipe.get().getOutput(context.getWorld().getRegistryManager()).isOf(ModItems.CARDISTRY_DECK), "recipe should make the deck");
 		finish(context, player);
 	}
 

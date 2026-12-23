@@ -12,8 +12,8 @@ import org.joml.Vector3f;
 public final class ChipHands {
 	/** 손 단위 1 = 몇 블록. 손 너비가 1.6 단위다. */
 	public static final float UNIT = 0.112f;
-	/** 칩 반지름 (손 단위). */
-	public static final float RADIUS = 0.98f;
+	/** 칩 반지름 (손 단위). 진짜 칩처럼 손가락 두 개 반을 덮는 너비다. */
+	public static final float RADIUS = 0.56f;
 	private static final HandDrawer HANDS = new HandDrawer();
 	/** 너클 롤 한 바퀴: 세 박자로 손가락 셋을 넘고, 엄지가 밑으로 받아 처음으로 돌려놓는다. 숫자는 박자 단위. */
 	public static final float BEATS = 5f;
@@ -53,11 +53,11 @@ public final class ChipHands {
 		add(at, side, g[0], roll[0], roll[1], roll[2]);
 		add(normal, side, g[0], (float) Math.sin(roll[3]), (float) Math.cos(roll[3]) * 0.90f, 0.42f * Math.abs((float) Math.cos(roll[3])));
 		// 집기: 엄지와 검지 사이에 눕혀 든다. 펴기: 손가락 끝에서 떠나는 자리
-		add(at, side, g[1], -0.72f, 0.02f, -2.42f);
+		add(at, side, g[1], -0.92f, 0.03f, -2.36f);
 		add(normal, side, g[1], -0.10f, 1f, 0.10f);
-		add(at, side, g[2], -1.34f, -0.02f, -1.22f);
+		add(at, side, g[2], -1.30f, 0.06f, -1.16f);
 		add(normal, side, g[2], -1f, 0.18f, 0f);
-		add(at, side, g[3], -0.30f, 0.10f, -3.30f);
+		add(at, side, g[3], -0.30f, 0.10f, -3.05f);
 		add(normal, side, g[3], 0f, 1f, 0.2f);
 		if (normal.lengthSquared() < 1e-4f) {
 			normal.set(0, 1, 0);
@@ -76,11 +76,11 @@ public final class ChipHands {
 		if (b < 3f) {
 			int k = (int) b;
 			float f = smooth(Math.min(1f, (b - k) / 0.72f)), x = -0.62f + 0.42f * (k + f), over = (float) Math.sin(f * Math.PI);
-			return new float[] {x, 0.76f + 0.62f * over, -0.98f + 0.05f * k, -0.24f + (k + f) * (float) Math.PI};
+			return new float[] {x, 0.44f + 0.40f * over, -1.02f + 0.05f * k, -0.24f + (k + f) * (float) Math.PI};
 		}
 		// 새끼손가락 바깥으로 넘어가 손바닥 밑을 지나 엄지 쪽으로 올라온다
 		float t = smooth((b - 3f) / 2f), a = (float) Math.PI * t;
-		return new float[] {0.12f + 0.98f * (float) Math.cos(a) - 0.18f * (1 - t) * (float) Math.cos(a), 0.76f * Math.abs((float) Math.cos(a)) - 1.70f * (float) Math.sin(a), -0.86f - 0.22f * (float) Math.sin(a), -0.24f + (3f + t) * (float) Math.PI};
+		return new float[] {0.12f + 0.98f * (float) Math.cos(a) - 0.18f * (1 - t) * (float) Math.cos(a), 0.44f * Math.abs((float) Math.cos(a)) - 1.42f * (float) Math.sin(a), -0.86f - 0.22f * (float) Math.sin(a), -0.24f + (3f + t) * (float) Math.PI};
 	}
 
 	/** 두 손과 칩을 모두 그린다. */
@@ -132,7 +132,7 @@ public final class ChipHands {
 		for (int i = 0; i < count; i++) {
 			float t = (i + (time * 0.35f) % 1f) / count, arch = (float) Math.sin(Math.PI * t);
 			Vector3f p = new Vector3f(a).lerp(b, t).add(0, arch * a.distance(b) * 0.42f * w, 0);
-			Matrix4f m = new Matrix4f(base).translate(p).rotateZ((0.5f - t) * 2.2f).rotateX(-0.5f).rotateY(t * 9f + time * 0.3f).scale(RADIUS * 0.80f * w);
+			Matrix4f m = new Matrix4f(base).translate(p).rotateZ((0.5f - t) * 2.2f).rotateX(-0.5f).rotateY(t * 9f + time * 0.3f).scale(RADIUS * 0.90f * w);
 			ChipDrawer.draw(painter, m, skin, fine, glow);
 		}
 	}
@@ -155,7 +155,7 @@ public final class ChipHands {
 			if (g[0] > 0.01f) {
 				if (i < 4) {
 					// 칩을 넘겨줄 손가락은 들리고, 받을 손가락은 내려가 틈을 만든다
-					float near = b < 3.3f ? b - i : 9f, lift = bump((near - 0.34f) * 1.9f) * 0.40f - bump(near + 0.55f) * 0.34f;
+					float near = b < 3.3f ? b - i : 9f, lift = bump((near - 0.34f) * 1.9f) * 0.30f - bump(near + 0.55f) * 0.26f;
 					tip.y += lift * g[0];
 					tip.z += 0.16f * lift * g[0];
 				} else if (b > 3f) {

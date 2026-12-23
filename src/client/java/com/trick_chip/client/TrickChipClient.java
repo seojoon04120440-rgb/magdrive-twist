@@ -46,6 +46,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
 public class TrickChipClient implements ClientModInitializer {
+	/** 연계 고리의 색: 큐브, 카드, 칩, 요요. */
+	private static final int[] CROSS = {0xFFFFFF, 0x35C8FF, 0xFF5A48, ChipFx.GOLD, 0x7CF5D0};
 	private static boolean ultimateHeld;
 	private static float nextSnap, lastSnap = -1000f, nextToss;
 	private static int combo;
@@ -99,7 +101,7 @@ public class TrickChipClient implements ClientModInitializer {
 			int owner = buf.readVarInt();
 			Vec3d pos = new Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble());
 			client.execute(() -> {
-				ChipFx.crossover(pos, kind == Crossover.CUBE_CHIP ? 0x35C8FF : 0xFF5A48, kind == Crossover.CARD_CUBE ? 0x35C8FF : ChipFx.GOLD);
+				ChipFx.crossover(pos, CROSS[kind.from.ordinal()], CROSS[kind.to.ordinal()]);
 				if (client.player != null && client.player.getId() == owner) {
 					ClientMomentum.crossed(kind);
 				}

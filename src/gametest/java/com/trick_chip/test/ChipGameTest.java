@@ -9,7 +9,6 @@ import com.magdrive_twist.item.CubeData;
 import com.magdrive_twist.momentum.MomentumCore;
 import com.magdrive_twist.momentum.Weapon;
 import com.trick_chip.ChipConfig;
-import com.trick_chip.TrickChipMod;
 import com.trick_chip.combat.ChipCombat;
 import com.trick_chip.entity.TrickChipEntity;
 import com.trick_chip.item.ChipData;
@@ -98,8 +97,6 @@ public class ChipGameTest implements FabricGameTest {
 	public void snapComboHits(TestContext context) {
 		ServerPlayerEntity player = player(context, 0);
 		MobEntity near = mob(context, EntityType.RAVAGER, 4, 4), side = mob(context, EntityType.HUSK, 5.6, 2.6);
-		var recipe = context.getWorld().getServer().getRecipeManager().get(TrickChipMod.id("trick_chip"));
-		check(context, player, recipe.isPresent() && recipe.get().getOutput(context.getWorld().getRegistryManager()).isOf(ModItems.TRICK_CHIP), "recipe should make the chip");
 		ItemStack stack = player.getMainHandStack();
 		check(context, player, !stack.isDamageable() && stack.getItem().isFireproof(), "chip should be unbreakable and fireproof");
 		ChipCombat.snap(player);

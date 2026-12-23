@@ -19,7 +19,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
-/** 세 무기가 함께 쓰는 모멘텀(0~100)과 무기 스왑 버퍼. 피해가 최대 20% 오르고, 100이면 트릭 칩의 올인을 쓸 수 있다. */
+/** 네 무기가 함께 쓰는 모멘텀(0~100)과 무기 스왑 버퍼. 피해가 최대 20% 오르고, 100이면 트릭 칩의 올인을 쓸 수 있다. */
 public final class MomentumCore {
 	/** S2C. 모멘텀은 본인에게만, 크로스오버는 주변 모두에게. */
 	public static final Identifier SYNC = MagDriveTwistMod.id("momentum"), CROSS = MagDriveTwistMod.id("crossover");
@@ -138,7 +138,7 @@ public final class MomentumCore {
 		if (player.networkHandler != null) {
 			ServerPlayNetworking.send(player, CROSS, buf);
 		}
-		SoundGate.play(player.getServerWorld(), at, ModSounds.CROSSOVER, SoundCategory.PLAYERS, 0.9f, 0.94f + 0.08f * kind.ordinal());
+		SoundGate.play(player.getServerWorld(), at, ModSounds.CROSSOVER, SoundCategory.PLAYERS, 0.9f, 0.94f + 0.05f * kind.ordinal());
 	}
 
 	private static void tick(MinecraftServer server) {

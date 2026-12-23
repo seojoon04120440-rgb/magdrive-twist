@@ -22,7 +22,7 @@ import org.joml.Vector3f;
 /** 던진 칩. 동전처럼 뒤집히며 날고, 지나온 포물선이 금빛으로 남는다. 스윗스팟 동안에는 별 네 개가 달린 고리가 감싼다. */
 public final class TrickChipRenderer extends EntityRenderer<TrickChipEntity> {
 	/** 칩 반지름 (블록). */
-	public static final float RADIUS = 0.31f;
+	public static final float RADIUS = 0.20f;
 
 	public TrickChipRenderer(EntityRendererFactory.Context context) {
 		super(context);
@@ -72,7 +72,7 @@ public final class TrickChipRenderer extends EntityRenderer<TrickChipEntity> {
 			if (sweet) {
 				float pulse = 0.5f + 0.5f * MathHelper.sin(now * 0.8f);
 				// 멀리 떠도 잘 보이게 거리만큼 키운다
-				ChipFx.star(g, center, RADIUS * (1.55f + 0.10f * pulse) * Math.max(1f, center.length() / 4.5f), now * 0.05f, 0.75f + 0.25f * pulse, chip.wide() ? 8 : 4);
+				ChipFx.star(g, center, RADIUS * (1.95f + 0.10f * pulse) * Math.max(1f, center.length() / 4.5f), now * 0.05f, 0.75f + 0.25f * pulse, chip.wide() ? 8 : 4);
 			} else if (ground) {
 				float wave = (age * 0.06f) % 1f;
 				g.ring(center, new Vector3f(1, 0, 0), new Vector3f(0, 0, 1), RADIUS * (1f + wave), RADIUS * (1.12f + wave), color, 0f, 0.6f * (1 - wave), 24);

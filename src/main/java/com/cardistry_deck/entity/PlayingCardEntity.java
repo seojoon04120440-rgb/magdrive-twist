@@ -3,6 +3,7 @@ package com.cardistry_deck.entity;
 import com.cardistry_deck.combat.FlourishHandler;
 import com.cardistry_deck.registry.ModEntities;
 import com.magdrive_twist.combat.Magnetics;
+import com.trick_yoyo.combat.YoyoCombat;
 import java.util.function.Consumer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -95,6 +96,10 @@ public class PlayingCardEntity extends ProjectileEntity {
 		}
 		if (getOwner() instanceof ServerPlayerEntity owner && !getWorld().isClient) {
 			FlourishHandler.pierceChips(owner, getPos(), getPos().add(getVelocity()));
+			if (YoyoCombat.catchCard(owner, getPos(), getPos().add(getVelocity()))) {
+				discard();
+				return;
+			}
 		}
 		HitResult hit = ProjectileUtil.getCollision(this, this::canHit);
 		Vec3d next = getPos().add(getVelocity());

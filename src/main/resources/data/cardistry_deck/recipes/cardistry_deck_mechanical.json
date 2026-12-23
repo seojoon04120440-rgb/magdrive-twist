@@ -1,0 +1,46 @@
+{
+  "type": "create:mechanical_crafting",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "acceptMirrored": false,
+  "pattern": [
+    "RSB",
+    "PPP",
+    "PMP",
+    "PPP",
+    "KSW"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:red_dye"
+    },
+    "B": {
+      "item": "minecraft:blue_dye"
+    },
+    "K": {
+      "item": "minecraft:black_dye"
+    },
+    "W": {
+      "item": "minecraft:white_dye"
+    },
+    "S": {
+      "item": "create:golden_sheet"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    }
+  },
+  "result": {
+    "item": "cardistry_deck:cardistry_deck",
+    "count": 1
+  }
+}

@@ -25,7 +25,7 @@ import net.minecraft.util.math.random.Random;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** 칩 월드 효과. 튀어 다니는 것은 언제나 진짜 칩이고, 빛은 지나간 길에만 남는다. */
+/** 칩 월드 효과. 요요의 효과(YoyoFx)도 여기의 빛과 불꽃 도구를 함께 쓴다. 튀어 다니는 것은 언제나 진짜 칩이고, 빛은 지나간 길에만 남는다. */
 public final class ChipFx {
 	public static final int GOLD = 0xFFC640;
 	private static final int WHITE = 0xFFF8E4;
@@ -37,7 +37,7 @@ public final class ChipFx {
 	private ChipFx() {
 	}
 
-	private interface Drawing {
+	public interface Drawing {
 		void draw(Glow g, Vec3d camera, float age);
 	}
 
@@ -66,7 +66,7 @@ public final class ChipFx {
 		SPARKS.clear();
 	}
 
-	private static void add(float life, Drawing drawing) {
+	public static void add(float life, Drawing drawing) {
 		if (EFFECTS.size() < 140) {
 			EFFECTS.add(new Effect(ClientCube.now(), life, drawing));
 		}
@@ -78,7 +78,7 @@ public final class ChipFx {
 		}
 	}
 
-	private static void sparks(Vec3d at, int count, float speed, int color) {
+	public static void sparks(Vec3d at, int count, float speed, int color) {
 		for (int i = 0; i < count && SPARKS.size() < 500; i++) {
 			double y = 1 - 2 * RANDOM.nextDouble(), r = Math.sqrt(1 - y * y), turn = RANDOM.nextDouble() * Math.PI * 2;
 			Spark s = new Spark();
@@ -113,7 +113,7 @@ public final class ChipFx {
 			case HIT -> {
 				int combo = Math.round(a);
 				for (int i = 0; i < Math.min(points.size(), 7); i++) {
-					fly(pos, points.get(i), 1.5f, skin, 0.20f, (i % 2 == 0 ? 0.25f : -0.25f) * (combo == 2 ? 1.6f : 0.6f));
+					fly(pos, points.get(i), 1.5f, skin, 0.15f, (i % 2 == 0 ? 0.25f : -0.25f) * (combo == 2 ? 1.6f : 0.6f));
 				}
 				if (b < 0.5f) {
 					for (Vec3d point : points) {
@@ -136,7 +136,7 @@ public final class ChipFx {
 			case HOP -> {
 				if (!points.isEmpty()) {
 					float bow = (RANDOM.nextFloat() - 0.5f) * (b > 3f ? 1.6f : 0.7f);
-					fly(pos, points.get(0), a, skin, 0.29f, bow);
+					fly(pos, points.get(0), a, skin, 0.20f, bow);
 				}
 			}
 			case HOP_HIT -> {
@@ -220,7 +220,20 @@ public final class ChipFx {
 		sparks(pos, 26, 0.45f, GOLD);
 	}
 
-	private static void flash(Vec3d pos, int color, float size) {
+	/** 바퀴가 긁고 지나가며 뒤로 뿌리는 불꽃. */
+	public static void grind(Vec3d at, Vec3d dir, int count) {
+		for (int i = 0; i < count && SPARKS.size() < 500; i++) {
+			Spark s = new Spark();
+			s.pos = s.prev = at;
+			s.velocity = dir.multiply(0.10 + 0.22 * RANDOM.nextDouble()).add((RANDOM.nextDouble() - 0.5) * 0.12, 0.06 + 0.16 * RANDOM.nextDouble(), (RANDOM.nextDouble() - 0.5) * 0.12);
+			s.color = i % 4 == 0 ? WHITE : i % 2 == 0 ? 0xFFB347 : 0xFF7A2E;
+			s.life = 5 + RANDOM.nextInt(8);
+			s.width = 0.014f;
+			SPARKS.add(s);
+		}
+	}
+
+	public static void flash(Vec3d pos, int color, float size) {
 		add(8f, (g, camera, age) -> {
 			float t = age / 8f;
 			Vector3f c = relative(pos, camera);
@@ -235,7 +248,7 @@ public final class ChipFx {
 		});
 	}
 
-	private static void impact(Vec3d pos, int color, float size) {
+	public static void impact(Vec3d pos, int color, float size) {
 		float turn = RANDOM.nextFloat() * 3f;
 		add(6f, (g, camera, age) -> {
 			float t = age / 6f, fade = 1 - t;
@@ -250,7 +263,7 @@ public final class ChipFx {
 		});
 	}
 
-	private static void wave(Vec3d pos, int color, float radius) {
+	public static void wave(Vec3d pos, int color, float radius) {
 		add(9f, (g, camera, age) -> {
 			float t = age / 9f, r = radius * ease(t), fade = 1 - t;
 			Vector3f c = relative(pos, camera), x = new Vector3f(1, 0, 0), z = new Vector3f(0, 0, 1);
@@ -283,7 +296,7 @@ public final class ChipFx {
 			double turn = i * 0.62, radius = 0.95;
 			Vec3d base = owner.getPos();
 			Vec3d from = base.add(Math.cos(turn) * radius, 0.1, Math.sin(turn) * radius), to = base.add(Math.cos(turn + 2.4) * radius * 0.7, 2.6 + 0.03 * i, Math.sin(turn + 2.4) * radius * 0.7);
-			FLIGHTS.add(new Flight(ClientCube.now() + i * 0.32f, 9f, from, to, skin, 0.15f, 0.5f, i));
+			FLIGHTS.add(new Flight(ClientCube.now() + i * 0.32f, 9f, from, to, skin, 0.11f, 0.5f, i));
 		}
 	}
 
@@ -307,11 +320,11 @@ public final class ChipFx {
 	}
 
 	/** 눈앞에서 터진 빛이 화면을 덮지 않게 가까울수록 옅게. */
-	private static float near(Vector3f c) {
+	public static float near(Vector3f c) {
 		return MathHelper.clamp((c.length() - 0.7f) / 2.3f, 0f, 1f);
 	}
 
-	private static Vector3f[] facing(Vector3f c) {
+	public static Vector3f[] facing(Vector3f c) {
 		Vector3f away = new Vector3f(c).normalize(), side = away.cross(new Vector3f(0, 1, 0), new Vector3f());
 		if (side.lengthSquared() < 1e-4f) {
 			side.set(1, 0, 0);
@@ -398,11 +411,11 @@ public final class ChipFx {
 		}
 	}
 
-	private static Vector3f relative(Vec3d p, Vec3d camera) {
+	public static Vector3f relative(Vec3d p, Vec3d camera) {
 		return new Vector3f((float) (p.x - camera.x), (float) (p.y - camera.y), (float) (p.z - camera.z));
 	}
 
-	private static float ease(float t) {
+	public static float ease(float t) {
 		t = MathHelper.clamp(t, 0f, 1f);
 		return 1f - (1f - t) * (1f - t) * (1f - t);
 	}

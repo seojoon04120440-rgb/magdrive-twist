@@ -14,10 +14,10 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 
-/** 세 무기 공용: 조준점 왼쪽의 모멘텀 호, 떠 있는 칩의 스윗스팟 고리, 핫바 위의 연계 표시. */
+/** 네 무기 공용: 조준점 왼쪽의 모멘텀 호, 떠 있는 칩의 스윗스팟 고리, 핫바 위의 연계 표시. */
 public final class MomentumHud {
 	private static final int GOLD = 0xFFFFC94A;
-	private static final int[] COLORS = {0xFFFFFFFF, 0xFF35C8FF, 0xFFFF5A48, 0xFFFFC94A};
+	private static final int[] COLORS = {0xFFFFFFFF, 0xFF35C8FF, 0xFFFF5A48, 0xFFFFC94A, 0xFF7CF5D0};
 	private static final float SHOW = 42f;
 	private static ItemStack[] icons;
 
@@ -93,7 +93,7 @@ public final class MomentumHud {
 			return;
 		}
 		if (icons == null) {
-			icons = new ItemStack[] {ItemStack.EMPTY, new ItemStack(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE), new ItemStack(ModItems.CARDISTRY_DECK), new ItemStack(com.trick_chip.registry.ModItems.TRICK_CHIP)};
+			icons = new ItemStack[] {ItemStack.EMPTY, new ItemStack(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE), new ItemStack(ModItems.CARDISTRY_DECK), new ItemStack(com.trick_chip.registry.ModItems.TRICK_CHIP), new ItemStack(com.trick_yoyo.registry.ModItems.TRICK_YOYO)};
 		}
 		float fade = Math.min(1f, (SHOW - age) / 8f), pop = 1f + 0.35f * Math.max(0f, 1f - age / 4f), cx = context.getScaledWindowWidth() / 2f, y = context.getScaledWindowHeight() - 84f;
 		Shapes2D.begin(context);
