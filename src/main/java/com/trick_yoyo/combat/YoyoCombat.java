@@ -360,6 +360,9 @@ public final class YoyoCombat {
 			rt.pos = hand(player);
 			return;
 		}
+		if (rt.entity == null && !loop) {
+			brush(player, rt);
+		}
 		release(player, rt);
 		float t = Math.min(1f, (rt.clock - windup) / length);
 		rt.pos = YoyoPath.at(rt.move, t, player.getEyePos(), player.getYaw(), player.getPitch(), side(player), YoyoPath.reach(player, rt.move, 1f));
@@ -392,13 +395,21 @@ public final class YoyoCombat {
 		Vec3d flat = Magnetics.flatLook(player);
 		for (LivingEntity target : targets) {
 			Vec3d away = Magnetics.away(player.getPos(), target, flat);
+			// 멀리 있는 적만 끌어온다. 이미 가까운 적을 코앞에 쌓지 않는다
+			double tug = MathHelper.clamp((Magnetics.flatDistance(player.getPos(), target) - 3.0) / 2.0, 0, 1);
 			// 나갈 때는 살짝 밀고, 돌아올 때는 줄에 걸려 끌려온다
-			Vec3d push = rt.move == PASS ? away.multiply(leg == 0 ? 0.12 : -0.30).add(0, 0.08, 0) : rt.move == SWEEP ? away.multiply(-0.16).add(0, 0.10, 0) : away.multiply(leg == 0 ? 0 : -0.34).add(0, 0.12, 0);
+			Vec3d push = rt.move == PASS ? away.multiply(leg == 0 ? 0.12 : -0.34 * tug).add(0, 0.08, 0) : rt.move == SWEEP ? away.multiply(-0.20 * tug).add(0, 0.10, 0) : away.multiply(leg == 0 ? 0 : -0.36 * tug).add(0, 0.12, 0);
 			hurt(player, rt, target, YoyoConfig.DAMAGE[rt.move] * (leg == 0 ? 1f : 0.7f), push, leg == 0 ? 1 : 0);
 		}
 		fx(player, rt, Fx.HIT, b, rt.move, 0, Magnetics.centers(targets), true);
 		sound(player, Magnetics.center(targets.get(0)), ModSounds.YOYO_HIT, 0.9f, 1.06f - 0.08f * rt.move + 0.06f * leg);
 		player.heal(DeckConfig.HEAL_HIT * Math.min(2f, 1f + 0.25f * (targets.size() - 1)));
+	}
+
+	private static void brush(ServerPlayerEntity player, Runtime rt) {
+		for (LivingEntity target : Magnetics.sweep(player, YoyoConfig.BRUSH_RANGE, YoyoConfig.BRUSH_ARC, 0f)) {
+			hurt(player, rt, target, YoyoConfig.BRUSH_DAMAGE, Magnetics.away(player.getPos(), target, Magnetics.flatLook(player)).multiply(0.34).add(0, 0.10, 0), 0);
+		}
 	}
 
 	private static void slam(ServerPlayerEntity player, Runtime rt) {
@@ -415,8 +426,8 @@ public final class YoyoCombat {
 		for (LivingEntity target : near) {
 			Magnetics.lock(player, target, 16);
 			// 고리 안쪽으로 모으되 몸에 붙이지는 않는다
-			if (Magnetics.flatDistance(player.getPos(), target) > 2.4) {
-				Magnetics.pull(target, player.getPos().add(Magnetics.away(player.getPos(), target, Magnetics.flatLook(player)).multiply(2.3)), 0.42, 0.02);
+			if (Magnetics.flatDistance(player.getPos(), target) > 3.3) {
+				Magnetics.pull(target, player.getPos().add(Magnetics.away(player.getPos(), target, Magnetics.flatLook(player)).multiply(3.2)), 0.42, 0.02);
 			}
 		}
 		if (t > 0.10f && t < 0.90f && (int) rt.clock % YoyoConfig.LOOP_HIT_TICKS == 0 && !near.isEmpty()) {
@@ -496,7 +507,7 @@ public final class YoyoCombat {
 		for (LivingEntity target : targets) {
 			// 작은 몹은 줄에 감겨 조금 끌려온다
 			boolean small = target.getWidth() < 1.1f && target.getMaxHealth() <= 60f;
-			Vec3d pull = Magnetics.away(player.getPos(), target, Magnetics.flatLook(player)).multiply(-YoyoConfig.BIND_PULL).add(0, 0.12, 0);
+			Vec3d pull = Magnetics.away(player.getPos(), target, Magnetics.flatLook(player)).multiply(-YoyoConfig.BIND_PULL * MathHelper.clamp((Magnetics.flatDistance(player.getPos(), target) - 2.6) / 2.0, 0, 1)).add(0, 0.12, 0);
 			hurt(player, rt, target, YoyoConfig.BIND_DAMAGE, small ? pull : null, 0);
 		}
 		if (!targets.isEmpty()) {

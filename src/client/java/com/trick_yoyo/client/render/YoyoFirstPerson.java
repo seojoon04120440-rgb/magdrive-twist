@@ -14,7 +14,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Hand;
 import org.joml.Matrix4f;
 
-/** 1인칭. 손과 쥔 요요를 그리고, 줄이 시작되는 손가락 자리를 남겨 두면 TrickYoyoRenderer 가 거기서부터 줄을 잇는다. */
+/** 1인칭. 손과 쥔 요요를 그리고, 손이 그려진 좌표계를 남겨 두면 TrickYoyoRenderer 가 거기서부터 줄을 잇는다. */
 public final class YoyoFirstPerson {
 	private static final YoyoHands.Scene OFF = new YoyoHands.Scene();
 
@@ -50,9 +50,7 @@ public final class YoyoFirstPerson {
 		CardPose pose = yoyo.hands();
 		yoyo.scene.look.glow = 0.5f * pose.get(CardPose.GLOW);
 		YoyoHands.draw(painter, view, pose, yoyo.scene, yoyo.lead(), slim, visible, -1);
-		float unit = YoyoHands.UNIT * pose.get(CardPose.SCALE);
-		view.transformPosition(YoyoHands.anchor(pose, yoyo.lead(), unit).mul(unit), yoyo.finger);
-		view.transformPosition(YoyoHands.prop(pose, yoyo.lead(), unit).mul(unit), yoyo.prop);
+		yoyo.handView.set(view);
 		yoyo.fingerInHand = true;
 		yoyo.fingerAt = ClientCube.now();
 		return true;

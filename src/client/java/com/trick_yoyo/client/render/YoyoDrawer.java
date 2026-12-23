@@ -64,7 +64,7 @@ public final class YoyoDrawer {
 		}
 	}
 
-	/** 두 가닥 꼬인 줄. 점들을 매끈하게 잇는 가는 대롱이다. */
+	/** 두 가닥 꼬인 줄. 점들을 매끈하게 잇는 가는 대롱이다. radius 가 음수면 점마다 (원점까지의 거리 × -radius) 라서 멀거나 가깝거나 화면에서 비슷한 굵기로 보인다. */
 	public static void string(Painter painter, Matrix4f m, List<Vector3f> points, float radius, int finish, boolean fine, float glow) {
 		if (points.size() < 2) {
 			return;
@@ -97,18 +97,23 @@ public final class YoyoDrawer {
 			}
 			if (before != null) {
 				Vector3f q = points.get(i - 1);
+				float rq = thick(q, radius), rp = thick(p, radius);
 				for (int k = 0; k < sides; k++) {
 					int n = (k + 1) % sides;
 					float v0 = uv[1] + (uv[3] - uv[1]) * k / sides, v1 = uv[1] + (uv[3] - uv[1]) * (k + 1) / sides;
-					put(q, before[k], radius, uv[0], v0);
-					put(q, before[n], radius, uv[0], v1);
-					put(p, ring[n], radius, uv[2], v1);
-					put(p, ring[k], radius, uv[2], v0);
+					put(q, before[k], rq, uv[0], v0);
+					put(q, before[n], rq, uv[0], v1);
+					put(p, ring[n], rp, uv[2], v1);
+					put(p, ring[k], rp, uv[2], v0);
 				}
 			}
 			before = ring;
 		}
 		painter.draw(LINE, m, fine ? Painter.Texture.YOYO : Painter.Texture.YOYO_FAR, 0xFFFFFF, glow);
+	}
+
+	private static float thick(Vector3f p, float radius) {
+		return radius >= 0f ? radius : Math.max(0.0016f, Math.min(0.020f, -radius * p.length()));
 	}
 
 	private static void put(Vector3f p, Vector3f n, float r, float u, float v) {

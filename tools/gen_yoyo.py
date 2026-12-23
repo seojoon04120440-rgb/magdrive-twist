@@ -77,7 +77,7 @@ atlas[y0:, n:2 * n] = np.array([1.0, .52, .16]) * (.88 + .05 * rng.normal(0, 1, 
 yy2, xx2 = np.mgrid[0:64, 0:n]
 for q, col in enumerate(((.98, .98, .95), (1.0, .30, .26), (1.0, .88, .30), (.45, 1.0, .85))):
     # 두 가닥이 꼬인 줄: 비스듬한 골이 가로로 이어진다
-    ply = np.abs(np.sin(math.pi * (xx2 / n * 2 + yy2 / 64))) ** .7; fuzz = .94 + .06 * rng.normal(0, 1, (64, n)); atlas[y0 + (q % 2) * 64:y0 + (q % 2 + 1) * 64, 4 * n + (q // 2) * n:5 * n + (q // 2) * n] = (np.array(col)[None, None] * (.42 + .58 * ply)[..., None] * fuzz[..., None])
+    ply = np.abs(np.sin(math.pi * (xx2 / n * 2 + yy2 / 64))) ** .7; fuzz = .94 + .06 * rng.normal(0, 1, (64, n)); atlas[y0 + (q % 2) * 64:y0 + (q % 2 + 1) * 64, 4 * n + (q // 2) * n:5 * n + (q // 2) * n] = (np.array(col)[None, None] * (.66 + .34 * ply)[..., None] * fuzz[..., None])
 im = Image.fromarray((np.clip(atlas, 0, 1) * 255).astype('uint8')).convert('RGBA'); im.save(OUT / 'yoyo.png'); im.resize((im.width // 4, im.height // 4), Image.LANCZOS).save(OUT / 'yoyo_far.png')
 for name in ('yoyo', 'yoyo_far'): (OUT / f'{name}.png.mcmeta').write_text('{ "texture": { "blur": true } }\n')
 print(im.size)

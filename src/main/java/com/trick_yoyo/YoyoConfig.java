@@ -5,7 +5,7 @@ public final class YoyoConfig {
 	public static final int RESPONSIVE = 0, UNRESPONSIVE = 1, FINISHES = 4;
 
 	// ---- 회전수 ----
-	public static final float MAX_RPM = 9000f, THROW_RPM = 2600f, HIT_RPM = 260f, LOOP_RPM = 170f;
+	public static final float MAX_RPM = 9000f, THROW_RPM = 1700f, HIT_RPM = 130f, LOOP_RPM = 90f;
 	/** 틱마다 줄어드는 양: 반응형, 비반응형. 손에 쥐면 훨씬 빨리 멎는다. */
 	public static final float[] SLEEP_DECAY = {34f, 15f};
 	public static final float HELD_DECAY = 70f;
@@ -20,19 +20,21 @@ public final class YoyoConfig {
 	public static final float PASS_REACH = 7f, SWEEP_RADIUS = 4.6f, BREAK_REACH = 4.2f, HIT_RADIUS = 0.75f;
 	/** 브레이크어웨이가 땅을 찍는 순간(나가 있는 시간의 비율)과 충격파. */
 	public static final float SLAM_AT = 0.56f, SLAM_RADIUS = 2.8f, SLAM_DAMAGE = 9f;
+	/** 던질 때 코앞의 적은 줄에 스쳐 밀려나고 굳는다. 둘러싸여도 숨 돌릴 자리가 생긴다. */
+	public static final float BRUSH_RANGE = 2.8f, BRUSH_ARC = 100f, BRUSH_DAMAGE = 2.5f;
 	public static final int LOCK_TICKS = 28;
 	/** 반응형은 손으로 빨리 돌아온다. */
 	public static final float RESPONSIVE_SPEED = 0.86f;
 
 	// ---- 우클릭 유지: 슬립 → 워크 더 독 ----
-	public static final float SLEEP_REACH = 6f, SLEEP_STEP = 0.95f, SLEEP_RADIUS = 1.5f, SLEEP_DAMAGE = 1.9f, WALK_DAMAGE = 2.4f;
+	public static final float SLEEP_REACH = 5.4f, SLEEP_STEP = 0.95f, SLEEP_RADIUS = 1.5f, SLEEP_DAMAGE = 1.9f, WALK_DAMAGE = 2.4f;
 	public static final int SLEEP_HIT_TICKS = 4, SLEEP_MAX_TICKS = 200, SLOW_TICKS = 40;
 	/** 비반응형은 더 넓고 세게 갈아 낸다. */
 	public static final float UNRESPONSIVE_SLEEP = 1.35f;
 	/** 무기를 바꿔도 요요가 그 자리에서 더 도는 시간. */
 	public static final int LINGER_TICKS = 70;
 	/** 바닥에 닿은 것으로 치는 높이와 요요 반지름. */
-	public static final double GROUND_SNAP = 0.75, RADIUS = 0.17;
+	public static final double GROUND_SNAP = 0.75, RADIUS = 0.21;
 
 	// ---- 바인드(회수) ----
 	public static final int BIND_TICKS = 7;

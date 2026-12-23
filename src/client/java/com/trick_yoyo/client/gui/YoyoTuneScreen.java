@@ -251,7 +251,7 @@ public final class YoyoTuneScreen extends Screen {
 		}
 		Shapes2D.end();
 
-		yoyo(context, cx(), cy(), 36f / (1f + explode * 0.95f), data.finish, yaw, pitch, explode, angle, MathHelper.clamp(spin / 3.4f, 0f, 1f) * 0.8f);
+		yoyo(context, cx(), cy(), 42f / (1f + explode * 0.55f), data.finish, yaw, pitch, explode, angle, MathHelper.clamp(spin / 3.4f, 0f, 1f) * 0.8f);
 		for (int i = 0; i < YoyoConfig.FINISHES; i++) {
 			yoyo(context, finishX(i) + 19, finishY() + 17 - lift[i], 11.5f + 1.2f * lift[i], i, -42 + 25 * lift[i], 20, 0, data.finish == i ? angle : 0.6f, 0);
 		}
@@ -289,7 +289,14 @@ public final class YoyoTuneScreen extends Screen {
 		explode += (want - explode) * (1 - (float) Math.exp(-8 * dt));
 		if (!dragging) {
 			yawSpeed += (16f - yawSpeed) * (1 - (float) Math.exp(-2 * dt));
-			yaw += yawSpeed * dt;
+			if (explode > 0.15f) {
+				// 벌어지면 옆에서 보이는 각도로 돌아가 부품이 한 줄로 늘어선다
+				float want2 = -62 + 6 * MathHelper.sin(lastFrame / 900f);
+				yaw += MathHelper.wrapDegrees(want2 - yaw) * (1 - (float) Math.exp(-6 * dt));
+				pitch += (16 - pitch) * (1 - (float) Math.exp(-6 * dt));
+			} else {
+				yaw += yawSpeed * dt;
+			}
 		}
 		// 벌어지면 회전이 멎는다
 		float idle = explode > 0.1f ? 0f : 0.5f;

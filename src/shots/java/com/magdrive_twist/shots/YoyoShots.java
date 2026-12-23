@@ -51,7 +51,7 @@ final class YoyoShots {
 		// 슬립 → 워크 더 독 → 바인드
 		reset(r, 285, 2);
 		r.at(300, c -> {
-			command(c, "tp @s 0.5 -60 0.5 0 14");
+			command(c, "tp @s 0.5 -60 0.5 0 24");
 			mobs(c);
 			r.record(76, "04_sleep");
 		});
@@ -142,7 +142,7 @@ final class YoyoShots {
 			shot(c, "13_gui");
 			if (c.currentScreen instanceof YoyoTuneScreen s) {
 				s.keyPressed('4', 0, 0);
-				s.mouseClicked(s.width / 2.0 - 90, s.height / 2.0, 0);
+				s.mouseClicked(s.width / 2.0 - 80, s.height / 2.0, 0);
 				s.mouseReleased(s.width / 2.0 - 90, s.height / 2.0, 0);
 			}
 		});

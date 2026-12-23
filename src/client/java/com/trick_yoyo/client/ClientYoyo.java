@@ -27,6 +27,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /** 플레이어 한 사람의 요요. 손동작과 날아가는 요요가 시계 하나를 함께 쓴다. */
@@ -48,8 +49,10 @@ public final class ClientYoyo {
 	private Vec3d bindFrom = Vec3d.ZERO, sleepAt, sleepBefore;
 	/** 카드 커튼이 끝나는 시각. */
 	public float curtainFrom = -1000f, curtainUntil = -1000f;
-	/** 줄이 시작되는 자리. 카메라 회전까지 끝난 화면 좌표이고, 1인칭이면 손 전용 시야각으로 잰 값이다. */
-	public final Vector3f finger = new Vector3f(), prop = new Vector3f();
+	/** 3인칭에서 줄이 시작되는 손끝 (카메라 회전까지 끝난 화면 좌표). */
+	public final Vector3f finger = new Vector3f();
+	/** 1인칭 손이 그려진 좌표계. 손 전용 시야각으로 잰 화면 좌표다. */
+	public final Matrix4f handView = new Matrix4f();
 	public boolean fingerInHand;
 	public float fingerAt = -1000f, propWeight;
 	/** 회전축 (부드럽게 따라간다). */

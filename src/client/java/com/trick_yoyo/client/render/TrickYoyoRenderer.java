@@ -1,5 +1,6 @@
 package com.trick_yoyo.client.render;
 
+import com.cardistry_deck.client.anim.CardPose;
 import com.cardistry_deck.client.render.CardMesh;
 import com.cardistry_deck.client.render.DeckDrawer;
 import com.cardistry_deck.item.CardistryDeckItem;
@@ -79,7 +80,7 @@ public final class TrickYoyoRenderer extends EntityRenderer<TrickYoyoEntity> {
 				continue;
 			}
 			Vec3d world = yoyo.position(player, delta);
-			Vector3f at = relative(world, camera), from = finger(yoyo, player, delta, camera, inverse, context.projectionMatrix(), yoyo.finger);
+			Vector3f at = relative(world, camera), from = finger(yoyo, player, delta, camera, inverse, context.projectionMatrix(), false);
 			Vector3f axis = turn(yoyo, player, delta);
 			float grown = MathHelper.clamp(at.distance(from) / 1.6f, 0f, 1f), size = MathHelper.lerp(grown, YoyoHands.RADIUS * YoyoHands.UNIT * 0.9f, (float) YoyoConfig.RADIUS);
 			if (at.length() < 0.35f) {
@@ -94,7 +95,7 @@ public final class TrickYoyoRenderer extends EntityRenderer<TrickYoyoEntity> {
 			look.fine = near;
 			look.glow = 0.15f + 0.45f * yoyo.rpm();
 			YoyoDrawer.draw(painter, new Matrix4f(view).mul(YoyoHands.basis(new Vector3f(at), new Vector3f(axis), 0f)).scale(size), look);
-			YoyoDrawer.string(painter, view, shot.line, MathHelper.clamp(at.length() * 0.0022f, 0.0055f, 0.016f), yoyo.finish, near, 0.35f);
+			YoyoDrawer.string(painter, view, shot.line, -0.0030f, yoyo.finish, near, 0.6f);
 			if (yoyo.move == YoyoCombat.STAR) {
 				star(painter, view, yoyo, camera, now);
 			}
@@ -119,13 +120,17 @@ public final class TrickYoyoRenderer extends EntityRenderer<TrickYoyoEntity> {
 	// ---- 자리 ----------------------------------------------------------------
 
 	/** 손이 화면에 그려진 자리를 월드(카메라 기준)로 되돌린다. 1인칭 손은 시야각이 달라서 그만큼 펴 준다. */
-	private static Vector3f finger(ClientYoyo yoyo, AbstractClientPlayerEntity player, float delta, Vec3d camera, Matrix4f inverse, Matrix4f projection, Vector3f shown) {
+	private static Vector3f finger(ClientYoyo yoyo, AbstractClientPlayerEntity player, float delta, Vec3d camera, Matrix4f inverse, Matrix4f projection, boolean prop) {
 		boolean first = player == MinecraftClient.getInstance().player && MinecraftClient.getInstance().options.getPerspective().isFirstPerson();
 		if (ClientCube.now() - yoyo.fingerAt > 3f || yoyo.fingerInHand != first) {
 			return relative(YoyoPath.hand(player.getCameraPosVec(delta), player.getYaw(delta), player.getPitch(delta), yoyo.side()), camera);
 		}
-		Vector3f p = new Vector3f(shown);
+		Vector3f p = new Vector3f(yoyo.finger);
 		if (first) {
+			// 손의 자세는 이번 프레임 것이고, 걸음 흔들림만 지난 프레임 것이다
+			CardPose pose = yoyo.hands();
+			float unit = YoyoHands.UNIT * pose.get(CardPose.SCALE);
+			yoyo.handView.transformPosition((prop ? YoyoHands.prop(pose, yoyo.lead(), unit) : YoyoHands.anchor(pose, yoyo.lead(), unit)).mul(unit), p);
 			float k = HAND_ZOOM / projection.m11();
 			p.x *= k;
 			p.y *= k;
@@ -160,7 +165,7 @@ public final class TrickYoyoRenderer extends EntityRenderer<TrickYoyoEntity> {
 		switch (yoyo.move) {
 			case YoyoCombat.SLEEP -> {
 				if (yoyo.propWeight > 0.05f && yoyo.fingerInHand) {
-					knots.add(finger(yoyo, player, delta, camera, inverse, projection, yoyo.prop).lerp(new Vector3f(from).lerp(to, 0.12f), 1f - yoyo.propWeight));
+					knots.add(finger(yoyo, player, delta, camera, inverse, projection, true).lerp(new Vector3f(from).lerp(to, 0.12f), 1f - yoyo.propWeight));
 				}
 				wave = 0.010f;
 			}
@@ -286,6 +291,7 @@ public final class TrickYoyoRenderer extends EntityRenderer<TrickYoyoEntity> {
 				break;
 			}
 			Vector3f p = relative((Vec3d) point[0], camera);
+			fade *= ChipFx.near(p);
 			if (before != null && p.length() > 0.8f && before.length() > 0.8f) {
 				g.ribbon(before, p, shot.size * 0.85f * beforeFade, color, 0.55f * beforeFade, 0.55f * fade);
 				g.ribbon(before, p, shot.size * 0.22f, 0xFFFFFF, 0.85f * beforeFade * beforeFade, 0.85f * fade * fade);
