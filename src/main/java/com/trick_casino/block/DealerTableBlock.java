@@ -1,5 +1,6 @@
 package com.trick_casino.block;
 
+import com.trick_casino.boss.Stake;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.gear.Affix;
 import com.trick_casino.gear.GearData;
@@ -82,7 +83,7 @@ public class DealerTableBlock extends BlockWithEntity {
 			} else if (table.busy() || !world.getEntitiesByClass(DealerEntity.class, new Box(pos).expand(48), DealerEntity::isAlive).isEmpty()) {
 				player.sendMessage(Text.translatable("message.trick_casino.busy"), true);
 			} else {
-				table.call(stack.isOf(CasinoItems.GOLDEN_INVITATION));
+				table.call(stack.isOf(CasinoItems.GOLDEN_INVITATION), Stake.read(stack));
 				if (!player.getAbilities().creativeMode) {
 					stack.decrement(1);
 				}
@@ -126,7 +127,10 @@ public class DealerTableBlock extends BlockWithEntity {
 		boolean rose = world.random.nextInt(100) < RISE[rarity.ordinal()] + (rarity == GearRarity.LEGENDARY ? 0 : GearInventory.of(player).total(Affix.LUCK) / 2);
 		GearRarity made = rose ? GearRarity.byId(rarity.ordinal() + 1) : rarity;
 		ItemStack out = kind.rolled(made, world.random);
-		if (rarity == GearRarity.LEGENDARY) {
+		boolean dark = GearData.read(held).curse() != null;
+		if (dark) {
+			out = kind.cursed(world.random);
+		} else if (rarity == GearRarity.LEGENDARY) {
 			// 스무 번 굴려 가장 좋은 것
 			for (int i = 0; i < 20; i++) {
 				ItemStack again = kind.rolled(made, world.random);
@@ -160,7 +164,8 @@ public class DealerTableBlock extends BlockWithEntity {
 			}
 			player.getInventory().remove(item -> item.isOf(CasinoItems.INVITATION_PIECE), price, player.getInventory());
 		}
-		GearData.roll(data.rarity(), world.random).write(stack);
+		// 저주받은 장비는 저주까지 새로 굴러간다
+		(data.curse() != null ? GearData.cursed(world.random) : GearData.roll(data.rarity(), world.random)).write(stack);
 		world.addSyncedBlockEvent(pos, state.getBlock(), DealerTableEntity.REROLL, 0);
 		world.playSound(null, pos, CasinoSounds.GEAR_REROLL, SoundCategory.BLOCKS, 1.1f, 1f);
 		CasinoPackets.fx(world, CasinoPackets.Fx.REROLL, Vec3d.ofBottomCenter(pos).add(0, 1.05, 0), data.rarity().ordinal(), 0);

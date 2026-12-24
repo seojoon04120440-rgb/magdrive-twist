@@ -3,7 +3,10 @@ package com.trick_casino.entity;
 import com.trick_casino.boss.DealerMove;
 import com.trick_casino.boss.Mark;
 import com.trick_casino.boss.Marks;
+import com.trick_casino.boss.Stake;
+import com.trick_casino.finish.Finishable;
 import com.trick_casino.gear.GearRarity;
+import com.trick_casino.item.BossCardItem.Skill;
 import com.trick_casino.network.CasinoPackets;
 import com.trick_casino.network.CasinoPackets.Fx;
 import com.trick_casino.registry.CasinoEntities;
@@ -38,15 +41,21 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
-/** 보스 딜러. 카드 → 칩 → 올인(발리송과 큐브)의 세 판. 모든 기술은 바닥에 먼저 보인다. */
-public class DealerEntity extends CasinoMob {
+/** 보스 딜러. 카드 → 칩 → 올인(발리송과 큐브)의 세 판. 거의 맞지 않고 이기면 가면이 깨지고 네 번째 판이 열린다. 모든 기술은 바닥에 먼저 보인다. */
+public class DealerEntity extends CasinoMob implements Finishable {
 	private static final TrackedData<Byte> STATE = DataTracker.registerData(DealerEntity.class, TrackedDataHandlerRegistry.BYTE);
 	private static final float HEALTH = 600, HARD_HEALTH = 900, POISE = 160;
 	/** 여섯 무기는 연타가 빨라서, 한 판이 2분쯤 가도록 받는 피해를 줄인다. */
 	private static final float TAKEN = 0.6f, HARD_TAKEN = 0.55f;
+	/** 네 번째 판이 열리려면 세 판 동안 이만큼까지만 맞아야 한다. 그때 되찾는 체력의 비율. */
+	public static final int GRACE = 4;
+	private static final float TRUE_HEALTH = 0.45f;
+	/** STATE: 아래 3비트 = 판, 8 = 어려움, 16 = 가면에 금이 감 */
+	private static final int HARD = 8, CRACKED = 16;
 	private final ServerBossBar bar = new ServerBossBar(Text.translatable("entity.trick_casino.dealer"), BossBar.Color.BLUE, BossBar.Style.NOTCHED_6);
 	private DealerMove last = DealerMove.NONE;
-	private int chain, alone, steady;
+	private int chain, alone, steady, touches, held, stakes;
+	private boolean struck;
 	private float poise, aim;
 	private Vec3d home;
 
@@ -83,13 +92,53 @@ public class DealerEntity extends CasinoMob {
 		dataTracker.startTracking(STATE, (byte) 1);
 	}
 
-	/** 지금 몇 번째 판인가 1~3. */
+	/** 지금 몇 번째 판인가 1~4. */
 	public int phase() {
-		return dataTracker.get(STATE) & 3;
+		return dataTracker.get(STATE) & 7;
 	}
 
 	public boolean hard() {
-		return (dataTracker.get(STATE) & 4) != 0;
+		return (dataTracker.get(STATE) & HARD) != 0;
+	}
+
+	/** 가면에 금이 갔다: 아직 거의 맞지 않았다는 뜻이다. */
+	public boolean cracked() {
+		return (dataTracker.get(STATE) & CRACKED) != 0;
+	}
+
+	private void state(int phase, boolean hard, boolean cracked) {
+		dataTracker.set(STATE, (byte) (phase | (hard ? HARD : 0) | (cracked ? CRACKED : 0)));
+		bar.setColor(phase == 1 ? BossBar.Color.BLUE : phase == 2 ? BossBar.Color.YELLOW : phase == 3 ? BossBar.Color.RED : BossBar.Color.PURPLE);
+		var name = Text.translatable(phase == 4 ? "entity.trick_casino.dealer.true" : hard ? "entity.trick_casino.dealer.hard" : "entity.trick_casino.dealer");
+		int count = Integer.bitCount(stakes);
+		bar.setName(count == 0 ? name : name.append(Text.translatable("entity.trick_casino.dealer.stakes", count)));
+	}
+
+	public DealerEntity setStakes(int mask) {
+		stakes = mask & Stake.ALL;
+		state(phase(), hard(), cracked());
+		return this;
+	}
+
+	private boolean stake(Stake stake) {
+		return stake.in(stakes);
+	}
+
+	/** 근처에서 "금주" 판이 벌어지고 있는가. */
+	public static boolean dry(PlayerEntity player) {
+		for (DealerEntity dealer : player.getWorld().getEntitiesByClass(DealerEntity.class, player.getBoundingBox().expand(32), DealerEntity::isAlive)) {
+			if (dealer.stake(Stake.DRY)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** 플레이어를 한 대 맞혔다. 많이 맞힐수록 맨얼굴을 볼 수 없게 된다. */
+	public void touched() {
+		if (++touches > GRACE && cracked()) {
+			state(phase(), hard(), false);
+		}
 	}
 
 	public DealerMove move() {
@@ -97,29 +146,39 @@ public class DealerEntity extends CasinoMob {
 	}
 
 	private void setHard(boolean hard) {
-		dataTracker.set(STATE, (byte) (phase() | (hard ? 4 : 0)));
+		state(phase(), hard, cracked());
 		getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(hard ? HARD_HEALTH : HEALTH);
-		bar.setName(Text.translatable(hard ? "entity.trick_casino.dealer.hard" : "entity.trick_casino.dealer"));
 	}
 
 	private void setPhase(int phase) {
-		dataTracker.set(STATE, (byte) (phase | (hard() ? 4 : 0)));
-		bar.setColor(phase == 1 ? BossBar.Color.BLUE : phase == 2 ? BossBar.Color.YELLOW : BossBar.Color.RED);
+		boolean crack = phase > 1 && phase < 4 && touches <= GRACE;
+		state(phase, hard(), crack);
+		if (crack && getWorld() instanceof ServerWorld world) {
+			CasinoPackets.fx(world, Fx.UNMASK, getPos().add(0, 2.3, 0), 0, 0);
+			playSound(CasinoSounds.MASK_CRACK, 1.2f, phase == 2 ? 1.1f : 0.95f);
+		}
 	}
 
 	@Override
 	public void writeCustomDataToNbt(NbtCompound nbt) {
 		super.writeCustomDataToNbt(nbt);
-		nbt.putByte("State", dataTracker.get(STATE));
+		nbt.putByte("Phase", (byte) phase());
+		nbt.putBoolean("Hard", hard());
+		nbt.putInt("Stakes", stakes);
+		nbt.putInt("Touches", touches);
 	}
 
 	@Override
 	public void readCustomDataFromNbt(NbtCompound nbt) {
 		super.readCustomDataFromNbt(nbt);
-		if (nbt.contains("State")) {
-			dataTracker.set(STATE, nbt.getByte("State"));
-			setPhase(MathHelper.clamp(phase(), 1, 3));
-			bar.setName(Text.translatable(hard() ? "entity.trick_casino.dealer.hard" : "entity.trick_casino.dealer"));
+		stakes = nbt.getInt("Stakes") & Stake.ALL;
+		touches = nbt.getInt("Touches");
+		if (nbt.contains("Phase")) {
+			int phase = MathHelper.clamp(nbt.getByte("Phase"), 1, 4);
+			state(phase, nbt.getBoolean("Hard"), phase > 1 && phase < 4 && touches <= GRACE);
+		} else if (nbt.contains("State")) {
+			// 1.8.0 까지의 저장
+			state(MathHelper.clamp(nbt.getByte("State") & 3, 1, 3), (nbt.getByte("State") & 4) != 0, false);
 		}
 	}
 
@@ -132,16 +191,27 @@ public class DealerEntity extends CasinoMob {
 		}
 		DealerMove move = move();
 		if (!source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-			if (move == DealerMove.BOW || move == DealerMove.SHIFT || !(source.getAttacker() instanceof PlayerEntity)) {
+			if (move == DealerMove.BOW || move == DealerMove.SHIFT || move == DealerMove.UNMASK || move == DealerMove.CAUGHT && !struck || !(source.getAttacker() instanceof PlayerEntity)) {
 				return false;
 			}
-			amount *= hard() ? HARD_TAKEN : TAKEN;
-			if (move == DealerMove.STAGGER) {
-				amount *= 1.4f;
+			if (!struck) {
+				amount *= hard() ? HARD_TAKEN : TAKEN;
+				if (move == DealerMove.STAGGER) {
+					amount *= 1.4f;
+				}
 			}
 			// 한 번에 판을 건너뛰지 않는다
 			float floor = phase() == 1 ? getMaxHealth() * 0.66f : phase() == 2 ? getMaxHealth() * 0.33f : 0;
 			amount = Math.min(amount, Math.max(1f, getHealth() - floor + 1f) * 1.6f);
+			// 거의 맞지 않은 상대에게는 그냥 지지 않는다
+			if (phase() == 3 && touches <= GRACE && getHealth() - amount < 1.5f) {
+				setHealth(1.5f);
+				if (move == DealerMove.CAUGHT) {
+					return true; // 피니시는 끝까지 보여 준다. 풀려나면서 벗는다
+				}
+				unmask();
+				return true;
+			}
 		}
 		boolean hurt = super.damage(source, amount);
 		if (hurt && isAlive()) {
@@ -150,13 +220,45 @@ public class DealerEntity extends CasinoMob {
 		return hurt;
 	}
 
+	private void unmask() {
+		Marks.cancel(this);
+		setNoGravity(false);
+		setPhase(4);
+		chain = 0;
+		poise = 0;
+		steady = 300;
+		act(DealerMove.UNMASK.ordinal());
+		playSound(CasinoSounds.UNMASK_WIND, 1.6f, 1f);
+	}
+
+	@Override
+	public boolean kneeling() {
+		return isAlive() && move() == DealerMove.STAGGER;
+	}
+
+	@Override
+	public void caught(int ticks) {
+		held = ticks;
+		Marks.cancel(this);
+		act(DealerMove.CAUGHT.ordinal());
+	}
+
+	@Override
+	public void finished(ServerPlayerEntity player, float share, boolean last) {
+		struck = true;
+		timeUntilRegen = 0;
+		// 갑옷 4 만큼 덜 들어가는 것을 메운다
+		damage(getDamageSources().playerAttack(player), getMaxHealth() * share * 1.12f);
+		struck = false;
+	}
+
 	/** 자세가 흔들린다. 다 차면 무너져서 한동안 무방비가 된다. */
 	public void shaken(float amount) {
 		DealerMove move = move();
-		if (steady > 0 || move == DealerMove.STAGGER || move == DealerMove.SHIFT || move == DealerMove.BOW || !isAlive()) {
+		if (steady > 0 || move == DealerMove.STAGGER || move == DealerMove.CAUGHT || move == DealerMove.UNMASK || move == DealerMove.SHIFT || move == DealerMove.BOW || !isAlive()) {
 			return;
 		}
-		poise += amount;
+		poise += amount * (stake(Stake.POKER) ? 0.5f : 1f);
 		if (poise >= (hard() ? POISE * 1.5f : POISE)) {
 			poise = 0;
 			steady = 220;
@@ -184,9 +286,12 @@ public class DealerEntity extends CasinoMob {
 		steady = Math.max(0, steady - 1);
 		poise = Math.max(0, poise - 0.05f);
 		bar.setPercent(getHealth() / getMaxHealth());
+		if (stake(Stake.CROWD) && age % 200 == 100 && getTarget() != null && minions() < 5 && move() != DealerMove.UNMASK) {
+			call((ServerWorld) getWorld(), getTarget(), 1);
+		}
 		int wanted = getHealth() <= getMaxHealth() * 0.33f ? 3 : getHealth() <= getMaxHealth() * 0.66f ? 2 : 1;
 		DealerMove move = move();
-		if (wanted > phase() && move != DealerMove.SHIFT) {
+		if (wanted > phase() && move != DealerMove.SHIFT && move != DealerMove.CAUGHT) {
 			setPhase(phase() + 1);
 			chain = 0;
 			Marks.cancel(this);
@@ -200,14 +305,16 @@ public class DealerEntity extends CasinoMob {
 			alone = anyone ? 0 : alone + 1;
 			if (alone >= 12) {
 				CasinoPackets.fx((ServerWorld) getWorld(), Fx.CARDS, getPos().add(0, 1.3, 0), 40, 4);
-				dropStack(new ItemStack(hard() ? CasinoItems.GOLDEN_INVITATION : CasinoItems.INVITATION));
+				ItemStack back = new ItemStack(hard() ? CasinoItems.GOLDEN_INVITATION : CasinoItems.INVITATION);
+				Stake.write(back, stakes);
+				dropStack(back);
 				discard();
 			}
 		}
 	}
 
 	private int tempo(int ticks) {
-		return Math.round(ticks * (hard() ? 0.62f : 1f) * (phase() == 3 ? 0.75f : 1f));
+		return Math.round(ticks * (hard() ? 0.62f : 1f) * (phase() >= 3 ? 0.75f : 1f) * (stake(Stake.QUICK) ? 0.4f : 1f));
 	}
 
 	@Override
@@ -241,6 +348,7 @@ public class DealerEntity extends CasinoMob {
 		switch (phase()) {
 			case 1 -> pool.addAll(List.of(DealerMove.FAN, DealerMove.FAN, DealerMove.RAIN, DealerMove.RAIN, DealerMove.VANISH));
 			case 2 -> pool.addAll(List.of(DealerMove.DROP, DealerMove.DROP, DealerMove.ROLL, DealerMove.ROLL, DealerMove.FAN, DealerMove.CALL));
+			case 4 -> pool.addAll(List.of(DealerMove.HANDS, DealerMove.HANDS, DealerMove.TABLE, DealerMove.TABLE, DealerMove.WIRE, DealerMove.WIRE, DealerMove.DASH, DealerMove.DROP, DealerMove.RAIN));
 			default -> pool.addAll(List.of(DealerMove.DASH, DealerMove.DASH, DealerMove.SPIN, DealerMove.SPIN, DealerMove.RAIN, DealerMove.DROP));
 		}
 		pool.removeIf(move -> move == last || move == DealerMove.CALL && minions() >= (hard() ? 5 : 3));
@@ -252,7 +360,7 @@ public class DealerEntity extends CasinoMob {
 	}
 
 	private float power(float damage) {
-		return damage * (hard() ? 1.45f : 1f);
+		return damage * (hard() ? 1.45f : 1f) * (stake(Stake.GLASS) ? 1.5f : 1f);
 	}
 
 	private static float yawTo(Vec3d from, Vec3d to) {
@@ -281,7 +389,7 @@ public class DealerEntity extends CasinoMob {
 		LivingEntity target = getTarget();
 		ServerWorld world = (ServerWorld) getWorld();
 		getNavigation().stop();
-		if (target != null && tick < move.strike * 0.6f && move != DealerMove.SPIN && move != DealerMove.DASH && move != DealerMove.SHIFT) {
+		if (target != null && tick < move.strike * 0.6f && move != DealerMove.SPIN && move != DealerMove.DASH && move != DealerMove.SHIFT && move != DealerMove.CAUGHT && move != DealerMove.STAGGER) {
 			face(target, 18f);
 		}
 		Vec3d prey = target == null ? ahead(5) : target.getPos();
@@ -354,18 +462,7 @@ public class DealerEntity extends CasinoMob {
 			}
 			case CALL -> {
 				if (tick == move.strike) {
-					playSound(CasinoSounds.FINGER_SNAP, 1.4f, 1f);
-					for (int i = 0; i < (hard() ? 3 : 2); i++) {
-						Vec3d at = floor(getPos().add(Vec3d.fromPolar(0, getYaw() + 90 + 180 * i + random.nextInt(50)).multiply(2.6)));
-						CasinoMob helper = random.nextInt(3) == 0 ? new DiceBombEntity(CasinoEntities.DICE_BOMB, world) : new CardSoldierEntity(CasinoEntities.CARD_SOLDIER, world);
-						helper.refreshPositionAndAngles(at.x, at.y, at.z, getYaw(), 0);
-						helper.initialize(world, world.getLocalDifficulty(getBlockPos()), SpawnReason.MOB_SUMMONED, null, null);
-						helper.setTarget(target);
-						if (world.isSpaceEmpty(helper)) {
-							world.spawnEntity(helper);
-							CasinoPackets.fx(world, Fx.CARDS, at.add(0, 0.8, 0), 12, 4);
-						}
-					}
+					call(world, target, hard() ? 3 : 2);
 				}
 				finish(tick, move, 20);
 			}
@@ -423,7 +520,77 @@ public class DealerEntity extends CasinoMob {
 				finish(tick, move, 6);
 			}
 			case STAGGER -> finish(tick, move, 6);
+			case CAUGHT -> {
+				if (tick >= held) {
+					rest = 14;
+					act(0);
+					if (phase() == 3 && touches <= GRACE && getHealth() <= 1.6f) {
+						unmask();
+					}
+				}
+			}
+			case UNMASK -> {
+				if (tick == move.strike) {
+					CasinoPackets.fx(world, Fx.UNMASK, getPos().add(0, 2.2, 0), 1, 0);
+					playSound(CasinoSounds.UNMASK, 1.8f, 1f);
+					Marks.hurt(world, this, Mark.circle(Mark.Look.VOID, getPos(), 8f, 0), 2f, 1.8f);
+				}
+				if (tick > move.strike) {
+					// 되찾은 체력이 차오른다
+					setHealth(Math.min(getMaxHealth() * TRUE_HEALTH, getHealth() + getMaxHealth() * TRUE_HEALTH / (move.total - move.strike - 4)));
+				}
+				finish(tick, move, 6);
+			}
+			case HANDS -> {
+				if (tick % 14 == 8 && tick <= 64) {
+					Marks.place(this, Mark.circle(Mark.Look.HAND, floor(tick == 64 ? prey : prey.add(random.nextGaussian() * 0.7, 0, random.nextGaussian() * 0.7)), tick == 64 ? 3.8f : 2.6f, hard() ? 15 : 18), power(tick == 64 ? 14 : 11), 0.8f);
+					playSound(CasinoSounds.UNMASK_WIND, 0.7f, 1.5f);
+				}
+				finish(tick, move, 14);
+			}
+			case TABLE -> {
+				if (tick == 1) {
+					aim = getYaw();
+					playSound(CasinoSounds.TABLE_SPIN, 1.5f, 0.8f);
+				}
+				// 빨강 네 칸, 검정 네 칸, 마지막에는 한 칸만 남기고 모두
+				if (tick == 14 || tick == 48 || tick == 82) {
+					int round = (tick - 14) / 34, safe = random.nextInt(8);
+					for (int i = 0; i < 8; i++) {
+						if (round < 2 ? i % 2 == round : i != safe && i != (safe + 4) % 8) {
+							Marks.place(this, Mark.cone(Mark.Look.VOID, floor(getPos()), aim + i * 45, 13f, 22.5f, hard() ? 26 : 32), power(12), 0.4f);
+						}
+					}
+				}
+				finish(tick, move, 18);
+			}
+			case WIRE -> {
+				if (tick == 6 || tick == 30 || hard() && tick == 52) {
+					float yaw = tick == 6 ? yawTo(getPos(), prey) : tick == 30 ? yawTo(getPos(), prey) + 90 : yawTo(getPos(), prey) + 45;
+					Vec3d dir = Vec3d.fromPolar(0, yaw), side = new Vec3d(-dir.z, 0, dir.x), base = floor(prey).subtract(dir.multiply(11));
+					for (int i = -3; i <= 3; i++) {
+						Marks.place(this, Mark.line(Mark.Look.VOID, base.add(side.multiply(i * 2.7)), yaw, 22, 0.62f, 22 + Math.abs(i) * 2), power(9), 0.2f);
+					}
+					playSound(CasinoSounds.DEALER_WINDUP, 1.1f, 0.8f);
+				}
+				finish(tick, move, 14);
+			}
 			default -> {
+			}
+		}
+	}
+
+	private void call(ServerWorld world, LivingEntity target, int count) {
+		playSound(CasinoSounds.FINGER_SNAP, 1.4f, 1f);
+		for (int i = 0; i < count; i++) {
+			Vec3d at = floor(getPos().add(Vec3d.fromPolar(0, getYaw() + 90 + 180 * i + random.nextInt(50)).multiply(2.6)));
+			CasinoMob helper = random.nextInt(3) == 0 ? new DiceBombEntity(CasinoEntities.DICE_BOMB, world) : new CardSoldierEntity(CasinoEntities.CARD_SOLDIER, world);
+			helper.refreshPositionAndAngles(at.x, at.y, at.z, getYaw(), 0);
+			helper.initialize(world, world.getLocalDifficulty(getBlockPos()), SpawnReason.MOB_SUMMONED, null, null);
+			helper.setTarget(target);
+			if (world.isSpaceEmpty(helper)) {
+				world.spawnEntity(helper);
+				CasinoPackets.fx(world, Fx.CARDS, at.add(0, 0.8, 0), 12, 4);
 			}
 		}
 	}
@@ -480,18 +647,43 @@ public class DealerEntity extends CasinoMob {
 		if (!allowDrops) {
 			return;
 		}
-		// 하나는 영웅 이상, 어려움은 하나가 전설로 확정된다
-		dropStack(CasinoItems.GLOVES.rolled(random.nextInt(100) < (hard() ? 100 : 30) ? GearRarity.LEGENDARY : GearRarity.EPIC, random));
-		dropGear(hard() ? 1f : 0.55f);
+		// 하나는 영웅 이상, 어려움은 하나가 전설로 확정된다. 판돈을 걸수록 덤이 붙는다
+		int count = Integer.bitCount(stakes);
+		boolean truth = phase() == 4;
+		dropStack(CasinoItems.GLOVES.rolled(random.nextInt(100) < (hard() || truth ? 100 : 30 + count * 14) ? GearRarity.LEGENDARY : GearRarity.EPIC, random));
+		dropGear(hard() ? 1f : 0.55f + count * 0.09f);
 		if (hard()) {
 			dropGear(1f);
 		}
-		if (random.nextInt(100) < (hard() ? 60 : 22)) {
+		for (int i = 0; i < count; i++) {
+			if (random.nextInt(100) < 55) {
+				dropGear(0.6f + count * 0.08f);
+			}
+		}
+		if (random.nextInt(100) < (hard() ? 60 : 22) + count * 6) {
 			dropStack(new ItemStack(CasinoItems.ALL_IN_LACQUER));
+		}
+		if (random.nextInt(100) < (hard() ? 28 : 12) + count * 10) {
+			dropBossCard(Skill.DROP, Skill.RAIN, Skill.SPIN);
+		}
+		if (random.nextInt(100) < (hard() ? 65 : 45) + count * 8) {
+			dropTarot();
+		}
+		if (truth) {
+			// 맨얼굴을 이긴 사람만의 몫
+			dropStack(new ItemStack(CasinoItems.HOUSE_LACQUER));
+			dropBossCard(Skill.HANDS);
+			dropTarot();
+			dropStack((random.nextBoolean() ? CasinoItems.GLOVES : CasinoItems.BAND).cursed(random));
 		}
 		if (!hard()) {
 			dropStack(new ItemStack(CasinoItems.GOLDEN_INVITATION));
 		}
+	}
+
+	@Override
+	protected float curseChance() {
+		return 0.10f + 0.05f * Integer.bitCount(stakes);
 	}
 
 	@Override

@@ -26,6 +26,9 @@ public final class YoyoFeature extends FeatureRenderer<AbstractClientPlayerEntit
 
 	@Override
 	public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+		if (com.trick_casino.client.fx.FinisherFx.of(player) != null) {
+			return; // 피니시 동안에는 큰 것이 따로 그려진다
+		}
 		ClientYoyo yoyo = ClientYoyo.of(player);
 		yoyo.update(player);
 		Matrix4f model = new Matrix4f(matrices.peek().getPositionMatrix()).scale(1f / 16f);

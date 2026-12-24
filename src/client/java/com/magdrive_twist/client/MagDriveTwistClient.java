@@ -176,6 +176,11 @@ public class MagDriveTwistClient implements ClientModInitializer {
 	 * 그래서 설정된 키가 실제로 눌렸는지를 직접 본다. 큐브를 들었을 때만 쓰인다.
 	 */
 	public static boolean pressed(MinecraftClient client, KeyBinding binding) {
+		// 무릎 꿇은 보스 앞에서는 같은 키가 피니시가 된다
+		return rawPressed(client, binding) && !(binding == cfopKey && com.trick_casino.client.fx.FinisherFx.claims());
+	}
+
+	public static boolean rawPressed(MinecraftClient client, KeyBinding binding) {
 		InputUtil.Key key = KeyBindingHelper.getBoundKeyOf(binding);
 		if (key.getCategory() == InputUtil.Type.KEYSYM && key.getCode() != InputUtil.UNKNOWN_KEY.getCode()) {
 			return InputUtil.isKeyPressed(client.getWindow().getHandle(), key.getCode());

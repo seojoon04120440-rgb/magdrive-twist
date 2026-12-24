@@ -8,8 +8,9 @@ import net.minecraft.util.math.Vec3d;
  *
  * @param size 원의 반지름 · 부채꼴의 반지름 · 줄의 길이
  * @param wide 부채꼴의 반각(도) · 줄의 반폭
+ * @param mine 플레이어가 깐 것. 몹이 맞고, 다른 색으로 보인다
  */
-public record Mark(Shape shape, Look look, Vec3d at, float yaw, float size, float wide, int ticks) {
+public record Mark(Shape shape, Look look, Vec3d at, float yaw, float size, float wide, int ticks, boolean mine) {
 	public enum Shape {
 		CIRCLE, CONE, LINE
 	}
@@ -29,7 +30,19 @@ public record Mark(Shape shape, Look look, Vec3d at, float yaw, float size, floa
 		/** 터진다. */
 		BLAST,
 		/** 판정 없이 방향만 알린다. */
-		AIM
+		AIM,
+		/** 맨얼굴 딜러의 큰 손이 내리친다. */
+		HAND,
+		/** 보랏빛 기운이 솟는다. 룰렛 바닥과 줄. */
+		VOID
+	}
+
+	public Mark(Shape shape, Look look, Vec3d at, float yaw, float size, float wide, int ticks) {
+		this(shape, look, at, yaw, size, wide, ticks, false);
+	}
+
+	public Mark byPlayer() {
+		return new Mark(shape, look, at, yaw, size, wide, ticks, true);
 	}
 
 	public static Mark circle(Look look, Vec3d at, float radius, int ticks) {
@@ -72,9 +85,10 @@ public record Mark(Shape shape, Look look, Vec3d at, float yaw, float size, floa
 		buf.writeFloat(size);
 		buf.writeFloat(wide);
 		buf.writeVarInt(ticks);
+		buf.writeBoolean(mine);
 	}
 
 	public static Mark read(PacketByteBuf buf) {
-		return new Mark(buf.readEnumConstant(Shape.class), buf.readEnumConstant(Look.class), new Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readVarInt());
+		return new Mark(buf.readEnumConstant(Shape.class), buf.readEnumConstant(Look.class), new Vec3d(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readBoolean());
 	}
 }

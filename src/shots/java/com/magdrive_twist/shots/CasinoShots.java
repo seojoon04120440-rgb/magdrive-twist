@@ -75,94 +75,111 @@ final class CasinoShots {
 			}
 			go(c, 0.5, -60, 0.5, 0, 6);
 		});
-		// 가구 줄 세우기
+		String[] weapons = {"magdrive_twist:magdrive_cube", "cardistry_deck:cardistry_deck", "trick_chip:trick_chip", "trick_yoyo:trick_yoyo", "flipping_balisong:flipping_balisong", "trick_pen:trick_pen"};
 		r.at(40, c -> {
-			String[] names = com.trick_casino.client.render.Decor.NAMES;
-			for (int i = 0; i < names.length; i++) {
-				command(c, "setblock " + (-9 + i % 7 * 3) + " -60 " + (5 + i / 7 * 4) + " trick_casino:" + names[i]);
-			}
-			go(c, 0.5, -55, -3, 0, 24);
-		});
-		r.at(75, c -> shot(c, "01_furniture"));
-		// 미믹
-		r.at(80, c -> {
-			command(c, "fill -12 -60 3 14 -57 26 air");
 			command(c, "gamemode survival");
-			command(c, "setblock 0 -60 6 trick_casino:slot_machine{Haunted:1b}");
-			command(c, "setblock 3 -60 6 trick_casino:slot_machine");
-			command(c, "give @s trick_casino:invitation_piece 9");
-			go(c, 0.5, -60, 1.5, 0, 8);
+			gear(c, 3);
+			server(c, () -> DealerEntity.summon(serverPlayer(c).getServerWorld(), new Vec3d(0.5, -60, 6.5), 180, false));
 		});
-		r.at(100, c -> {
-			server(c, () -> ((com.trick_casino.block.SlotMachineEntity) serverPlayer(c).getWorld().getBlockEntity(new net.minecraft.util.math.BlockPos(3, -60, 6))).spin(serverPlayer(c), 1));
-			go(c, 3.0, -60, 3.6, 0, 6);
-			r.record(56, "02_slot");
-		});
-		r.at(160, c -> {
-			go(c, 0.5, -60, 1.0, 0, 6);
-			server(c, () -> com.trick_casino.block.SlotMachineBlock.wake(serverPlayer(c).getServerWorld(), new net.minecraft.util.math.BlockPos(0, -60, 6), com.trick_casino.registry.CasinoBlocks.SLOT_MACHINE.getDefaultState(), serverPlayer(c)));
-			r.record(330, "03_mimic");
-		});
-		r.at(500, c -> mobs(c, m -> {
-			m.act(0);
-			m.setHealth(1);
-			m.timeUntilRegen = 0;
-			m.damage(m.getWorld().getDamageSources().playerAttack(serverPlayer(c)), 99);
-		}));
-		r.at(501, c -> r.record(30, "04_mimic_dies"));
-		r.at(540, c -> {
-			clean(c);
-			command(c, "gamemode creative");
-			c.setScreen(new CreativeInventoryScreen(c.player, c.player.networkHandler.getEnabledFeatures(), true));
-		});
-		r.at(550, PenShots::tab);
-		r.at(562, c -> shot(c, "05_tab"));
-		r.at(564, c -> ((CreativeInventoryScreen) c.currentScreen).mouseScrolled(100, 100, -5));
-		r.at(574, c -> shot(c, "06_tab_furniture"));
-		r.at(578, c -> c.setScreen(null));
-		// 건물
-		r.at(580, c -> {
-			command(c, "gamemode spectator");
-			go(c, 122.5, -46, 74, 0, 4);
-		});
-		r.at(610, c -> command(c, "place template trick_casino:casino_1 100 -61 100"));
-		double[][] views = {{122.5, -51, 72, 0, -4}, {84, -30, 80, -38, 20}, {122.5, -58, 97, 0, -8}, {122.5, -57.5, 108.5, 0, -4}, {122.5, -52, 118.5, 0, 6}, {136, -51, 146, 140, 12}, {104.5, -58.4, 130, -120, 8}, {135.2, -58.4, 116.5, -30, 6}, {122.5, -57.5, 141, 0, -4}, {122.5, -57, 153, 0, 4}, {122.5, -50, 177, 180, 30}, {112, -58, 112, 150, 4}, {110, -51, 128, -90, 6}, {135, -58, 141.6, -15, 5}, {122.5, -58, 126, 0, -40}};
-		for (int i = 0; i < views.length; i++) {
-			double[] v = views[i];
-			int index = i;
-			r.at(660 + i * 24, c -> {
-				c.options.hudHidden = true;
-				go(c, v[0], v[1], v[2], (float) v[3], (float) v[4]);
+		for (int i = 0; i < 6; i++) {
+			int n = i, at = 130 + i * 96;
+			r.at(at - 12, c -> {
+				command(c, "item replace entity @s weapon.mainhand with " + weapons[n]);
+				go(c, 0.5, -60, 1.5, 0, 6);
+				mobs(c, m -> {
+					m.setHealth(m.getMaxHealth());
+					m.requestTeleport(0.5, -60, 6.5);
+					m.act(DealerMove.STAGGER.ordinal());
+				});
 			});
-			r.at(682 + i * 24, c -> shot(c, String.format("1%02d_hall", index)));
+			r.at(at - 2, c -> {
+				if (n == 0) {
+					shot(c, "00_open");
+				}
+			});
+			r.at(at, c -> {
+				server(c, () -> com.trick_casino.finish.Finisher.start(serverPlayer(c)));
+				r.record(70, String.format("1%d_finish", n));
+			});
 		}
-		r.at(1030, c -> {
-			command(c, "time set 18000");
-			go(c, 112, -56, 78, -24, -6);
+		// 맨얼굴
+		r.at(720, c -> {
+			go(c, 0.5, -60, 0.5, 0, 0);
+			mobs(c, m -> {
+				m.requestTeleport(0.5, -60, 7.5);
+				m.act(0);
+				m.setHealth(m.getMaxHealth() * 0.6f);
+			});
 		});
-		r.at(1070, c -> r.record(110, "20_night"));
-		r.at(1190, c -> {
+		r.at(790, c -> mobs(c, m -> m.setHealth(m.getMaxHealth() * 0.3f)));
+		r.at(862, c -> {
+			go(c, 0.5, -60, 1.5, 0, 0);
+			mobs(c, m -> {
+				m.requestTeleport(0.5, -60, 6.0);
+				m.act(0);
+				m.setHealth(3);
+				m.timeUntilRegen = 0;
+				m.damage(m.getWorld().getDamageSources().playerAttack(serverPlayer(c)), 60);
+			});
+			r.record(96, "20_unmask");
+		});
+		String[] names = {"21_hands", "22_table", "23_wire"};
+		DealerMove[] moves = {DealerMove.HANDS, DealerMove.TABLE, DealerMove.WIRE};
+		for (int i = 0; i < 3; i++) {
+			int n = i;
+			r.at(965 + i * 140, c -> {
+				go(c, 0.5, -60, 0.5, 0, 8);
+				mobs(c, m -> {
+					if (m instanceof DealerEntity) {
+						m.requestTeleport(0.5, -60, 8.0);
+						m.act(moves[n].ordinal());
+					} else {
+						m.discard();
+					}
+				});
+				r.record(moves[n].total + 4, names[n]);
+			});
+		}
+		r.at(1390, c -> {
+			clean(c);
 			command(c, "gamemode survival");
-			c.options.hudHidden = false;
-			go(c, 122.5, -60, 150.5, 0, 0);
-			mobs(c, m -> m.discard());
-			server(c, () -> DealerEntity.summon(serverPlayer(c).getServerWorld(), new Vec3d(122.5, -60, 160.5), 180, false));
-			r.record(60, "21_boss_room");
+			for (int i = 0; i < 5; i++) {
+				command(c, "summon minecraft:husk " + (-2 + i) + " -60 " + (6 + i % 2) + " {NoAI:1b}");
+			}
+			command(c, "item replace entity @s weapon.mainhand with trick_casino:boss_card_hands");
+			go(c, 0.5, -60, 0.5, 0, 8);
 		});
-		r.at(1262, c -> {
-			mobs(c, m -> {
-				m.setHealth(m.getMaxHealth() * 0.3f);
-				m.requestTeleport(122.5, -60, 160.5);
+		r.at(1410, c -> {
+			server(c, () -> com.trick_casino.item.BossCardItem.play(serverPlayer(c), com.trick_casino.item.BossCardItem.Skill.HANDS));
+			r.record(44, "30_card_hands");
+		});
+		r.at(1460, c -> {
+			command(c, "item replace entity @s weapon.mainhand with trick_casino:golden_invitation");
+			command(c, "kill @e[type=husk]");
+		});
+		r.at(1466, c -> c.setScreen(new com.trick_casino.client.gui.StakeScreen(0b01010)));
+		r.at(1490, c -> shot(c, "40_stakes"));
+		r.at(1492, c -> {
+			c.setScreen(null);
+			server(c, () -> {
+				var player = serverPlayer(c);
+				GearInventory.of(player).setStack(0, CasinoItems.GLOVES.cursed(player.getRandom()));
+				GearInventory.of(player).setStack(2, new ItemStack(CasinoItems.TAROTS.get(5)));
+				for (int i = 0; i < 8; i++) {
+					player.getInventory().setStack(9 + i, new ItemStack(CasinoItems.TAROTS.get(i)));
+				}
+				for (int i = 0; i < 5; i++) {
+					player.getInventory().setStack(18 + i, new ItemStack(CasinoItems.BOSS_CARDS.get(i)));
+				}
+				CasinoPackets.openGear(player);
 			});
 		});
-		r.at(1400, c -> {
-			go(c, 122.5, -60, 152.5, 0, 0);
-			mobs(c, m -> {
-				m.requestTeleport(122.5, -60, 161.5);
-				m.act(DealerMove.SPIN.ordinal());
-			});
-			r.record(60, "22_boss_spin");
+		r.at(1510, c -> shot(c, "41_gear"));
+		r.at(1512, c -> {
+			c.setScreen(null);
+			command(c, "item replace entity @s weapon.mainhand with trick_casino:tarot_death");
 		});
-		r.at(1470, MinecraftClient::scheduleStop);
+		r.at(1530, c -> shot(c, "42_tarot_hand"));
+		r.at(1540, MinecraftClient::scheduleStop);
 	}
 }

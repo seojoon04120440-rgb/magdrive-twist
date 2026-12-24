@@ -30,6 +30,19 @@ public class GearItem extends Item {
 		return stack;
 	}
 
+	public ItemStack cursed(Random random) {
+		ItemStack stack = new ItemStack(this);
+		GearData.cursed(random).write(stack);
+		return stack;
+	}
+
+	/** 저주받은 견본. 손에 들어온 순간 굴러간다. */
+	public ItemStack cursedSample() {
+		ItemStack stack = sample(GearRarity.LEGENDARY);
+		stack.getOrCreateNbt().putString("Curse", "?");
+		return stack;
+	}
+
 	/** 등급만 정해진 것. 손에 들어온 순간 옵션이 굴러간다. */
 	public ItemStack sample(GearRarity rarity) {
 		ItemStack stack = new ItemStack(this);
@@ -42,7 +55,7 @@ public class GearItem extends Item {
 		// 상자에서 나온 것은 등급만 정해져 있다. 손에 들어온 순간 옵션이 드러난다
 		if (!world.isClient && !GearData.rolled(stack)) {
 			GearRarity rarity = stack.getNbt() != null && stack.getNbt().contains("Rarity") ? GearRarity.byId(stack.getNbt().getInt("Rarity")) : GearRarity.roll(world.random, 0.1f);
-			GearData.roll(rarity, world.random).write(stack);
+			(stack.getNbt() != null && stack.getNbt().contains("Curse") ? GearData.cursed(world.random) : GearData.roll(rarity, world.random)).write(stack);
 		}
 	}
 
@@ -64,6 +77,9 @@ public class GearItem extends Item {
 	@Override
 	public Text getName(ItemStack stack) {
 		GearRarity rarity = GearData.read(stack).rarity();
+		if (stack.getNbt() != null && stack.getNbt().contains("Curse")) {
+			return Text.translatable("item.trick_casino.cursed", Text.translatable(getTranslationKey() + "." + rarity.ordinal())).formatted(Formatting.DARK_PURPLE);
+		}
 		return Text.translatable(getTranslationKey() + "." + rarity.ordinal()).formatted(rarity.color);
 	}
 
@@ -81,8 +97,11 @@ public class GearItem extends Item {
 		}
 		for (GearData.Option option : data.options()) {
 			float q = option.quality();
-			tooltip.add(Text.literal(q >= 0.999f ? " ★ " : " · ").append(option.affix().line(option.value())).formatted(q >= 0.999f ? Formatting.GOLD : q >= 0.66f ? Formatting.GREEN : Formatting.GRAY)
+			tooltip.add(Text.literal(q >= 0.999f ? " ★ " : " · ").append(option.affix().line(option.value())).formatted(q > 1.001f ? Formatting.LIGHT_PURPLE : q >= 0.999f ? Formatting.GOLD : q >= 0.66f ? Formatting.GREEN : Formatting.GRAY)
 					.append(Text.literal("  " + (option.affix() == Affix.LINK ? "" : option.affix().min + "~" + option.affix().max)).formatted(Formatting.DARK_GRAY)));
+		}
+		if (data.curse() != null) {
+			tooltip.add(Text.literal(" ☠ ").append(data.curse().line()).formatted(Formatting.RED));
 		}
 		if (data.rarity() == GearRarity.LEGENDARY) {
 			tooltip.add(Text.translatable("tooltip.trick_casino.unique." + slot).formatted(Formatting.GOLD));

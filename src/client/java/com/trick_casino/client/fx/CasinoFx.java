@@ -33,8 +33,10 @@ import org.joml.Vector3f;
 
 /** 바닥 예고와 그 끝에 떨어지는 것들. 예고는 부드럽게 번지는 색면이고, 안쪽에서 차오르다 가장자리에 닿는 순간 맞는다. */
 public final class CasinoFx {
-	private static final int RED = 0xE8303A, GOLD = 0xFFB52E;
+	private static final int RED = 0xE8303A, GOLD = 0xFFB52E, VIOLET = 0xA64CFF, MINE = 0x4FD8FF;
 	private static final int[] STICKERS = {0xE02030, 0xFF8A1E, 0xFFD21E, 0x1FA14A, 0x1F62D8, 0xF4F4F4};
+	/** 타로 카드마다의 빛 (Tarot 순서). */
+	private static final int[] TAROT = {0xFFE04A, 0xC060FF, 0x9AA8C8, 0xFFB030, 0x5AC8E8, 0xD8F0E0, 0xFF6A2A, 0xFFD060};
 	/** 떨어진 카드와 칩이 박혀 있는 시간. */
 	private static final float STAY = 16f;
 	private static final Random RANDOM = Random.create();
@@ -124,6 +126,24 @@ public final class CasinoFx {
 			}
 			case REROLL -> ChipFx.sparks(at, 22, 0.32f, GearDrawer.GLOW[MathHelper.clamp(Math.round(a), 0, 3)]);
 			case DASH -> streak(at, a, b);
+			case TAROT -> {
+				int color = TAROT[MathHelper.clamp(Math.round(a), 0, TAROT.length - 1)];
+				ChipFx.impact(at, color, 0.8f + 0.35f * b);
+				ChipFx.flash(at, color, 0.5f + 0.35f * b);
+				ChipFx.sparks(at, 12, 0.36f, color);
+				world.playSound(at.x, at.y, at.z, CasinoSounds.CRIT, SoundCategory.PLAYERS, 0.8f, 0.8f, false);
+			}
+			case UNMASK -> {
+				if (a < 0.5f) {
+					ChipFx.sparks(at, 14, 0.24f, 0xE0C8FF);
+				} else {
+					ChipFx.sparks(at, 70, 0.8f, 0xF4EEFF);
+					ChipFx.flash(at, VIOLET, 3f);
+					CardFx.puff(at.add(0, -0.8, 0), 4, 60);
+					bloom(at.add(0, -2.2, 0), 10f, VIOLET, 22f);
+					ScreenShake.add(1.8f * near(at, 30));
+				}
+			}
 		}
 	}
 
@@ -219,6 +239,16 @@ public final class CasinoFx {
 				bloom(at, m.size() * 1.2f, 0xFF9A3A, 8f);
 				ScreenShake.add(0.9f * near(at, 12));
 			}
+			case HAND -> {
+				dust(world, at, m.size(), 24);
+				bloom(at, m.size() * 1.4f, m.mine() ? MINE : VIOLET, 10f);
+				ChipFx.sparks(at.add(0, 0.3, 0), 22, 0.55f, VIOLET);
+				ScreenShake.add(1.2f * near(at, 14));
+			}
+			case VOID -> {
+				rise(m);
+				ScreenShake.add(0.4f * near(at, 14));
+			}
 			case CUBE -> ScreenShake.add(0.5f * near(at, 14));
 			case BLADE -> {
 				if (m.shape() == Mark.Shape.CONE) {
@@ -228,6 +258,32 @@ public final class CasinoFx {
 			default -> {
 			}
 		}
+	}
+
+	/** 보랏빛 기운이 바닥에서 솟는다: 줄은 커튼처럼, 부채꼴은 불길처럼. */
+	private static void rise(Mark m) {
+		int color = m.mine() ? MINE : VIOLET;
+		ChipFx.add(11f, (g, camera, age) -> {
+			float t = age / 11f, up = 2.6f * ChipFx.ease(t * 1.7f), fade = (1 - t) * (1 - t);
+			Vector3f c = ChipFx.relative(m.at().add(0, 0.06, 0), camera);
+			if (m.shape() == Mark.Shape.LINE) {
+				Vector3f f = dir(m.yaw());
+				for (int i = 0; i < 11; i++) {
+					Vector3f a = new Vector3f(c).fma(m.size() * i / 11f, f), b = new Vector3f(c).fma(m.size() * (i + 1) / 11f, f);
+					float h = up * (0.7f + 0.3f * (float) Math.sin(i * 2.1 + age));
+					g.quad(a, b, new Vector3f(b).add(0, h, 0), new Vector3f(a).add(0, h, 0), color, 0.75f * fade, 0.75f * fade, 0f, 0f);
+				}
+				return;
+			}
+			for (int i = 0; i < 7; i++) {
+				for (int k = 0; k < 4; k++) {
+					Vector3f base = new Vector3f(c).fma(m.size() * (0.2f + 0.24f * k), dir(m.yaw() + m.wide() * ((i + (k % 2) * 0.5f) / 3.5f - 1f) * 0.92f));
+					float h = up * (0.5f + 0.5f * (float) Math.abs(Math.sin(i * 3.7 + k * 2.3)));
+					g.ribbon(base, new Vector3f(base).add(0, h, 0), 0.30f + 0.12f * k, color, 0.8f * fade, 0f);
+				}
+			}
+			disc(g, c, m.yaw() - m.wide(), m.yaw() + m.wide(), 0, m.size(), color, 0.35f * fade, 0.6f * fade);
+		});
 	}
 
 	/** 부채꼴을 훑는 칼빛. */
@@ -258,7 +314,7 @@ public final class CasinoFx {
 	// ---- 그리기 ------------------------------------------------------------------
 
 	/** 원판·부채꼴의 면. from~to = 각도(도, yaw 기준), 안쪽 r0 의 밝기 a0 에서 바깥 r1 의 a1 로 */
-	private static void disc(Glow g, Vector3f c, float from, float to, float r0, float r1, int color, float a0, float a1) {
+	static void disc(Glow g, Vector3f c, float from, float to, float r0, float r1, int color, float a0, float a1) {
 		int n = Math.max(6, Math.round((to - from) / 7.5f));
 		for (int i = 0; i < n; i++) {
 			Vector3f d0 = dir(from + (to - from) * i / n), d1 = dir(from + (to - from) * (i + 1) / n);
@@ -278,7 +334,8 @@ public final class CasinoFx {
 			return;
 		}
 		float in = Math.min(1f, age / 4f), fill = t * t * (3 - 2 * t), beat = 0.85f + 0.15f * (float) Math.sin(age * (0.5f + t));
-		int color = switch (m.look()) {
+		int color = m.mine() && m.look() != Mark.Look.CUBE ? MINE : switch (m.look()) {
+			case HAND, VOID -> VIOLET;
 			case CHIP -> GOLD;
 			case SLAM -> 0xFF7A2A;
 			case CUBE -> STICKERS[Math.floorMod(live.id / 2, 5)];
@@ -362,14 +419,21 @@ public final class CasinoFx {
 	/** 예고 끝에 떨어지는 큰 카드와 칩. late = 닿은 뒤 지난 틱 (음수면 떨어지는 중) */
 	private static void falling(VertexConsumerProvider consumers, ClientWorld world, Live live, Matrix4f view, Vec3d camera, float late) {
 		Mark m = live.mark;
-		boolean card = m.look() == Mark.Look.CARD, chip = m.look() == Mark.Look.CHIP;
-		float lead = card ? 6f : 9f;
-		if (!card && !chip || late < -lead || late > STAY) {
+		boolean card = m.look() == Mark.Look.CARD, chip = m.look() == Mark.Look.CHIP, hand = m.look() == Mark.Look.HAND;
+		float lead = card ? 6f : hand ? 11f : 9f;
+		if (!card && !chip && !hand || late < -lead || late > STAY) {
 			return;
 		}
 		float t = Math.min(0f, late) / lead, out = late > STAY - 5 ? (STAY - late) / 5f : 1f;
 		int light = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(m.at().add(0, 1, 0)));
 		GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
+		if (hand) {
+			// 허공에서 손바닥을 펴고 멈칫했다가 주먹으로 내리꽂는다
+			float k = Math.min(1f, 1 + t), drop = k < 0.45f ? 0 : (k - 0.45f) / 0.55f, y = 5.2f * (1 - drop * drop * drop), grow = Math.min(1f, k * 3) * out;
+			Matrix4f base = new Matrix4f(view).translate(ChipFx.relative(m.at().add(0, 0.35 * m.size() + y, 0), camera)).rotateY(live.id * 1.9f).rotateX(0.15f + 0.5f * (1 - drop)).scale(m.size() * 4.4f * grow);
+			com.trick_casino.client.render.DealerDrawer.glove(painter, base, drop > 0, 0.6f, true);
+			return;
+		}
 		if (card) {
 			// 모서리부터 비스듬히 꽂힌다. 꽂힌 뒤 잠깐 떤다
 			float shiver = late > 0 && late < 6 ? 0.10f * (float) Math.sin(late * 3.2f) * (1 - late / 6f) : 0;

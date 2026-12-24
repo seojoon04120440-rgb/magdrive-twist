@@ -8,13 +8,16 @@ import org.joml.Matrix4f;
 /** 장갑과 손목 밴드. 등급이 오를수록 가죽 무늬와 금장식이 늘고, 전설은 보석이 빛난다. */
 public final class GearDrawer {
 	private static final Sculpt[] GLOVES = new Sculpt[4], BANDS = new Sculpt[4];
-	public static final int[] GLOW = {0xD8C09A, 0x7FE6FF, 0xD08CFF, 0xFFC94A};
+	public static final int[] GLOW = {0xD8C09A, 0x7FE6FF, 0xD08CFF, 0xFFC94A, 0xB040FF};
+	/** 저주받은 것(look 4 이상)은 같은 모양에 검보랏빛이 돈다. */
+	public static final int CURSED = 0x8E6CB4;
 
 	private GearDrawer() {
 	}
 
 	/** 아이콘과 떨어진 아이템용 장갑 한 켤레 가운데 한 짝. 높이 1 쯤, 가운데가 원점. */
-	public static void gloves(Painter painter, Matrix4f m, int rarity, float glow, boolean fine) {
+	public static void gloves(Painter painter, Matrix4f m, int look, float glow, boolean fine) {
+		int rarity = look & 3;
 		if (GLOVES[rarity] == null) {
 			int skin = GEAR + rarity;
 			Sculpt g = new Sculpt()
@@ -41,24 +44,26 @@ public final class GearDrawer {
 			}
 			GLOVES[rarity] = g.done();
 		}
-		GLOVES[rarity].draw(painter, m, fine, 0xFFFFFF, GLOW[rarity], glow);
+		GLOVES[rarity].draw(painter, m, fine, look > 3 ? CURSED : 0xFFFFFF, GLOW[Math.min(4, look)], glow);
 	}
 
 	private static final Sculpt[] SLEEVES = new Sculpt[8];
 
 	/** 3인칭 팔에 씌우는 장갑. 원점 = 팔 상자의 축에서 손끝, y+ 가 어깨 쪽, 단위 = 블록. */
-	public static void sleeve(Painter painter, Matrix4f m, int rarity, boolean slim, boolean fine) {
+	public static void sleeve(Painter painter, Matrix4f m, int look, boolean slim, boolean fine) {
+		int rarity = look & 3;
 		int key = rarity * 2 + (slim ? 1 : 0);
 		if (SLEEVES[key] == null) {
 			float x = (slim ? 1.5f : 2f) / 16f, z = 2f / 16f, t = .024f;
 			SLEEVES[key] = new Sculpt().loft(GEAR + rarity, 40, 7f, new float[] {-t, 0, 0}, new float[] {-t, x - .02f, z - .02f}, new float[] {-t * .7f, x + t * .6f, z + t * .6f}, new float[] {.01f, x + t, z + t}, new float[] {.24f, x + t, z + t}, new float[] {.275f, x + t + .012f, z + t + .012f}, new float[] {.30f, x + t + .022f, z + t + .022f}, new float[] {.306f, x + t + .010f, z + t + .010f}, new float[] {.306f, x, z})
 					.loft(rarity == 3 ? GOLD : LEATHER, 40, 7f, new float[] {.215f, x + t - .004f, z + t - .004f}, new float[] {.218f, x + t + .010f, z + t + .010f}, new float[] {.243f, x + t + .010f, z + t + .010f}, new float[] {.246f, x + t - .004f, z + t - .004f}).done();
 		}
-		SLEEVES[key].draw(painter, m, fine, 0xFFFFFF, 0, 0);
+		SLEEVES[key].draw(painter, m, fine, look > 3 ? CURSED : 0xFFFFFF, 0, 0);
 	}
 
 	/** 손목 밴드. 고리 축이 y, 반지름 0.36. 3인칭 손목과 아이콘이 같은 모델을 쓴다. */
-	public static void band(Painter painter, Matrix4f m, int rarity, float glow, boolean fine) {
+	public static void band(Painter painter, Matrix4f m, int look, float glow, boolean fine) {
+		int rarity = look & 3;
 		if (BANDS[rarity] == null) {
 			int skin = GEAR + rarity;
 			Sculpt b = new Sculpt().loft(skin, 48, 2.6f, new float[] {-.15f, .335f, .335f}, new float[] {-.16f, .36f, .36f}, new float[] {-.14f, .385f, .385f}, new float[] {0, .395f, .395f}, new float[] {.14f, .385f, .385f}, new float[] {.16f, .36f, .36f}, new float[] {.15f, .335f, .335f}, new float[] {0, .33f, .33f}, new float[] {-.15f, .335f, .335f});
@@ -82,6 +87,6 @@ public final class GearDrawer {
 			}
 			BANDS[rarity] = b.done();
 		}
-		BANDS[rarity].draw(painter, m, fine, 0xFFFFFF, GLOW[rarity], glow);
+		BANDS[rarity].draw(painter, m, fine, look > 3 ? CURSED : 0xFFFFFF, GLOW[Math.min(4, look)], glow);
 	}
 }

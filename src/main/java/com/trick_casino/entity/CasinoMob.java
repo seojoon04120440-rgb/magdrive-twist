@@ -244,11 +244,35 @@ public abstract class CasinoMob extends HostileEntity {
 			if (random.nextFloat() < gearChance() * (1 + luck) + 0.01f * looting) {
 				dropGear(gearBonus() + luck * 0.25f);
 			}
+			if (random.nextFloat() < tarotChance() * (1 + luck)) {
+				dropTarot();
+			}
 		}
+	}
+
+	/** 타로 카드가 나올 확률, 떨어진 장비가 저주받았을 확률. */
+	protected float tarotChance() {
+		return 0.015f;
+	}
+
+	protected float curseChance() {
+		return 0.06f;
+	}
+
+	protected void dropTarot() {
+		dropStack(new net.minecraft.item.ItemStack(CasinoItems.TAROTS.get(random.nextInt(CasinoItems.TAROTS.size()))));
+	}
+
+	protected void dropBossCard(com.trick_casino.item.BossCardItem.Skill... skills) {
+		dropStack(new net.minecraft.item.ItemStack(CasinoItems.BOSS_CARDS.get(skills[random.nextInt(skills.length)].ordinal())));
 	}
 
 	protected void dropGear(float bonus) {
 		GearItem item = random.nextBoolean() ? CasinoItems.GLOVES : CasinoItems.BAND;
+		if (random.nextFloat() < curseChance()) {
+			dropStack(item.cursed(random));
+			return;
+		}
 		dropStack(item.rolled(GearRarity.roll(random, bonus), random));
 	}
 }

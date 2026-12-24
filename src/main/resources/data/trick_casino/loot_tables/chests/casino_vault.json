@@ -201,6 +201,55 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "trick_casino:tarot_fool",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trick_casino:tarot_magician",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trick_casino:tarot_hermit",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trick_casino:tarot_wheel",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trick_casino:tarot_hanged",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trick_casino:tarot_death",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trick_casino:tarot_tower",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "trick_casino:tarot_sun",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 24
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "trick_casino:roulette_lacquer",
           "weight": 14
         },

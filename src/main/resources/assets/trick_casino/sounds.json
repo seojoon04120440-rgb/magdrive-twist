@@ -359,5 +359,68 @@
     "sounds": [
       "trick_casino:table_spin"
     ]
+  },
+  "finish_open": {
+    "subtitle": "subtitles.trick_casino.finish_open",
+    "sounds": [
+      "trick_casino:finish_open"
+    ]
+  },
+  "finish_hit": {
+    "subtitle": "subtitles.trick_casino.finish_hit",
+    "sounds": [
+      {
+        "name": "trick_casino:finish_hit",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "tarot": {
+    "subtitle": "subtitles.trick_casino.tarot",
+    "sounds": [
+      "trick_casino:tarot"
+    ]
+  },
+  "mask_crack": {
+    "subtitle": "subtitles.trick_casino.mask_crack",
+    "sounds": [
+      "trick_casino:mask_crack"
+    ]
+  },
+  "unmask": {
+    "subtitle": "subtitles.trick_casino.unmask",
+    "sounds": [
+      {
+        "name": "trick_casino:unmask",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "unmask_wind": {
+    "subtitle": "subtitles.trick_casino.unmask_wind",
+    "sounds": [
+      "trick_casino:unmask_wind"
+    ]
+  },
+  "hand_slam": {
+    "subtitle": "subtitles.trick_casino.hand_slam",
+    "sounds": [
+      "trick_casino:hand_slam"
+    ]
+  },
+  "void_rise": {
+    "subtitle": "subtitles.trick_casino.void_rise",
+    "sounds": [
+      "trick_casino:void_rise"
+    ]
+  },
+  "music_dealer_4": {
+    "subtitle": "subtitles.trick_casino.music_dealer_4",
+    "sounds": [
+      {
+        "name": "trick_casino:music_dealer_4",
+        "stream": true
+      }
+    ]
   }
 }

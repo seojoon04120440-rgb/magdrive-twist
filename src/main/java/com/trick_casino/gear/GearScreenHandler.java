@@ -9,24 +9,24 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 
-/** 장비 두 칸과 인벤토리. */
+/** 장비 세 칸과 인벤토리. */
 public class GearScreenHandler extends ScreenHandler {
-	public static final int GEAR_X = 80, GLOVES_Y = 26, BAND_Y = 52, INVENTORY_Y = 104;
+	public static final int GEAR_X = 80, GLOVES_Y = 19, BAND_Y = 45, TAROT_Y = 71, INVENTORY_Y = 108, SLOTS = GearInventory.SLOTS;
 	private final Inventory gear;
 
 	public GearScreenHandler(int syncId, PlayerInventory inventory) {
-		this(syncId, inventory, new SimpleInventory(2));
+		this(syncId, inventory, new SimpleInventory(SLOTS));
 	}
 
 	public GearScreenHandler(int syncId, PlayerInventory inventory, Inventory gear) {
 		super(CasinoItems.GEAR_SCREEN, syncId);
 		this.gear = gear;
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < SLOTS; i++) {
 			int index = i;
-			addSlot(new Slot(gear, i, GEAR_X, i == 0 ? GLOVES_Y : BAND_Y) {
+			addSlot(new Slot(gear, i, GEAR_X, GLOVES_Y + i * 26) {
 				@Override
 				public boolean canInsert(ItemStack stack) {
-					return stack.getItem() instanceof GearItem item && item.slot == index;
+					return index == GearInventory.TAROT ? stack.getItem() instanceof TarotItem : stack.getItem() instanceof GearItem item && item.slot == index;
 				}
 
 				@Override
@@ -52,7 +52,7 @@ public class GearScreenHandler extends ScreenHandler {
 			return ItemStack.EMPTY;
 		}
 		ItemStack stack = slot.getStack(), before = stack.copy();
-		boolean moved = index < 2 ? insertItem(stack, 2, slots.size(), true) : stack.getItem() instanceof GearItem ? insertItem(stack, 0, 2, false) : index < 29 ? insertItem(stack, 29, 38, false) : insertItem(stack, 2, 29, false);
+		boolean moved = index < SLOTS ? insertItem(stack, SLOTS, slots.size(), true) : stack.getItem() instanceof GearItem || stack.getItem() instanceof TarotItem ? insertItem(stack, 0, SLOTS, false) : index < SLOTS + 27 ? insertItem(stack, SLOTS + 27, SLOTS + 36, false) : insertItem(stack, SLOTS, SLOTS + 27, false);
 		if (!moved) {
 			return ItemStack.EMPTY;
 		}

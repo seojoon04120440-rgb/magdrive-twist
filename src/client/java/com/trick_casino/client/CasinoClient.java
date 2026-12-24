@@ -1,18 +1,24 @@
 package com.trick_casino.client;
 
+import com.trick_casino.CasinoMod;
 import com.trick_casino.block.DecorBlock;
 import com.trick_casino.boss.Mark;
+import com.trick_casino.client.anim.FinisherAnimation;
 import com.trick_casino.client.fx.CasinoFx;
+import com.trick_casino.client.fx.FinisherFx;
 import com.trick_casino.client.gui.GearScreen;
+import com.trick_casino.client.gui.StakeScreen;
 import com.trick_casino.client.render.CasinoRenderers;
 import com.trick_casino.client.render.DecorModel;
 import com.trick_casino.client.sound.BossMusic;
 import com.trick_casino.gear.GearInventory;
+import com.trick_casino.item.InvitationItem;
 import com.trick_casino.network.CasinoPackets;
 import com.trick_casino.network.CasinoPackets.Fx;
 import com.trick_casino.registry.CasinoBlocks;
 import com.trick_casino.registry.CasinoEntities;
 import com.trick_casino.registry.CasinoItems;
+import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
@@ -26,6 +32,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
@@ -70,7 +77,7 @@ public class CasinoClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(CasinoPackets.GEAR, (client, handler, buf, sender) -> {
 			int id = buf.readVarInt();
-			ItemStack[] stacks = {buf.readItemStack(), buf.readItemStack()};
+			ItemStack[] stacks = {buf.readItemStack(), buf.readItemStack(), buf.readItemStack()};
 			client.execute(() -> {
 				if (client.world != null && client.world.getEntityById(id) instanceof PlayerEntity player) {
 					wear(player, stacks);
@@ -79,6 +86,12 @@ public class CasinoClient implements ClientModInitializer {
 				}
 			});
 		});
+		ClientPlayNetworking.registerGlobalReceiver(CasinoPackets.FINISHING, (client, handler, buf, sender) -> {
+			int player = buf.readVarInt(), target = buf.readVarInt(), plan = buf.readByte();
+			client.execute(() -> FinisherFx.start(player, target, plan));
+		});
+		InvitationItem.openStakes = mask -> MinecraftClient.getInstance().setScreen(new StakeScreen(mask));
+		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(CasinoMod.id("finisher"), 1500, FinisherAnimation::new);
 		ClientPlayNetworking.registerGlobalReceiver(CasinoPackets.MARK, (client, handler, buf, sender) -> {
 			int id = buf.readVarInt();
 			Mark mark = Mark.read(buf);
@@ -103,12 +116,15 @@ public class CasinoClient implements ClientModInitializer {
 			}
 			if (client.world != null && !client.isPaused()) {
 				CasinoFx.tick(client.world);
+				FinisherFx.tick(client);
 			}
 			BossMusic.update(client);
 		});
 		WorldRenderEvents.AFTER_ENTITIES.register(CasinoFx::render);
+		WorldRenderEvents.AFTER_ENTITIES.register(FinisherFx::render);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
 			CasinoFx.clear();
+			FinisherFx.clear();
 			WAITING.clear();
 			BossMusic.clear();
 		}));
@@ -118,5 +134,6 @@ public class CasinoClient implements ClientModInitializer {
 		GearInventory gear = GearInventory.of(player);
 		gear.setStack(0, stacks[0]);
 		gear.setStack(1, stacks[1]);
+		gear.setStack(2, stacks[2]);
 	}
 }

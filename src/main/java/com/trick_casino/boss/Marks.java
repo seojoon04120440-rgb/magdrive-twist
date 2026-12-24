@@ -7,7 +7,10 @@ import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import com.magdrive_twist.combat.Magnetics;
+import com.trick_casino.entity.DealerEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -22,7 +25,7 @@ public final class Marks {
 
 	private static final class Live {
 		ServerWorld world;
-		MobEntity owner;
+		LivingEntity owner;
 		Mark mark;
 		float damage, push;
 		int left, id;
@@ -36,7 +39,7 @@ public final class Marks {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LIVE.clear());
 	}
 
-	public static void place(MobEntity owner, Mark mark, float damage, float push) {
+	public static void place(LivingEntity owner, Mark mark, float damage, float push) {
 		Live live = new Live();
 		live.world = (ServerWorld) owner.getWorld();
 		live.owner = owner;
@@ -50,7 +53,7 @@ public final class Marks {
 	}
 
 	/** 이 몹의 예고를 모두 거둔다. */
-	public static void cancel(MobEntity owner) {
+	public static void cancel(LivingEntity owner) {
 		LIVE.removeIf(live -> {
 			if (live.owner != owner) {
 				return false;
@@ -60,7 +63,7 @@ public final class Marks {
 		});
 	}
 
-	public static int count(MobEntity owner) {
+	public static int count(LivingEntity owner) {
 		return (int) LIVE.stream().filter(live -> live.owner == owner).count();
 	}
 
@@ -89,20 +92,34 @@ public final class Marks {
 			case CUBE -> CasinoSounds.FLOOR_TURN;
 			case BLADE -> CasinoSounds.BLADE_RUSH;
 			case SLAM -> CasinoSounds.GOLEM_SLAM;
+			case HAND -> CasinoSounds.HAND_SLAM;
+			case VOID -> CasinoSounds.VOID_RISE;
 			default -> CasinoSounds.DICE_BLAST;
 		};
-		live.world.playSound(null, m.at().x, m.at().y, m.at().z, sound, SoundCategory.HOSTILE, 1.1f, 0.94f + live.world.random.nextFloat() * 0.12f);
+		live.world.playSound(null, m.at().x, m.at().y, m.at().z, sound, m.mine() ? SoundCategory.PLAYERS : SoundCategory.HOSTILE, 1.1f, 0.94f + live.world.random.nextFloat() * 0.12f);
 		hurt(live.world, live.owner, m, live.damage, live.push);
 	}
 
 	/** 예고 없이 같은 모양으로 때린다. */
-	public static void hurt(ServerWorld world, MobEntity owner, Mark m, float damage, float push) {
+	public static void hurt(ServerWorld world, LivingEntity owner, Mark m, float damage, float push) {
 		double r = m.size() + 2;
+		if (owner instanceof ServerPlayerEntity player) {
+			// 보스 기술 카드: 플레이어가 깔았으니 적만 맞는다. 장비와 모멘텀도 그대로 먹는다
+			for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, new Box(m.at().x - r, m.at().y - 3, m.at().z - r, m.at().x + r, m.at().y + 4, m.at().z + r), t -> Magnetics.canHurt(player, t) && Magnetics.isFoe(player, t) && m.covers(t.getPos(), t.getWidth() / 2))) {
+				Vec3d away = Magnetics.away(m.at(), target, Vec3d.ZERO);
+				Magnetics.strike(player, target, damage, 0.3f, away.multiply(push).add(0, 0.18 + push * 0.25, 0), 2);
+			}
+			return;
+		}
 		for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, new Box(m.at().x - r, m.at().y - 3, m.at().z - r, m.at().x + r, m.at().y + 4, m.at().z + r), t -> t != owner && t.isAlive() && !(t instanceof Monster) && !t.isSpectator())) {
 			if (!m.covers(target.getPos(), target.getWidth() / 2)) {
 				continue;
 			}
-			if (target.damage(world.getDamageSources().mobAttack(owner), damage) && push > 0) {
+			boolean hit = target.damage(world.getDamageSources().mobAttack(owner), damage);
+			if (hit && owner instanceof DealerEntity dealer && target instanceof PlayerEntity) {
+				dealer.touched();
+			}
+			if (hit && push > 0) {
 				Vec3d from = m.shape() == Mark.Shape.LINE ? m.at() : m.at(), away = new Vec3d(target.getX() - from.x, 0, target.getZ() - from.z);
 				away = away.lengthSquared() < 1e-4 ? Vec3d.fromPolar(0, m.yaw()) : away.normalize();
 				target.addVelocity(away.x * push, 0.18 + push * 0.22, away.z * push);

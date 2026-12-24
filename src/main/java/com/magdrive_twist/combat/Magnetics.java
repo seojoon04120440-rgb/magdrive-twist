@@ -6,6 +6,7 @@ import com.magdrive_twist.momentum.MomentumCore;
 import com.magdrive_twist.network.ModPackets;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.entity.JackpotMimicEntity;
+import com.trick_casino.finish.Finisher;
 import com.trick_casino.gear.GearEffects;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -280,6 +281,9 @@ public final class Magnetics {
 
 	/** 카드 덱처럼 다른 피해 종류를 쓰는 무기용. */
 	public static boolean strike(ServerPlayerEntity player, LivingEntity target, float damage, float pierce, Vec3d push, int hitstop, RegistryKey<DamageType> type) {
+		if (Finisher.running(player)) {
+			return false; // 피니시 동안에는 연출의 타격만 들어간다
+		}
 		DamageSource source = new DamageSource(player.getWorld().getRegistryManager().get(RegistryKeys.DAMAGE_TYPE).entryOf(type), player);
 		Vec3d before = target.getVelocity();
 		damage *= MomentumCore.power(player) * GearEffects.damage(player, target);

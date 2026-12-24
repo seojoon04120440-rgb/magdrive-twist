@@ -2,6 +2,7 @@ package com.trick_casino.entity;
 
 import com.trick_casino.boss.Mark;
 import com.trick_casino.boss.Marks;
+import com.trick_casino.finish.Finishable;
 import com.trick_casino.gear.GearRarity;
 import com.trick_casino.network.CasinoPackets;
 import com.trick_casino.network.CasinoPackets.Fx;
@@ -22,6 +23,7 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
@@ -30,10 +32,12 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /** 잭팟 미믹. 릴을 돌려 나온 그림 셋을 차례로 공격으로 쓰고, 다 쓰면 잠깐 지친다. 해골이 나오면 스스로 터져 버린다. */
-public class JackpotMimicEntity extends CasinoMob {
-	public static final int WAKE = 1, SPIN = 2, COINS = 3, CARDS = 4, SLAM = 5, DICE = 6, CHARGE = 7, BUST = 8, TIRED = 9;
-	private static final int[] LENGTH = {0, 34, 34, 46, 40, 40, 26, 34, 70, 56};
+public class JackpotMimicEntity extends CasinoMob implements Finishable {
+	public static final int WAKE = 1, SPIN = 2, COINS = 3, CARDS = 4, SLAM = 5, DICE = 6, CHARGE = 7, BUST = 8, TIRED = 9, CAUGHT = 10;
+	private static final int[] LENGTH = {0, 34, 34, 46, 40, 40, 26, 34, 70, 56, 90};
 	private static final TrackedData<Integer> REELS = DataTracker.registerData(JackpotMimicEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private int held;
+	private boolean struck;
 	private int step = 3;
 	private float aim;
 
@@ -92,12 +96,38 @@ public class JackpotMimicEntity extends CasinoMob {
 	@Override
 	public boolean damage(DamageSource source, float amount) {
 		if (!getWorld().isClient && source.getAttacker() instanceof PlayerEntity) {
-			if (action() == WAKE) {
+			if (action() == WAKE || action() == CAUGHT && !struck) {
 				return false;
 			}
-			amount *= action() == TIRED || action() == BUST && actionTicks() > 34 ? 1.1f : 0.7f;
+			amount *= struck ? 1f : action() == TIRED || action() == BUST && actionTicks() > 34 ? 1.1f : 0.7f;
 		}
 		return super.damage(source, amount);
+	}
+
+	@Override
+	public boolean kneeling() {
+		return isAlive() && action() == TIRED;
+	}
+
+	@Override
+	public void caught(int ticks) {
+		held = ticks;
+		Marks.cancel(this);
+		act(CAUGHT);
+	}
+
+	@Override
+	public void finished(ServerPlayerEntity player, float share, boolean last) {
+		struck = true;
+		timeUntilRegen = 0;
+		// 중간 보스라서 보스보다 크게 들어간다
+		damage(getDamageSources().playerAttack(player), getMaxHealth() * share * 3.2f);
+		struck = false;
+	}
+
+	@Override
+	protected float curseChance() {
+		return 0.15f;
 	}
 
 	@Override
@@ -124,7 +154,7 @@ public class JackpotMimicEntity extends CasinoMob {
 		LivingEntity target = getTarget();
 		ServerWorld world = (ServerWorld) getWorld();
 		getNavigation().stop();
-		if (target != null && action != BUST && action != TIRED && action != WAKE && !(action == CHARGE && tick > 10) && !(action == SLAM && tick > 8)) {
+		if (target != null && action != BUST && action != TIRED && action != WAKE && action != CAUGHT && !(action == CHARGE && tick > 10) && !(action == SLAM && tick > 8)) {
 			face(target, 16f);
 		}
 		Vec3d prey = target == null ? ahead(4) : target.getPos();
@@ -212,6 +242,12 @@ public class JackpotMimicEntity extends CasinoMob {
 				}
 				done(tick, end, 10);
 			}
+			case CAUGHT -> {
+				if (tick >= held) {
+					rest = 10;
+					act(0);
+				}
+			}
 			case TIRED -> {
 				if (tick == end - 1) {
 					rest = 6;
@@ -256,6 +292,15 @@ public class JackpotMimicEntity extends CasinoMob {
 		dropStack((random.nextBoolean() ? CasinoItems.GLOVES : CasinoItems.BAND).rolled(random.nextInt(100) < 14 ? GearRarity.LEGENDARY : random.nextInt(100) < 55 ? GearRarity.EPIC : GearRarity.RARE, random));
 		if (random.nextInt(100) < 18) {
 			dropStack(new ItemStack(CasinoItems.ROULETTE_LACQUER));
+		}
+		if (random.nextInt(100) < 16) {
+			dropBossCard(com.trick_casino.item.BossCardItem.Skill.JACKPOT);
+		}
+		if (random.nextInt(100) < 25) {
+			dropTarot();
+		}
+		if (random.nextInt(100) < 20) {
+			dropGear(0.6f);
 		}
 	}
 

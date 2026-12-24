@@ -62,7 +62,7 @@ public final class GearEffects {
 			k *= 1.6f;
 			CasinoPackets.fx(player.getServerWorld(), CasinoPackets.Fx.CRIT, Magnetics.center(target), 0, 0);
 		}
-		return k;
+		return k * TarotEffects.damage(player, target);
 	}
 
 	/** 실제로 들어간 피해 dealt 뒤에 부른다. */
@@ -73,6 +73,9 @@ public final class GearEffects {
 		}
 		if (!target.isAlive() && gear.total(Affix.SLAYER) > 0) {
 			MomentumCore.gain(player, gear.total(Affix.SLAYER));
+		}
+		if (!target.isAlive()) {
+			TarotEffects.killed(player, target);
 		}
 		State s = state(player);
 		long now = player.getWorld().getTime();
@@ -113,7 +116,7 @@ public final class GearEffects {
 	}
 
 	public static float decay(ServerPlayerEntity player) {
-		return Math.max(0.15f, 1f - GearInventory.of(player).total(Affix.KEEP) / 100f);
+		return Math.max(0.15f, 1f - GearInventory.of(player).total(Affix.KEEP) / 100f) * (GearInventory.of(player).cursed(Curse.LEAK) ? 3f : 1f);
 	}
 
 	public static int link(net.minecraft.entity.player.PlayerEntity player) {
@@ -121,6 +124,12 @@ public final class GearEffects {
 	}
 
 	public static float guard(net.minecraft.entity.player.PlayerEntity player) {
-		return 1f - Math.min(40, GearInventory.of(player).total(Affix.GUARD)) / 100f;
+		GearInventory gear = GearInventory.of(player);
+		return (1f - Math.min(40, gear.total(Affix.GUARD)) / 100f) * (gear.cursed(Curse.GLASS) ? 1.4f : 1f) * TarotEffects.guard(player);
+	}
+
+	/** 회복량의 배율. 죽음 카드는 절반, 술 금지 판에서는 거의 낫지 않는다. */
+	public static float heal(net.minecraft.entity.player.PlayerEntity player) {
+		return TarotEffects.heal(player) * (DealerEntity.dry(player) ? 0.25f : 1f);
 	}
 }

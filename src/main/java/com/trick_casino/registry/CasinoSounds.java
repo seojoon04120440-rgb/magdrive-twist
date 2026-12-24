@@ -17,8 +17,10 @@ public final class CasinoSounds {
 	public static final SoundEvent GEAR_WEAR = sound("gear_wear"), GEAR_REROLL = sound("gear_reroll"), TABLE_SPIN = sound("table_spin"), LACQUER = sound("lacquer"), CRIT = sound("crit"), GEAR_FUSE = sound("gear_fuse");
 	/** 슬롯머신과 잭팟 미믹. */
 	public static final SoundEvent SLOT_SPIN = sound("slot_spin"), SLOT_STOP = sound("slot_stop"), SLOT_WIN = sound("slot_win"), MIMIC_WAKE = sound("mimic_wake"), MIMIC_TIRED = sound("mimic_tired");
-	/** 보스 음악 세 판. */
-	public static final SoundEvent[] MUSIC = {sound("music_dealer_1"), sound("music_dealer_2"), sound("music_dealer_3")};
+	/** 피니시, 타로, 맨얼굴의 딜러. */
+	public static final SoundEvent FINISH_OPEN = sound("finish_open"), FINISH_HIT = sound("finish_hit"), TAROT = sound("tarot"), MASK_CRACK = sound("mask_crack"), UNMASK = sound("unmask"), UNMASK_WIND = sound("unmask_wind"), HAND_SLAM = sound("hand_slam"), VOID_RISE = sound("void_rise");
+	/** 보스 음악. 네 번째는 맨얼굴의 딜러. */
+	public static final SoundEvent[] MUSIC = {sound("music_dealer_1"), sound("music_dealer_2"), sound("music_dealer_3"), sound("music_dealer_4")};
 
 	private CasinoSounds() {
 	}

@@ -8,7 +8,9 @@ public enum Finish {
 	/** 검은 바탕에 금빛. 딜러에게서만 나온다. */
 	ALL_IN(0x26221F, 0xFFAE32, 1.3f, 1.0f),
 	/** 짙은 붉은색에 장밋빛 금. 버려진 카지노의 상자에서 나온다. */
-	ROULETTE(0x84222E, 0xFF6A52, 1.3f, 0.75f);
+	ROULETTE(0x84222E, 0xFF6A52, 1.3f, 0.75f),
+	/** 도자기 흰색에 보랏빛. 맨얼굴의 딜러에게서만 나온다. */
+	HOUSE(0xF2ECF8, 0xB05CFF, 1.4f, 0.65f);
 
 	private static final String KEY = "Finish";
 	public final int tint, sheen;

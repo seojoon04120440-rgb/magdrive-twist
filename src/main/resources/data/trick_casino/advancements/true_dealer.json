@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:house_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.true_dealer"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.true_dealer.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trick_casino:house_lacquer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "trick_casino:beat_dealer"
+}

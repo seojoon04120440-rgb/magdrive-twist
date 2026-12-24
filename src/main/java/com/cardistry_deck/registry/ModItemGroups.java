@@ -26,7 +26,7 @@ public final class ModItemGroups {
 	public static List<Item> order() {
 		return List.of(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE, ModItems.CARDISTRY_DECK, com.trick_chip.registry.ModItems.TRICK_CHIP, com.trick_yoyo.registry.ModItems.TRICK_YOYO,
 				com.flipping_balisong.registry.ModItems.FLIPPING_BALISONG, com.trick_pen.registry.ModItems.TRICK_PEN,
-				CasinoItems.INVITATION_PIECE, CasinoItems.INVITATION, CasinoItems.GOLDEN_INVITATION, CasinoItems.FLYER, CasinoItems.DEALER_TABLE, CasinoItems.ALL_IN_LACQUER, CasinoItems.ROULETTE_LACQUER,
+				CasinoItems.INVITATION_PIECE, CasinoItems.INVITATION, CasinoItems.GOLDEN_INVITATION, CasinoItems.FLYER, CasinoItems.DEALER_TABLE, CasinoItems.ALL_IN_LACQUER, CasinoItems.ROULETTE_LACQUER, CasinoItems.HOUSE_LACQUER,
 				CasinoItems.SOLDIER_EGG, CasinoItems.GOLEM_EGG, CasinoItems.DICE_EGG, CasinoItems.MIMIC_EGG);
 	}
 
@@ -39,6 +39,10 @@ public final class ModItemGroups {
 						entries.add(CasinoItems.GLOVES.sample(rarity));
 						entries.add(CasinoItems.BAND.sample(rarity));
 					}
+					entries.add(CasinoItems.GLOVES.cursedSample());
+					entries.add(CasinoItems.BAND.cursedSample());
+					CasinoItems.TAROTS.forEach(entries::add);
+					CasinoItems.BOSS_CARDS.forEach(entries::add);
 					CasinoBlocks.DECOR_ITEMS.values().forEach(entries::add);
 				}).build());
 	}

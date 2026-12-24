@@ -147,10 +147,12 @@ public final class CasinoRenderers {
 			if (move == DealerMove.VANISH && Math.abs(time - move.strike) < 1.6f) {
 				return; // 카드로 흩어진 순간
 			}
-			boolean down = move == DealerMove.STAGGER || move == DealerMove.FALL;
-			int held = action == 0 || move == DealerMove.SHIFT ? mob.phase() - 1 : DealerDrawer.held(action);
+			boolean down = move == DealerMove.STAGGER || move == DealerMove.FALL || move == DealerMove.CAUGHT;
+			// 가면은 벗는 동작의 한가운데에서 깨진다
+			int face = mob.phase() == 4 && !(move == DealerMove.UNMASK && time < move.strike) ? 2 : mob.phase() == 4 || mob.cracked() ? 1 : 0;
+			int held = action == 0 || move == DealerMove.SHIFT ? face == 2 ? DealerDrawer.EMPTY : Math.min(2, mob.phase() - 1) : DealerDrawer.held(action);
 			float power = down ? 0.12f : 0.35f + 0.2f * mob.phase() + (move != DealerMove.NONE && time < move.strike ? 0.2f : 0f);
-			DealerDrawer.draw(painter, m, DealerDrawer.pose(walk, pace, action, time, age), held, action == 0 ? look : look * 0.4f, nod, age, Math.min(1.1f, power), fine, 0xFFFFFF);
+			DealerDrawer.draw(painter, m, DealerDrawer.pose(walk, pace, action, time, age), held, action == 0 ? look : look * 0.4f, nod, age, Math.min(1.1f, power), fine, face == 2 ? 0xC4B4E0 : 0xFFFFFF, face);
 		}
 
 		@Override
@@ -289,7 +291,7 @@ public final class CasinoRenderers {
 			TableDrawer.draw(painter, m, MinecraftClient.getInstance().world == null ? 0 : (MinecraftClient.getInstance().world.getTime() % 1000) * 0.002f, 0f, mode != ModelTransformationMode.GROUND, 0xFFFFFF);
 			return;
 		}
-		int rarity = GearData.read(stack).rarity().ordinal();
+		int rarity = GearData.read(stack).look();
 		switch (mode) {
 			case GUI -> m.rotateX(0.22f).rotateY(gear.slot == 0 ? 0.35f : 3.5f).scale(gear.slot == 0 ? 0.95f : 1.02f);
 			case GROUND -> m.translate(0, 0.05f, 0).scale(0.55f);
@@ -332,7 +334,7 @@ public final class CasinoRenderers {
 		@Override
 		public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
 			GearInventory gear = GearInventory.of(player);
-			int gloves = gear.rarity(GearInventory.GLOVES), band = gear.rarity(GearInventory.BAND);
+			int gloves = gear.look(GearInventory.GLOVES), band = gear.look(GearInventory.BAND);
 			if (gloves < 0 && band < 0 || player.isInvisible()) {
 				return;
 			}

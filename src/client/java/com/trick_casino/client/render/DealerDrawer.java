@@ -23,7 +23,7 @@ public final class DealerDrawer {
 	private static final CardMesh CARDS = new CardMesh();
 	private static final float[] REST = rest();
 	private static final Key[][] MOVES = moves();
-	private static Sculpt torso, head, upper, lower, palm, open, fist, thigh, shin, shoe, tail;
+	private static Sculpt torso, head, bare, cracks, upper, lower, palm, open, fist, thigh, shin, shoe, tail;
 
 	private DealerDrawer() {
 	}
@@ -69,6 +69,17 @@ public final class DealerDrawer {
 				new Key(32, of(REST, LEAN, -20f, RX, .80f, RY, .30f, RZ, -.02f, RG, 0f, LX, -.80f, LY, .30f, LZ, -.02f, LG, 0f, NOD, 26f, Y, .24f), true), new Key(50, of(REST, LEAN, -16f, RX, .80f, RY, .26f, RZ, -.04f, RG, 0f, LX, -.80f, LY, .26f, LZ, -.04f, LG, 0f, NOD, 20f, Y, .20f), false), new Key(62, REST, false)};
 		float[] knee = of(REST, LEAN, 30f, Y, -.60f, RX, .36f, RY, -.74f, RZ, -.28f, RG, .3f, LX, -.30f, LY, -.40f, LZ, -.34f, LG, .4f, NOD, -26f, FRZ, .46f, FRY, .02f, FLZ, -.30f, TILT, -10f);
 		m[DealerMove.STAGGER.ordinal()] = new Key[] {new Key(0, REST, false), new Key(4, of(REST, LEAN, -24f, RX, .60f, RY, .10f, RZ, .20f, LX, -.60f, LY, .16f, LZ, .16f, NOD, 24f), true), new Key(14, knee, false), new Key(40, of(knee, LEAN, 34f, NOD, -30f), false), new Key(68, knee, false), new Key(84, REST, false)};
+		// 피니시에 붙잡힘: 무릎 꿇은 채 맞을 때마다 튀고, 끝에는 뒤로 젖혀진다
+		float[] jolt = of(knee, LEAN, -14f, NOD, 28f, RX, .70f, RY, .20f, RZ, .10f, RG, 0f, LX, -.70f, LY, .16f, LZ, .10f, LG, 0f, Y, -.50f);
+		m[DealerMove.CAUGHT.ordinal()] = new Key[] {new Key(0, knee, false), new Key(10, of(knee, LEAN, 10f, RX, .30f, RY, -.20f, RZ, -.30f, LX, -.30f, LY, -.20f, LZ, -.30f, NOD, 6f), false), new Key(14, jolt, true), new Key(18, of(knee, LEAN, 16f, NOD, -6f), false), new Key(20, jolt, true), new Key(24, of(knee, LEAN, 20f, NOD, -10f, TILT, 14f), false), new Key(26, jolt, true), new Key(30, of(knee, LEAN, 14f, NOD, -4f), false), new Key(33, jolt, true), new Key(43, of(knee, LEAN, 36f, NOD, -30f), false),
+				new Key(47, of(jolt, LEAN, -34f, Y, -.40f, NOD, 36f), true), new Key(56, of(jolt, LEAN, -26f, Y, -.52f, NOD, 30f), false), new Key(66, knee, false)};
+		// 가면을 벗는다: 두 손으로 얼굴을 감싸고 떨다가 팔을 활짝 벌리며 떠오른다
+		m[DealerMove.UNMASK.ordinal()] = new Key[] {new Key(0, knee, false), new Key(16, of(knee, LEAN, 40f, RX, .10f, RY, .06f, RZ, -.34f, RG, .2f, LX, -.10f, LY, .06f, LZ, -.34f, LG, .2f, NOD, -24f), false), new Key(30, of(knee, LEAN, 44f, RX, .08f, RY, .05f, RZ, -.36f, RG, .4f, LX, -.08f, LY, .05f, LZ, -.36f, LG, .4f, NOD, -28f, TILT, 14f), false), new Key(42, of(knee, LEAN, 46f, RX, .08f, RY, .05f, RZ, -.36f, RG, 1f, LX, -.08f, LY, .05f, LZ, -.36f, LG, 1f, NOD, -30f, TILT, -14f), false),
+				new Key(47, of(REST, LEAN, -26f, RX, .84f, RY, .34f, RZ, .04f, RG, 0f, LX, -.84f, LY, .34f, LZ, .04f, LG, 0f, NOD, 34f, Y, .42f, FRY, .10f, FLY, .16f), true), new Key(76, of(REST, LEAN, -16f, RX, .80f, RY, .22f, RZ, .0f, RG, 0f, LX, -.80f, LY, .22f, LZ, .0f, LG, 0f, NOD, 12f, Y, .46f, FRY, .12f, FLY, .18f), false), new Key(92, REST, false)};
+		m[DealerMove.HANDS.ordinal()] = new Key[] {new Key(0, REST, false), new Key(8, of(REST, LEAN, -10f, RX, .30f, RY, .60f, RZ, -.40f, RG, 0f, LX, -.40f, LY, -.10f, LZ, -.40f, LG, 0f, NOD, 8f, Y, .16f), false), new Key(22, of(REST, LEAN, 14f, RX, .30f, RY, -.30f, RZ, -.60f, RG, 1f, LX, -.30f, LY, .60f, LZ, -.40f, LG, 0f, Y, .06f), true), new Key(36, of(REST, LEAN, 12f, RX, .30f, RY, .60f, RZ, -.40f, RG, 0f, LX, -.30f, LY, -.30f, LZ, -.60f, LG, 1f, Y, .06f), true), new Key(50, of(REST, LEAN, 14f, RX, .30f, RY, -.30f, RZ, -.60f, RG, 1f, LX, -.30f, LY, .60f, LZ, -.40f, LG, 0f, Y, .06f), true),
+				new Key(66, of(REST, LEAN, -18f, RX, .34f, RY, .74f, RZ, -.14f, RG, 0f, LX, -.34f, LY, .74f, LZ, -.14f, LG, 0f, NOD, 16f, Y, .26f), false), new Key(82, of(REST, LEAN, 28f, RX, .30f, RY, -.46f, RZ, -.56f, RG, 1f, LX, -.30f, LY, -.46f, LZ, -.56f, LG, 1f, NOD, -10f, Y, -.12f), true), new Key(96, REST, false)};
+		m[DealerMove.TABLE.ordinal()] = new Key[] {new Key(0, REST, false), new Key(12, of(REST, TWIST, -60f, LEAN, 14f, RX, -.30f, RY, -.10f, RZ, -.50f, RG, 0f, LX, -.60f, LY, .10f, LZ, .10f, LG, 0f), false), new Key(20, of(REST, TWIST, 60f, LEAN, 6f, RX, .80f, RY, .10f, RZ, -.10f, RG, 0f, LX, -.50f, LY, .20f, LZ, -.40f, LG, 0f, Y, .20f), true), new Key(60, of(REST, LEAN, -8f, RX, .60f, RY, .30f, RZ, -.36f, RG, 0f, LX, -.60f, LY, .30f, LZ, -.36f, LG, 0f, Y, .34f, NOD, 6f), false), new Key(108, of(REST, LEAN, -14f, RX, .66f, RY, .46f, RZ, -.30f, RG, 0f, LX, -.66f, LY, .46f, LZ, -.30f, LG, 0f, Y, .40f, NOD, 14f), false), new Key(118, of(REST, LEAN, 20f, RX, .40f, RY, -.40f, RZ, -.50f, RG, 1f, LX, -.40f, LY, -.40f, LZ, -.50f, LG, 1f, Y, -.06f), true), new Key(132, REST, false)};
+		m[DealerMove.WIRE.ordinal()] = new Key[] {new Key(0, REST, false), new Key(10, of(REST, TWIST, 50f, RX, -.40f, RY, .20f, RZ, -.40f, RG, 1f, LX, .30f, LY, .20f, LZ, -.40f, LG, 1f), false), new Key(16, of(REST, LEAN, -4f, RX, .84f, RY, .20f, RZ, -.06f, RG, 1f, LX, -.84f, LY, .20f, LZ, -.06f, LG, 1f, Y, .10f), true), new Key(34, of(REST, TWIST, -50f, RX, -.30f, RY, .20f, RZ, -.40f, RG, 1f, LX, .40f, LY, .20f, LZ, -.40f, LG, 1f), false), new Key(40, of(REST, LEAN, -4f, RX, .84f, RY, .30f, RZ, -.06f, RG, 1f, LX, -.84f, LY, .30f, LZ, -.06f, LG, 1f, Y, .14f), true), new Key(68, of(REST, LEAN, 6f, RX, .70f, RY, -.10f, RZ, -.30f, RG, 1f, LX, -.70f, LY, -.10f, LZ, -.30f, LG, 1f), false), new Key(84, REST, false)};
 		m[DealerMove.FALL.ordinal()] = new Key[] {new Key(0, REST, false), new Key(6, of(REST, LEAN, -26f, RX, .66f, RY, .20f, RZ, .20f, RG, 0f, LX, -.66f, LY, .20f, LZ, .20f, LG, 0f, NOD, 30f), true), new Key(24, knee, false), new Key(44, of(knee, LEAN, 54f, NOD, -30f, Y, -.70f), false)};
 		return m;
 	}
@@ -80,6 +91,7 @@ public final class DealerDrawer {
 			case DROP, ROLL, CALL -> CHIPS;
 			case DASH, SLASH -> KNIFE;
 			case SPIN -> CUBE;
+			case HANDS, TABLE, WIRE, UNMASK, CAUGHT -> EMPTY;
 			default -> EMPTY;
 		};
 	}
@@ -138,6 +150,29 @@ public final class DealerDrawer {
 				.tube(HAIR, 12, .040f, .008f, false, new float[] {0, .02f, .16f}, new float[] {0, -.03f, .215f}, new float[] {0, -.13f, .245f}, new float[] {.01f, -.22f, .250f}, new float[] {.02f, -.29f, .285f}).reset().move(0, .0f, .19f).ball(VELVET, .045f, .022f, .030f, 14, false)
 				.reset().move(-.0535f, .0405f, -.1755f).turn(0, -18, 0).plateLit(suit(0), .0135f, .003f).reset().move(.0535f, .0405f, -.1755f).turn(0, 18, 0).plateLit(suit(2), .0125f, .003f).done();
 
+		// 맨얼굴: 텅 빈 어둠에 무늬 두 개가 눈처럼 타고, 찢어진 입이 웃는다. 가면은 한 조각만 남았다
+		bare = new Sculpt()
+				.loft(PATENT, 36, 2.1f, r(-.225f, 0, 0, -.05f, 0), r(-.215f, .040f, .045f, -.05f, 0), r(-.15f, .088f, .105f, -.024f, 0), r(-.06f, .120f, .142f, -.006f, 0), r(.05f, .138f, .156f, .004f, 0), r(.14f, .132f, .148f, .010f, 0), r(.21f, .092f, .104f, .012f, 0), r(.245f, 0, 0, .012f, 0))
+				.loft(PORCELAIN, 28, 2.1f, 8, 104, false, r(-.10f, .118f, .143f, -.016f, 0), r(-.02f, .142f, .166f, -.002f, 0), r(.06f, .152f, .172f, .002f, 0), r(.15f, .147f, .160f, .004f, 0), r(.205f, .108f, .120f, .008f, 0));
+		for (int i = 0; i < 9; i++) {
+			// 묶였던 머리가 불길처럼 위로 솟는다
+			float a = (i - 4) * .42f, x = (float) Math.sin(a), z = (float) Math.cos(a), up = .34f + .09f * (float) Math.cos(a * 1.4f) + .05f * (i % 2);
+			bare.reset().tube(HAIR, 10, .046f, .004f, false, new float[] {x * .10f, .12f, .03f + z * .07f}, new float[] {x * .15f, .25f, .07f + z * .10f}, new float[] {x * .13f, up, .12f + z * .13f}, new float[] {x * .20f, up + .15f, .11f + z * .20f});
+		}
+		bare.reset().move(-.056f, .034f, -.152f).turn(4, 14, -8).plateLit(suit(0), .034f, .006f).reset().move(.060f, .036f, -.176f).turn(4, -16, 8).plateLit(suit(1), .030f, .006f);
+		float[][] grin = new float[26][];
+		for (int i = 0; i < 13; i++) {
+			// 위아래로 들쭉날쭉한 이
+			float x = -1 + i / 6f, y = .55f * x * x;
+			grin[i] = new float[] {x, y + (i % 2 == 0 ? .10f : -.06f)};
+			grin[25 - i] = new float[] {x, y - (i == 0 || i == 12 ? .02f : i % 2 == 0 ? .30f : .16f)};
+		}
+		bare.reset().move(0, -.105f, -.148f).turn(-14, 0, 0).plateLit(grin, .088f, .005f).done();
+		// 가면에 간 금
+		cracks = new Sculpt().tube(EYE, 5, .0038f, .0026f, true, new float[] {-.062f, .118f, -.166f}, new float[] {-.046f, .070f, -.176f}, new float[] {-.070f, .022f, -.166f}, new float[] {-.040f, -.030f, -.170f}, new float[] {-.058f, -.090f, -.148f})
+				.tube(EYE, 5, .0032f, .0018f, true, new float[] {-.046f, .070f, -.177f}, new float[] {-.006f, .086f, -.182f}, new float[] {.030f, .066f, -.178f}, new float[] {.062f, .098f, -.166f})
+				.tube(EYE, 5, .0032f, .0018f, true, new float[] {-.040f, -.030f, -.171f}, new float[] {.012f, -.052f, -.168f}, new float[] {.040f, -.100f, -.146f}).done();
+
 		upper = new Sculpt().loft(SHIRT, 22, 2f, r(-ARM - .02f, .052f, .052f, 0, 0), r(-ARM + .05f, .062f, .062f, 0, 0), r(-.26f, .066f, .066f, 0, 0), r(-.12f, .080f, .080f, 0, 0), r(-.02f, .086f, .084f, 0, 0), r(.05f, .062f, .062f, 0, 0), r(.075f, 0, 0, 0, 0))
 				.loft(VELVET, 22, 2f, r(-.232f, .064f, .064f, 0, 0), r(-.228f, .075f, .075f, 0, 0), r(-.196f, .076f, .076f, 0, 0), r(-.192f, .066f, .066f, 0, 0)).loft(GOLD, 22, 2f, r(-.217f, .074f, .074f, 0, 0), r(-.216f, .078f, .078f, 0, 0), r(-.208f, .078f, .078f, 0, 0), r(-.207f, .074f, .074f, 0, 0)).done();
 		lower = new Sculpt().loft(SHIRT, 22, 2f, r(-.33f, .044f, .044f, 0, 0), r(-.22f, .057f, .057f, 0, 0), r(-.10f, .062f, .062f, 0, 0), r(0, .057f, .057f, 0, 0), r(.04f, .03f, .03f, 0, 0), r(.045f, 0, 0, 0, 0))
@@ -185,15 +220,47 @@ public final class DealerDrawer {
 	 * @param power 눈빛 0~1. 판이 오를수록 밝다
 	 */
 	public static void draw(Painter painter, Matrix4f base, float[] p, int held, float look, float nod, float time, float power, boolean fine, int tint) {
+		draw(painter, base, p, held, look, nod, time, power, fine, tint, 0);
+	}
+
+	/** 맨얼굴의 눈빛. */
+	public static final int VIOLET = 0xB05CFF;
+
+	/** 떠 있는 두 손의 자리 (딜러 기준). side = 1 오른쪽, -1 왼쪽. */
+	private static Matrix4f floating(Matrix4f base, int side, float time, float lift) {
+		return new Matrix4f(base).translate(side * (1.25f + .08f * (float) Math.sin(time * .06f + side)), 1.75f + .14f * (float) Math.sin(time * .08f + side * 1.3f) + lift, .10f - .25f * lift).rotateY(rad(side * 24)).rotateZ(rad(side * -14)).rotateX(rad(150 + 10 * (float) Math.sin(time * .07f)));
+	}
+
+	/** 큰 장갑 한 짝. 손끝이 아래, 손바닥이 z-. 바닥에 내리꽂히는 손도 이것이다. */
+	public static void glove(Painter painter, Matrix4f m, boolean closed, float power, boolean fine) {
 		if (torso == null) {
 			build();
 		}
-		int eyes = held == KNIFE || held == CUBE ? 0xFF3B2A : held == CHIPS ? 0xFFC23A : 0x7FE0FF;
+		palm.draw(painter, m, fine, 0xD8C8F0, 0, 0);
+		(closed ? fist : open).draw(painter, m, fine, 0xD8C8F0, 0, 0);
+	}
+
+	/** @param face 0 가면, 1 금이 간 가면, 2 맨얼굴 (룰렛 후광과 떠 있는 두 손이 함께 나온다) */
+	public static void draw(Painter painter, Matrix4f base, float[] p, int held, float look, float nod, float time, float power, boolean fine, int tint, int face) {
+		if (torso == null) {
+			build();
+		}
+		int eyes = face == 2 ? VIOLET : held == KNIFE || held == CUBE ? 0xFF3B2A : held == CHIPS ? 0xFFC23A : 0x7FE0FF;
 		Matrix4f body = new Matrix4f(base).translate(0, p[Y] + HIP, p[Z]).rotateY(rad(-p[TWIST])).rotateX(rad(-p[LEAN])).rotateZ(rad(p[ROLL]));
 		// 골반은 몸통보다 덜 숙인다
 		torso.draw(painter, body, fine, tint, 0, 0);
 		Matrix4f neck = new Matrix4f(body).translate(0, .93f + .15f, -.012f).rotateY(rad(p[TWIST] * .85f - look - p[YAW])).rotateX(rad(-nod - p[NOD] + p[LEAN] * .45f)).rotateZ(rad(p[TILT]));
-		head.draw(painter, neck, fine, tint, eyes, power);
+		(face == 2 ? bare : head).draw(painter, neck, fine, tint, eyes, face == 2 ? 1.1f : power);
+		if (face == 1) {
+			cracks.draw(painter, neck, fine, tint, VIOLET, .8f + .2f * (float) Math.sin(time * .3f));
+		}
+		if (face == 2) {
+			// 등 뒤에 떠서 도는 룰렛 후광
+			LandmarkDrawer.draw(painter, new Matrix4f(body).translate(0, 1.02f, .46f).scale(.21f), LandmarkDrawer.WHEEL, time * 1.6f, fine);
+			for (int side = -1; side <= 1; side += 2) {
+				glove(painter, floating(base, side, time, p[side > 0 ? RG : LG] < .15f ? .35f : 0).scale(2.7f), p[side > 0 ? RG : LG] > .8f, power, fine);
+			}
+		}
 		float sway = 6 * (float) Math.sin(time * .08f);
 		Matrix4f skirt = new Matrix4f(body).translate(0, .10f, .142f + .0011f * Math.max(0, p[LEAN])).rotateX(rad(p[LEAN] * .72f - 7 - Math.abs(p[TWIST]) * .10f + sway * .3f)).rotateZ(rad(p[TWIST] * .10f + sway * .4f));
 		tail.draw(painter, skirt, fine, tint, 0, 0);

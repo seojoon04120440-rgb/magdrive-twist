@@ -22,6 +22,9 @@ public final class CubeFeature extends FeatureRenderer<AbstractClientPlayerEntit
 	@Override
 	public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance,
 			float tickDelta, float animationProgress, float headYaw, float headPitch) {
+		if (com.trick_casino.client.fx.FinisherFx.of(player) != null) {
+			return; // 피니시 동안에는 큰 것이 따로 그려진다
+		}
 		ClientCube cube = ClientCube.of(player);
 		cube.update(player);
 		if (cube.weight <= 0.001f || !MagDriveCubeItem.isHeld(player)) {

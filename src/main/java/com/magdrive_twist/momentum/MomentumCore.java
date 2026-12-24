@@ -78,7 +78,7 @@ public final class MomentumCore {
 	}
 
 	public static void spend(ServerPlayerEntity player) {
-		state(player).momentum = 0f;
+		state(player).momentum = Math.min(state(player).momentum, com.trick_casino.gear.TarotEffects.kept(player));
 	}
 
 	/** 적을 맞힐 때마다 조금씩. 한꺼번에 여럿을 맞혀도 한 틱에 오르는 양은 정해져 있다. */

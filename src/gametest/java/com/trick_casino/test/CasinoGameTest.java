@@ -15,11 +15,18 @@ import com.trick_casino.entity.ChipGolemEntity;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.entity.DiceBombEntity;
 import com.trick_casino.entity.JackpotMimicEntity;
+import com.trick_casino.finish.FinishPlan;
+import com.trick_casino.finish.Finisher;
 import com.trick_casino.gear.Affix;
+import com.trick_casino.gear.Curse;
 import com.trick_casino.gear.GearData;
 import com.trick_casino.gear.GearInventory;
 import com.trick_casino.gear.GearItem;
 import com.trick_casino.gear.GearRarity;
+import com.trick_casino.gear.Tarot;
+import com.trick_casino.gear.TarotEffects;
+import com.trick_casino.gear.TarotItem;
+import com.trick_casino.item.BossCardItem;
 import com.trick_casino.item.Finish;
 import com.trick_casino.registry.CasinoBlocks;
 import com.trick_casino.registry.CasinoEntities;
@@ -254,6 +261,10 @@ public class CasinoGameTest implements FabricGameTest {
 		context.runAtTick(160, () -> dealer.setHealth(full * 0.3f));
 		context.runAtTick(164, () -> check(context, player, dealer.phase() == 3, "phase three should begin"));
 		context.runAtTick(250, () -> {
+			// 많이 맞은 사람에게는 맨얼굴을 보여 주지 않는다
+			for (int i = 0; i <= DealerEntity.GRACE; i++) {
+				dealer.touched();
+			}
 			dealer.setHealth(1f);
 			dealer.damage(world.getDamageSources().playerAttack(player), 50);
 			check(context, player, !dealer.isAlive(), "he should fall");
@@ -267,11 +278,11 @@ public class CasinoGameTest implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "moves", tickLimit = 1200)
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "moves", tickLimit = 1700)
 	public void everyMoveRuns(TestContext context) {
 		ServerPlayerEntity player = player(context, 4, 1);
 		DealerEntity dealer = DealerEntity.summon(context.getWorld(), context.getAbsolute(new Vec3d(4, 1, 5)), 180, true);
-		DealerMove[] moves = {DealerMove.FAN, DealerMove.RAIN, DealerMove.VANISH, DealerMove.DROP, DealerMove.ROLL, DealerMove.CALL, DealerMove.DASH, DealerMove.SPIN, DealerMove.SLASH};
+		DealerMove[] moves = {DealerMove.FAN, DealerMove.RAIN, DealerMove.VANISH, DealerMove.DROP, DealerMove.ROLL, DealerMove.CALL, DealerMove.DASH, DealerMove.SPIN, DealerMove.SLASH, DealerMove.HANDS, DealerMove.TABLE, DealerMove.WIRE};
 		context.runAtTick(72, () -> player.changeGameMode(GameMode.SURVIVAL));
 		int at = 80;
 		for (DealerMove move : moves) {
@@ -293,6 +304,146 @@ public class CasinoGameTest implements FabricGameTest {
 			}
 			check(context, player, dealer.move() == DealerMove.STAGGER && Marks.count(dealer) == 0, "he should stagger, is in " + dealer.move());
 			context.getWorld().getEntitiesByClass(CasinoMob.class, dealer.getBoundingBox().expand(24), e -> true).forEach(LivingEntity::discard);
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "unmask", tickLimit = 420)
+	public void cleanFightUnmasksTheDealer(TestContext context) {
+		ServerPlayerEntity player = player(context, 1, 1);
+		ServerWorld world = context.getWorld();
+		DealerEntity dealer = DealerEntity.summon(world, context.getAbsolute(new Vec3d(5, 1, 5)), 0, false).setStakes(0b10011);
+		float full = dealer.getMaxHealth();
+		context.runAtTick(74, () -> dealer.setHealth(full * 0.6f));
+		context.runAtTick(150, () -> dealer.setHealth(full * 0.3f));
+		context.runAtTick(230, () -> {
+			check(context, player, dealer.phase() == 3 && dealer.cracked(), "the mask should crack when he hardly lands a hit");
+			dealer.setHealth(4f);
+			dealer.damage(world.getDamageSources().playerAttack(player), 60);
+			check(context, player, dealer.isAlive() && dealer.phase() == 4 && dealer.move() == DealerMove.UNMASK, "he should unmask instead of dying: phase " + dealer.phase() + " " + dealer.move());
+			NbtCompound nbt = new NbtCompound();
+			dealer.writeCustomDataToNbt(nbt);
+			check(context, player, nbt.getByte("Phase") == 4 && nbt.getInt("Stakes") == 0b10011, "the fourth hand and the stakes should be saved: " + nbt);
+		});
+		context.runAtTick(330, () -> {
+			check(context, player, dealer.getHealth() > full * 0.35f, "he should win back health, has " + dealer.getHealth());
+			dealer.act(0);
+			dealer.setHealth(1f);
+			dealer.damage(world.getDamageSources().playerAttack(player), 60);
+			check(context, player, !dealer.isAlive(), "the true form should fall for good");
+		});
+		context.runAtTick(405, () -> {
+			List<ItemStack> loot = world.getEntitiesByClass(ItemEntity.class, player.getBoundingBox().expand(24), e -> true).stream().map(ItemEntity::getStack).toList();
+			check(context, player, loot.stream().anyMatch(i -> i.isOf(CasinoItems.HOUSE_LACQUER)) && loot.stream().anyMatch(i -> i.isOf(CasinoItems.BOSS_CARDS.get(BossCardItem.Skill.HANDS.ordinal()))) && loot.stream().anyMatch(i -> i.getItem() instanceof TarotItem) && loot.stream().anyMatch(i -> GearData.read(i).curse() != null), "the unmasked loot is missing: " + loot);
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "finisher", tickLimit = 260)
+	public void finisherOnlyWorksOnAKneelingBoss(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 2);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE));
+		DealerEntity dealer = DealerEntity.summon(context.getWorld(), context.getAbsolute(new Vec3d(4, 1, 5)), 180, false);
+		float[] health = new float[1];
+		context.runAtTick(76, () -> {
+			player.changeGameMode(GameMode.SURVIVAL);
+			dealer.act(0);
+			check(context, player, !Finisher.start(player), "a standing boss cannot be caught");
+			dealer.act(DealerMove.STAGGER.ordinal());
+			health[0] = dealer.getHealth();
+			check(context, player, Finisher.start(player) && dealer.move() == DealerMove.CAUGHT && Finisher.running(player), "a kneeling boss should be caught");
+		});
+		context.runAtTick(100, () -> {
+			player.damage(context.getWorld().getDamageSources().mobAttack(dealer), 15);
+			check(context, player, player.getHealth() >= player.getMaxHealth(), "nothing should hurt during a finisher: " + player.getHealth());
+			check(context, player, !Magnetics.strike(player, dealer, 20, 1, null, 0), "ordinary hits should wait");
+		});
+		context.runAtTick(76 + FinishPlan.CUBE.total + 12, () -> {
+			float lost = (health[0] - dealer.getHealth()) / dealer.getMaxHealth();
+			check(context, player, lost > 0.08f && lost < 0.13f, "it should take about a tenth of his health, took " + lost);
+			check(context, player, !Finisher.running(player) && dealer.move() != DealerMove.CAUGHT, "both should be free again");
+			dealer.discard();
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "curse", tickLimit = 40)
+	public void cursedGearIsStrongAndCruel(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 2);
+		var random = context.getWorld().random;
+		for (int i = 0; i < 300; i++) {
+			GearData data = GearData.read(CasinoItems.BAND.cursed(random));
+			check(context, player, data.curse() != null && data.options().size() == 4 && data.options().stream().allMatch(o -> o.value() >= o.affix().max && o.value() <= Math.round(o.affix().max * GearData.CURSED_PEAK)), "cursed options should beat the normal peak: " + data);
+		}
+		ItemStack glass = new ItemStack(CasinoItems.GLOVES);
+		new GearData(GearRarity.LEGENDARY, List.of(new GearData.Option(Affix.POWER, 24)), Curse.FRAIL).write(glass);
+		GearInventory gear = GearInventory.of(player);
+		gear.setStack(0, glass);
+		check(context, player, player.getMaxHealth() == 10f && gear.total(Affix.POWER) == 24 && gear.look(0) == 7, "half the health, all of the power: " + player.getMaxHealth());
+		gear.setStack(0, ItemStack.EMPTY);
+		check(context, player, player.getMaxHealth() == 20f && !gear.cursed(Curse.FRAIL), "the curse should leave with the gloves");
+		finish(context, player);
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "tarot", tickLimit = 160)
+	public void tarotChangesTheRules(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 2);
+		ItemStack cube = new ItemStack(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE), deck = new ItemStack(com.cardistry_deck.registry.ModItems.CARDISTRY_DECK);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(CasinoItems.TAROTS.get(Tarot.FOOL.ordinal())));
+		player.getMainHandStack().use(player.getWorld(), player, Hand.MAIN_HAND);
+		GearInventory gear = GearInventory.of(player);
+		check(context, player, gear.tarot() == Tarot.FOOL, "the card should be worn");
+		MobEntity husk = context.spawnMob(EntityType.HUSK, new Vec3d(4, 1, 5));
+		husk.setAiDisabled(true);
+		float[] hits = new float[4];
+		// 틱마다 한 대: 큐브, 큐브, 카드, 그리고 매달린 사나이
+		for (int i = 0; i < 3; i++) {
+			int n = i;
+			context.runAtTick(5 + i * 3, () -> {
+				player.setStackInHand(Hand.MAIN_HAND, n < 2 ? cube : deck);
+				husk.setHealth(20);
+				MomentumCore.spend(player);
+				Magnetics.strike(player, husk, 5, 1, null, 0);
+				hits[n] = 20 - husk.getHealth();
+			});
+		}
+		context.runAtTick(20, () -> {
+			check(context, player, hits[0] > hits[1] * 1.8f && hits[2] > hits[1] * 1.8f, "the first hit after a swap should double: " + hits[0] + " " + hits[1] + " " + hits[2]);
+			gear.setStack(GearInventory.TAROT, new ItemStack(CasinoItems.TAROTS.get(Tarot.HANGED.ordinal())));
+			player.changeGameMode(GameMode.SURVIVAL);
+			player.damage(context.getWorld().getDamageSources().fall(), 12);
+			check(context, player, player.getHealth() == player.getMaxHealth(), "the hanged man should not mind a fall");
+			gear.setStack(GearInventory.TAROT, new ItemStack(CasinoItems.TAROTS.get(Tarot.HERMIT.ordinal())));
+		});
+		context.runAtTick(24 + TarotEffects.STILL + 6, () -> {
+			check(context, player, TarotEffects.hidden(player) && player.isInvisible(), "the hermit should vanish when still");
+			husk.setHealth(20);
+			MomentumCore.spend(player);
+			Magnetics.strike(player, husk, 5, 1, null, 0);
+			check(context, player, 20 - husk.getHealth() > hits[1] * 2.7f && !TarotEffects.hidden(player), "the ambush should triple: " + (20 - husk.getHealth()));
+			// 탑: 쓰러진 자리가 터져 옆의 몹이 다친다
+			gear.setStack(GearInventory.TAROT, new ItemStack(CasinoItems.TAROTS.get(Tarot.TOWER.ordinal())));
+			MobEntity near = context.spawnMob(EntityType.HUSK, new Vec3d(5.5, 1, 5));
+			near.setAiDisabled(true);
+			husk.setHealth(1);
+			Magnetics.strike(player, husk, 5, 1, null, 0);
+			check(context, player, !husk.isAlive() && near.getHealth() < near.getMaxHealth(), "the tower should burst");
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "bosscard", tickLimit = 60)
+	public void bossCardsHurtFoesOnly(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 1.5);
+		player.changeGameMode(GameMode.SURVIVAL);
+		player.setYaw(0);
+		MobEntity husk = context.spawnMob(EntityType.HUSK, new Vec3d(4, 1, 4.6));
+		husk.setAiDisabled(true);
+		BossCardItem.play(player, BossCardItem.Skill.HANDS);
+		check(context, player, Marks.count(player) == 4, "four hands should be marked");
+		context.runAtTick(40, () -> {
+			check(context, player, husk.getHealth() < husk.getMaxHealth() || !husk.isAlive(), "the hands should hurt the husk");
+			check(context, player, player.getHealth() == player.getMaxHealth(), "but not me");
 			finish(context, player);
 		});
 	}

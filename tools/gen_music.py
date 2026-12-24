@@ -1,4 +1,4 @@
-"""딜러의 보스 음악 세 판. 진짜 첼로(튕기기·긋기)와 드럼 녹음(CC0)을 악보대로 연주시킨 스윙이다. 곡은 이 모드를 위해 새로 썼다.
+"""딜러의 보스 음악 네 판. 진짜 첼로(튕기기·긋기)와 드럼 녹음(CC0)을 악보대로 연주시킨 스윙이다. 곡은 이 모드를 위해 새로 썼다.
 
     python3 tools/gen_music.py
 """
@@ -94,6 +94,24 @@ def song(part):
                 for k, d in enumerate(('snare', 'snare', 'tom_hi', 'tom_hi', 'tom_lo', 'tom_lo')): b.add(bar, 1 + k * .5, drum(f'karoryfer_drums/{d}.ogg', 0, .3, .2), .26 + .03 * k, .3 - .12 * k, .18)
             if bar % 8 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.6, 1.2), .24, -.4, .2)
         return b.master(-16.)
+    if part == 4:   # 하우스: 한 음 한 음 내려앉는 저음, 반 박자 느린 선율, 가끔 멎는 숨
+        b = Band(152, 32, .60); down = -3
+        for bar in range(32):
+            i = bar % 16; root = CH[i][1] + down; root = root if root >= 36 else root + 12
+            for k in range(8):
+                m = root + (0, 0, 7, 0, 1, 0, 6, 0)[k]; b.add(bar, k * .5, cello('Sforzando', m, b.q * .32, 1 + k % 2, .05), .34 * (1.3 if k in (0, 4) else .85), -.2 + .1 * (k % 2), .18)
+            b.add(bar, 0, cello('Sustain', root, b.q * 3.6, 1, .3, .06), .34, .1, .3)
+            for beat, g in ((0, 1.), (1.5, .8), (2.5, .9)): b.add(bar, beat, drum('karoryfer_drums/kick_big.ogg', 0, .4, .3), .62 * g, 0, .12)
+            for beat in (1, 3): b.add(bar, beat, drum('karoryfer_drums/snare.ogg', 0, .3, .2), .36, -.1, .3)
+            for k, d in enumerate(('tom_lo', 'tom_lo', 'tom_hi')): b.add(bar, 3 + k / 3, drum(f'karoryfer_drums/{d}.ogg', 0, .3, .2), .22 + .05 * k, .3 - .25 * k, .2)
+            if bar >= 4: tune(b, bar, i, .36, down); tune(b, bar, i, .26 if bar >= 16 else .16, down + 12, 'Sustain', -.35)
+            for beat, g in (((0, 1.), (2.5, .9)) if bar % 2 == 0 else ((1.5, 1.), (3.5, .8))):
+                chord(b, bar, beat, i, .14, .13 * g)
+                for k, m in enumerate(CH[i][2][1:]): b.add(bar, beat, sax(m + down, .2), .20 * g, .45 - .3 * k, .4)
+            if bar >= 8: ride(b, bar, .16, False)
+            if bar % 8 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.8, 1.4), .28, -.4, .3)
+            if bar % 8 == 7: [b.add(bar, k * .5, drum('karoryfer_drums/snare.ogg', 0, .2, .15), .16 + .035 * k, -.1, .2) for k in range(8)]
+        return b.master(-15.)
     b = Band(178, 48, .59)   # 올인: 쉬지 않는 첼로 연타 위로 선율이 옥타브로 울린다
     for bar in range(48):
         i = bar % 16; walk(b, bar, i, .90, 1); root = CH[i][1]
@@ -112,7 +130,7 @@ def song(part):
     return b.master(-15.)
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    for part in (1, 2, 3):
+    for part in (1, 2, 3, 4):
         x = song(part)
         with tempfile.NamedTemporaryFile(suffix='.wav') as w:
             wavfile.write(w.name, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16)); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w.name, '-c:a', 'libvorbis', '-q:a', '4', str(OUT / f'music_dealer_{part}.ogg')], check=True)

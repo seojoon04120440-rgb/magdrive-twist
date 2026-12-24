@@ -17,6 +17,7 @@ public class DealerTableEntity extends BlockEntity {
 	public float spin, lastSpin, speed = 0.002f, glow, lastGlow;
 	private int countdown;
 	private boolean hard;
+	private int stakes;
 
 	public DealerTableEntity(BlockPos pos, BlockState state) {
 		super(CasinoBlocks.TABLE_ENTITY, pos, state);
@@ -26,8 +27,9 @@ public class DealerTableEntity extends BlockEntity {
 		return countdown > 0;
 	}
 
-	public void call(boolean hard) {
+	public void call(boolean hard, int stakes) {
 		this.hard = hard;
+		this.stakes = stakes;
 		countdown = SUMMON_TICKS;
 	}
 
@@ -63,7 +65,7 @@ public class DealerTableEntity extends BlockEntity {
 			}
 			var near = world.getClosestPlayer(center.x, center.y, center.z, 32, false);
 			float yaw = near == null ? 0 : (float) Math.toDegrees(Math.atan2(near.getZ() - best.z, near.getX() - best.x)) - 90f;
-			DealerEntity.summon(server, best, yaw, table.hard);
+			DealerEntity.summon(server, best, yaw, table.hard).setStakes(table.stakes);
 		}
 	}
 }

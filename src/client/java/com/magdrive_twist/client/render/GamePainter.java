@@ -63,8 +63,8 @@ public final class GamePainter implements Painter {
 	/** 1인칭을 그리기 전에 부른다. */
 	public static void wear(PlayerEntity player, ItemStack weapon) {
 		current = Finish.of(weapon);
-		gloves = GearInventory.of(player).rarity(GearInventory.GLOVES);
-		band = GearInventory.of(player).rarity(GearInventory.BAND);
+		gloves = GearInventory.of(player).look(GearInventory.GLOVES);
+		band = GearInventory.of(player).look(GearInventory.BAND);
 	}
 
 	public static void bare() {
@@ -125,8 +125,11 @@ public final class GamePainter implements Painter {
 			return;
 		}
 		if (texture == Texture.GLOVE || texture == Texture.BAND) {
-			int rarity = texture == Texture.GLOVE ? gloves : band;
-			if (rarity < 0) {
+			int look = texture == Texture.GLOVE ? gloves : band, rarity = look & 3;
+			if (look > 3) {
+				tint = com.trick_casino.client.render.GearDrawer.CURSED;
+			}
+			if (look < 0) {
 				return;
 			}
 			cell = Sculpt.GEAR + rarity;

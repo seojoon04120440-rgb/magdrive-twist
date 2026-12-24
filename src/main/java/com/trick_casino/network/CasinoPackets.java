@@ -2,11 +2,16 @@ package com.trick_casino.network;
 
 import com.trick_casino.CasinoMod;
 import com.trick_casino.boss.Mark;
+import com.trick_casino.boss.Stake;
+import com.trick_casino.finish.FinishPlan;
+import com.trick_casino.finish.Finisher;
 import com.trick_casino.gear.GearInventory;
 import com.trick_casino.gear.GearScreenHandler;
+import com.trick_casino.item.InvitationItem;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -16,8 +21,10 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
 public final class CasinoPackets {
-	/** C2S 장비 화면 열기. */
-	public static final Identifier OPEN_GEAR = CasinoMod.id("open_gear");
+	/** C2S 장비 화면 열기, 피니시, 초대장에 판돈 걸기. */
+	public static final Identifier OPEN_GEAR = CasinoMod.id("open_gear"), FINISH = CasinoMod.id("finish"), STAKES = CasinoMod.id("stakes");
+	/** S2C 누가 누구에게 어떤 피니시를 시작했다. */
+	public static final Identifier FINISHING = CasinoMod.id("finishing");
 	/** S2C 누가 무엇을 꼈는지, 바닥 예고, 한 번짜리 효과. */
 	public static final Identifier GEAR = CasinoMod.id("gear"), MARK = CasinoMod.id("mark"), FX = CasinoMod.id("fx");
 
@@ -45,7 +52,11 @@ public final class CasinoPackets {
 		/** 옵션 다시 굴리기. a = 등급 */
 		REROLL,
 		/** 돌진이 지나간 길. a, b = 방향과 길이 */
-		DASH;
+		DASH,
+		/** 타로가 세게 터졌다. a = 카드, b = 배율 */
+		TAROT,
+		/** 맨얼굴이 드러난다. a = 0 금이 감, 1 깨짐 */
+		UNMASK;
 
 		private static final Fx[] ALL = values();
 
@@ -56,6 +67,15 @@ public final class CasinoPackets {
 
 	public static void registerServer() {
 		ServerPlayNetworking.registerGlobalReceiver(OPEN_GEAR, (server, player, handler, buf, sender) -> server.execute(() -> openGear(player)));
+		ServerPlayNetworking.registerGlobalReceiver(FINISH, (server, player, handler, buf, sender) -> server.execute(() -> Finisher.start(player)));
+		ServerPlayNetworking.registerGlobalReceiver(STAKES, (server, player, handler, buf, sender) -> {
+			int mask = buf.readByte();
+			server.execute(() -> {
+				if (player.getMainHandStack().getItem() instanceof InvitationItem) {
+					Stake.write(player.getMainHandStack(), mask);
+				}
+			});
+		});
 	}
 
 	public static void openGear(ServerPlayerEntity player) {
@@ -70,6 +90,7 @@ public final class CasinoPackets {
 		GearInventory gear = GearInventory.of(of);
 		buf.writeItemStack(gear.getStack(0));
 		buf.writeItemStack(gear.getStack(1));
+		buf.writeItemStack(gear.getStack(2));
 		return buf;
 	}
 
@@ -87,6 +108,18 @@ public final class CasinoPackets {
 		for (ServerPlayerEntity other : PlayerLookup.tracking(player)) {
 			if (other != player) {
 				sendGear(player, other);
+			}
+		}
+	}
+
+	public static void finish(ServerPlayerEntity player, LivingEntity target, FinishPlan plan) {
+		PacketByteBuf buf = PacketByteBufs.create();
+		buf.writeVarInt(player.getId());
+		buf.writeVarInt(target.getId());
+		buf.writeByte(plan.ordinal());
+		for (ServerPlayerEntity other : PlayerLookup.around(player.getServerWorld(), player.getPos(), 64)) {
+			if (other.networkHandler != null) {
+				ServerPlayNetworking.send(other, FINISHING, PacketByteBufs.copy(buf));
 			}
 		}
 	}

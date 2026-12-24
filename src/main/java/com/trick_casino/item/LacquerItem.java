@@ -18,7 +18,7 @@ public class LacquerItem extends NoteItem {
 	private final Finish finish;
 
 	public LacquerItem(Finish finish, Settings settings) {
-		super(finish == Finish.ALL_IN ? "all_in_lacquer" : "roulette_lacquer", settings);
+		super(finish.name().toLowerCase(java.util.Locale.ROOT) + "_lacquer", settings);
 		this.finish = finish;
 	}
 

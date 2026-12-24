@@ -25,6 +25,9 @@ public final class ChipFeature extends FeatureRenderer<AbstractClientPlayerEntit
 
 	@Override
 	public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+		if (com.trick_casino.client.fx.FinisherFx.of(player) != null) {
+			return; // 피니시 동안에는 큰 것이 따로 그려진다
+		}
 		ClientChip chip = ClientChip.of(player);
 		chip.update(player);
 		if (chip.weight <= 0.001f || !TrickChipItem.isHeld(player)) {

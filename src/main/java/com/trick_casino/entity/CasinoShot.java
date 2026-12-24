@@ -94,7 +94,11 @@ public class CasinoShot extends ProjectileEntity {
 			return;
 		}
 		struck.add(hit.getEntity().getId());
-		if (hit.getEntity().damage(getDamageSources().mobProjectile(this, owner), damage) && hit.getEntity() instanceof LivingEntity target && kind() == ROLLER) {
+		boolean hurt = hit.getEntity().damage(getDamageSources().mobProjectile(this, owner), damage);
+		if (hurt && owner instanceof DealerEntity dealer && hit.getEntity() instanceof net.minecraft.entity.player.PlayerEntity) {
+			dealer.touched();
+		}
+		if (hurt && hit.getEntity() instanceof LivingEntity target && kind() == ROLLER) {
 			Vec3d push = getVelocity().multiply(0.8);
 			target.addVelocity(push.x, 0.32, push.z);
 			target.velocityModified = true;
