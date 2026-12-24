@@ -30,7 +30,8 @@ public class BattleRingBlock extends DecorBlock implements BlockEntityProvider {
 	@SuppressWarnings("unchecked")
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-		return type != CasinoBlocks.RING_ENTITY ? null : (BlockEntityTicker<T>) (BlockEntityTicker<RingEntity>) (world.isClient ? RingEntity::clientTick : RingEntity::serverTick);
+		BlockEntityTicker<RingEntity> ticker = world.isClient ? RingEntity::clientTick : RingEntity::serverTick;
+		return type == CasinoBlocks.RING_ENTITY ? (BlockEntityTicker<T>) ticker : null;
 	}
 
 	@Override
