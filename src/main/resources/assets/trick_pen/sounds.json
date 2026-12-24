@@ -1,0 +1,89 @@
+{
+  "pen_spin_loop": {
+    "subtitle": "subtitles.trick_pen.pen_spin_loop",
+    "sounds": [
+      {
+        "name": "trick_pen:pen_spin_loop",
+        "volume": 0.9,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "pen_catch_snap": {
+    "subtitle": "subtitles.trick_pen.pen_catch_snap",
+    "sounds": [
+      "trick_pen:pen_catch_snap_1",
+      "trick_pen:pen_catch_snap_2",
+      "trick_pen:pen_catch_snap_3"
+    ]
+  },
+  "pen_whip": {
+    "subtitle": "subtitles.trick_pen.pen_whip",
+    "sounds": [
+      "trick_pen:pen_whip_1",
+      "trick_pen:pen_whip_2",
+      "trick_pen:pen_whip_3"
+    ]
+  },
+  "pen_dash": {
+    "subtitle": "subtitles.trick_pen.pen_dash",
+    "sounds": [
+      "trick_pen:pen_dash_1",
+      "trick_pen:pen_dash_2",
+      "trick_pen:pen_dash_3"
+    ]
+  },
+  "pen_pass": {
+    "subtitle": "subtitles.trick_pen.pen_pass",
+    "sounds": [
+      {
+        "name": "trick_pen:pen_pass_1",
+        "volume": 0.9,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "trick_pen:pen_pass_2",
+        "volume": 0.9,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "trick_pen:pen_pass_3",
+        "volume": 0.9,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "trick_pen:pen_pass_4",
+        "volume": 0.9,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "trick_pen:pen_pass_5",
+        "volume": 0.9,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "trick_pen:pen_pass_6",
+        "volume": 0.9,
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "pen_hit": {
+    "subtitle": "subtitles.trick_pen.pen_hit",
+    "sounds": [
+      "trick_pen:pen_hit_1",
+      "trick_pen:pen_hit_2",
+      "trick_pen:pen_hit_3",
+      "trick_pen:pen_hit_4",
+      "trick_pen:pen_hit_5"
+    ]
+  },
+  "pen_mod": {
+    "subtitle": "subtitles.trick_pen.pen_mod",
+    "sounds": [
+      "trick_pen:pen_mod_1",
+      "trick_pen:pen_mod_2",
+      "trick_pen:pen_mod_3"
+    ]
+  }
+}

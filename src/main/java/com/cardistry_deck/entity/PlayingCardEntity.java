@@ -29,6 +29,7 @@ public class PlayingCardEntity extends ProjectileEntity {
 	private static final TrackedData<Byte> SKIN = DataTracker.registerData(PlayingCardEntity.class, TrackedDataHandlerRegistry.BYTE);
 	private static final TrackedData<Byte> CARD = DataTracker.registerData(PlayingCardEntity.class, TrackedDataHandlerRegistry.BYTE);
 	private static final TrackedData<Vector3f> BEND = DataTracker.registerData(PlayingCardEntity.class, TrackedDataHandlerRegistry.VECTOR3F);
+	private static final TrackedData<Boolean> ECHO = DataTracker.registerData(PlayingCardEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 	/** 활 모양이 끝나고 곧게 나는 시점과 수명. */
 	public static final int BEND_TICKS = 7, LIFE = 13;
 	/** 클라이언트가 채워 넣는다: 벽이나 바닥에 닿은 카드가 팔랑이며 떨어지는 효과. */
@@ -60,6 +61,17 @@ public class PlayingCardEntity extends ProjectileEntity {
 		dataTracker.startTracking(SKIN, (byte) 0);
 		dataTracker.startTracking(CARD, (byte) 0);
 		dataTracker.startTracking(BEND, new Vector3f());
+		dataTracker.startTracking(ECHO, false);
+	}
+
+	/** 펜의 회전이 남긴 잔상 카드. 작고 길게 번지며, 함정이 되지 않는다. */
+	public PlayingCardEntity asEcho() {
+		dataTracker.set(ECHO, true);
+		return this;
+	}
+
+	public boolean echo() {
+		return dataTracker.get(ECHO);
 	}
 
 	public int skin() {

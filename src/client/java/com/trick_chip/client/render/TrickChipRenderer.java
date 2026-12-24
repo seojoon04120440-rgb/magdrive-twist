@@ -41,7 +41,7 @@ public final class TrickChipRenderer extends EntityRenderer<TrickChipEntity> {
 		if (ground) {
 			m.rotateX((float) Math.PI / 2).rotateZ(chip.getId());
 		} else {
-			m.rotateX(back ? age * 1.7f : flip(age, chip.wide())).rotateZ(age * 0.16f);
+			m.rotateX(back ? age * 1.7f : chip.spinning() ? age * 2.6f : flip(age, chip.wide())).rotateZ(age * (chip.spinning() ? 0.9f : 0.16f));
 		}
 		// 막 던진 칩이 눈앞을 가리지 않도록 손에서 멀어지며 제 크기가 된다
 		boolean fine = chip.squaredDistanceTo(dispatcher.camera.getPos()) < 9;

@@ -17,6 +17,7 @@ import com.magdrive_twist.momentum.Weapon;
 import com.trick_chip.combat.ChipCombat;
 import com.trick_chip.combat.ChipRicochetHandler;
 import com.trick_chip.entity.TrickChipEntity;
+import com.trick_pen.PenConfig;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -61,6 +62,9 @@ public final class FlourishHandler {
 		final int[] hits = {-1, -1};
 		int combo;
 		boolean springing;
+		/** 펜 → 카드: 잔상 카드가 겹쳐 나가는 남은 틱, 그리고 펜으로 넘어간 뒤에도 쏠 수 있게 적어 둔 덱. */
+		int echo;
+		DeckData echoDeck;
 		int springTicks;
 		/** 아직 쏘지 않은 카드의 소수점 몫과, 지금까지 쏜 장 수 */
 		float cards;
@@ -304,6 +308,9 @@ public final class FlourishHandler {
 	public static void spring(ServerPlayerEntity player, boolean hold) {
 		Runtime rt = runtime(player);
 		if (!hold) {
+			if (rt.springing && !usable(player)) {
+				abandon(player, rt);
+			}
 			if (rt.springing) {
 				release(player, rt);
 			}
@@ -317,6 +324,37 @@ public final class FlourishHandler {
 		rt.springTicks = 0;
 		rt.cards = 0;
 		writeSpring(player, rt);
+		if (MomentumCore.carriedStep(player, Weapon.CARD) >= 0 && MomentumCore.lastWeapon(player) == Weapon.PEN) {
+			// 펜을 돌리던 손으로 곧바로 쏟으면 회전이 카드에 옮겨붙는다
+			startEcho(player, rt);
+			MomentumCore.attacked(player, Weapon.CARD, DeckData.read(player.getMainHandStack()).comboStep);
+		}
+	}
+
+	private static void startEcho(ServerPlayerEntity player, Runtime rt) {
+		rt.echo = PenConfig.ECHO_TICKS;
+		MomentumCore.crossover(player, Crossover.PEN_CARD, player.getEyePos().add(player.getRotationVec(1f).multiply(1.4)).add(0, -0.2, 0));
+	}
+
+	/** 쏟던 중에 무기를 바꿨다. 펜으로 바꿨으면 남은 카드가 잔상으로 마저 나간다. */
+	private static void abandon(ServerPlayerEntity player, Runtime rt) {
+		if (rt.springTicks >= DeckConfig.SPRING_START_DELAY && rt.echoDeck != null && Weapon.of(player.getMainHandStack()) == Weapon.PEN) {
+			startEcho(player, rt);
+			rt.cards = 0;
+		}
+		rt.springing = false;
+		rt.springTicks = 0;
+	}
+
+	/** 펜을 든 동안 매 틱 부른다: 스프링에서 넘어온 잔상 연사. */
+	public static void echoSpring(ServerPlayerEntity player) {
+		Runtime rt = RUNTIMES.get(player.getUuid());
+		if (rt == null || rt.echo <= 0 || rt.echoDeck == null || rt.springing) {
+			return;
+		}
+		rt.echo--;
+		rt.cards += DeckConfig.cardRate(rt.echoDeck.springTension) / 20f;
+		fire(player, rt, rt.echoDeck, true);
 	}
 
 	private static void writeSpring(ServerPlayerEntity player, Runtime rt) {
@@ -336,8 +374,15 @@ public final class FlourishHandler {
 			return;
 		}
 		DeckData d = DeckData.read(player.getMainHandStack());
+		rt.echoDeck = d;
+		rt.echo = Math.max(0, rt.echo - 1);
+		rt.cards += DeckConfig.cardRate(d.springTension) / 20f;
+		fire(player, rt, d, false);
+	}
+
+	/** 모인 만큼 카드를 쏜다. ghosts = 잔상만 쏜다 */
+	private static void fire(ServerPlayerEntity player, Runtime rt, DeckData d, boolean ghosts) {
 		int tension = d.springTension;
-		rt.cards += DeckConfig.cardRate(tension) / 20f;
 		if (rt.cards < 1f) {
 			return;
 		}
@@ -367,7 +412,13 @@ public final class FlourishHandler {
 			spread *= atChip ? 0.12 : MathHelper.clamp(aim.distanceTo(from) / 7.0, 0.25, 1.0);
 			Vec3d side = right.multiply(Math.cos(angle) * spread).add(up.multiply((Math.sin(angle) * 0.55 + 0.45) * spread));
 			float damage = DeckConfig.cardDamage(tension) * (1f + 0.35f * Math.min(1f, rt.springTicks / (float) DeckConfig.SPRING_FULL));
-			player.getWorld().spawnEntity(new PlayingCardEntity(player.getWorld(), player, from, direction.multiply(DeckConfig.cardSpeed(tension)), side, d.backDesign, (i * 7 + 3) % 52, damage, 0f));
+			if (!ghosts) {
+				player.getWorld().spawnEntity(new PlayingCardEntity(player.getWorld(), player, from, direction.multiply(DeckConfig.cardSpeed(tension)), side, d.backDesign, (i * 7 + 3) % 52, damage, 0f));
+			}
+			if (ghosts || rt.echo > 0) {
+				// 잔상은 반대쪽으로 휘어 두 겹의 나선을 그린다
+				player.getWorld().spawnEntity(new PlayingCardEntity(player.getWorld(), player, from, direction.multiply(DeckConfig.cardSpeed(tension) * 1.12), side.multiply(-0.85), d.backDesign, (i * 11 + 5) % 52, damage * PenConfig.ECHO_DAMAGE, 0f).asEcho());
+			}
 		}
 	}
 
@@ -384,7 +435,7 @@ public final class FlourishHandler {
 
 	/** 날아간 카드가 벽이나 바닥에 닿았다. 바닥이면 가끔 함정이 된다. */
 	public static void cardLanded(ServerPlayerEntity player, PlayingCardEntity card, BlockHitResult hit) {
-		if (hit.getSide() == Direction.UP && player.getRandom().nextFloat() < DeckConfig.TRAP_CHANCE) {
+		if (!card.echo() && hit.getSide() == Direction.UP && player.getRandom().nextFloat() < DeckConfig.TRAP_CHANCE) {
 			trap(player, hit.getPos(), card.skin());
 		}
 	}
@@ -528,8 +579,9 @@ public final class FlourishHandler {
 				fx(player, Fx.SYBIL_CANCEL, player.getPos(), 0, 0, List.of(), true);
 				rt.sybil = null;
 			}
-			rt.springing = false;
-			rt.springTicks = 0;
+			if (rt.springing) {
+				abandon(player, rt);
+			}
 			rt.hits[0] = rt.hits[1] = -1;
 			rt.lastSync = "";
 			return;

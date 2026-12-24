@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_pen:trick_pen"
+    },
+    "title": {
+      "translate": "advancement.trick_pen.first_pen"
+    },
+    "description": {
+      "translate": "advancement.trick_pen.first_pen.desc"
+    },
+    "background": "minecraft:textures/block/polished_deepslate.png",
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_pen": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trick_pen:trick_pen"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

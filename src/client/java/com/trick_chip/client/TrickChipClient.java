@@ -44,8 +44,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
 public class TrickChipClient implements ClientModInitializer {
-	/** 연계 고리의 색: 큐브, 카드, 칩, 요요, 발리송. */
-	private static final int[] CROSS = {0xFFFFFF, 0x35C8FF, 0xFF5A48, ChipFx.GOLD, 0x7CF5D0, 0x9FD8FF};
+	/** 연계 고리의 색: 큐브, 카드, 칩, 요요, 발리송, 펜. */
+	private static final int[] CROSS = {0xFFFFFF, 0x35C8FF, 0xFF5A48, ChipFx.GOLD, 0x7CF5D0, 0x9FD8FF, 0x3FF0C6};
 	private static boolean ultimateHeld;
 	private static float nextSnap, lastSnap = -1000f, nextToss;
 	private static int combo;

@@ -1,0 +1,21 @@
+{
+  "item.trick_pen.trick_pen": "트릭 펜",
+  "pen.trick_pen.mod.0": "라이트 모드: 빨리 돌고 대시가 잦다",
+  "pen.trick_pen.mod.1": "밸런스 모드: 고르게 돈다",
+  "pen.trick_pen.mod.2": "헤비 DC: 천천히 돌지만 잘 안 멈추고 세다",
+  "tooltip.trick_pen.keys1": "좌클릭 핑거 패스 연타 (칠수록 회전이 빨라지고 더 아프다)",
+  "tooltip.trick_pen.keys2": "우클릭 캐치 & 윕 (빨리 돌 때 잉크 웨이브) · Shift+우클릭 블링크 스핀",
+  "tooltip.trick_pen.keys3": "V 무게 추 바꾸기 · R 잉크 스톰 (모멘텀이 가득 찼을 때)",
+  "advancement.trick_pen.first_pen": "수업 시간의 고수",
+  "advancement.trick_pen.first_pen.desc": "트릭 펜을 손에 넣자",
+  "death.attack.trick_pen": "%1$s이(가) 펜 끝에 쓰러졌습니다",
+  "death.attack.trick_pen.player": "%1$s이(가) %2$s의 펜 돌리기에 쓰러졌습니다",
+  "death.attack.trick_pen.item": "%1$s이(가) %2$s의 %3$s에 쓰러졌습니다",
+  "subtitles.trick_pen.pen_spin_loop": "펜이 돎",
+  "subtitles.trick_pen.pen_catch_snap": "펜을 낚아챔",
+  "subtitles.trick_pen.pen_whip": "잉크가 날아감",
+  "subtitles.trick_pen.pen_dash": "파고드는 바람",
+  "subtitles.trick_pen.pen_pass": "펜이 손가락을 넘어감",
+  "subtitles.trick_pen.pen_hit": "펜에 맞음",
+  "subtitles.trick_pen.pen_mod": "무게 추를 갈아 끼움"
+}

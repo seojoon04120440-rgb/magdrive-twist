@@ -29,9 +29,11 @@ public final class ChipConfig {
 	public static final double AIM_RADIUS = 0.95, AIM_RANGE = 28;
 
 	// ---- 도탄 ----
-	/** 갈래 수: 일반, 스윗스팟, 카드 관통. */
-	public static final int[] SPLIT = {1, 2, 4, 3}, HOPS = {2, 3, 3, 5};
-	public static final float[] RICOCHET_DAMAGE = {8f, 12f, 10f, 11f};
+	/** 갈래 수: 일반, 스윗스팟, 카드 관통, 발리송, 펜. */
+	public static final int[] SPLIT = {1, 2, 4, 3, 3}, HOPS = {2, 3, 3, 5, 3};
+	public static final float[] RICOCHET_DAMAGE = {8f, 12f, 10f, 11f, 10f};
+	/** 펜이 돌린 칩은 튈 때마다 한 갈래가 더 꺾여 나간다. 꺾인 갈래의 피해 비율. */
+	public static final float REFRACT = 0.6f;
 	/** 발리송에 베인 칩의 치명타 확률과 배율. */
 	public static final float BLADE_CRIT = 0.45f, BLADE_CRIT_POWER = 1.6f;
 	public static final float HOP_FALLOFF = 0.75f;

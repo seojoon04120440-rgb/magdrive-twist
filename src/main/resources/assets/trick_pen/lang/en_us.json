@@ -1,0 +1,21 @@
+{
+  "item.trick_pen.trick_pen": "Trick Pen",
+  "pen.trick_pen.mod.0": "Light Mod: spins up fast, dashes often",
+  "pen.trick_pen.mod.1": "Balanced Mod: steady all round",
+  "pen.trick_pen.mod.2": "Heavy DC: slow to start, hard to stop, hits hard",
+  "tooltip.trick_pen.keys1": "Left click: finger-pass flurry (every hit spins it faster and hurts more)",
+  "tooltip.trick_pen.keys2": "Right click: catch & whip (an ink wave at high speed) · Shift+right click: blink spin",
+  "tooltip.trick_pen.keys3": "V: change the weight · R: ink storm (when momentum is full)",
+  "advancement.trick_pen.first_pen": "Back-Row Legend",
+  "advancement.trick_pen.first_pen.desc": "Get a trick pen",
+  "death.attack.trick_pen": "%1$s met the point of a pen",
+  "death.attack.trick_pen.player": "%1$s was out-spun by %2$s",
+  "death.attack.trick_pen.item": "%1$s was out-spun by %2$s using %3$s",
+  "subtitles.trick_pen.pen_spin_loop": "Pen spins",
+  "subtitles.trick_pen.pen_catch_snap": "Pen is caught",
+  "subtitles.trick_pen.pen_whip": "Ink flies",
+  "subtitles.trick_pen.pen_dash": "Someone blinks past",
+  "subtitles.trick_pen.pen_pass": "Pen passes a finger",
+  "subtitles.trick_pen.pen_hit": "Pen strikes",
+  "subtitles.trick_pen.pen_mod": "Pen weight swapped"
+}

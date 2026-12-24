@@ -17,7 +17,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * 화면 글씨와 게이지 대신 쓰는 감각. 다섯 무기가 함께 쓴다.
+ * 화면 글씨와 게이지 대신 쓰는 감각. 여섯 무기가 함께 쓴다.
  * 모멘텀과 충전은 무기가 머금은 빛으로, 가득 찬 순간은 숨 쉬듯 뛰는 빛과 소리 한 번으로, 아직 못 쓰는 것은 손이 움찔하는 것으로 느낀다.
  */
 public final class WeaponSense {
@@ -107,6 +107,7 @@ public final class WeaponSense {
 				case CHIP -> com.trick_chip.registry.ModSounds.CHIP_PING;
 				case YOYO -> com.trick_yoyo.registry.ModSounds.YOYO_STRING;
 				case BALISONG -> com.flipping_balisong.registry.ModSounds.BALISONG_OPEN_SNAP;
+				case PEN -> com.trick_pen.registry.ModSounds.PEN_CATCH_SNAP;
 				default -> null;
 			};
 			if (sound != null) {

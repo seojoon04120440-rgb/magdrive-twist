@@ -17,6 +17,8 @@ import com.magdrive_twist.momentum.Weapon;
 import com.trick_chip.combat.ChipCombat;
 import com.trick_chip.combat.ChipRicochetHandler;
 import com.trick_chip.entity.TrickChipEntity;
+import com.trick_pen.PenConfig;
+import com.trick_pen.combat.PenSpinCombatHandler;
 import com.trick_yoyo.combat.YoyoCombat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -132,10 +134,13 @@ public final class BalisongCombatHandler {
 		int carried = MomentumCore.carriedStep(player, Weapon.BALISONG), combo = d.combo;
 		if (carried >= 0) {
 			combo = carried;
+			if (MomentumCore.lastWeapon(player) == Weapon.PEN) {
+				PenSpinCombatHandler.twin(player, Crossover.PEN_BALISONG);
+			}
 		} else if (now - rt.lastSwing > BalisongConfig.COMBO_RESET_TICKS || now < rt.lastSwing) {
 			combo = 0;
 		}
-		rt.cooldown = BalisongConfig.INTERVAL[combo];
+		rt.cooldown = MomentumCore.twin(player) ? PenConfig.hasten(BalisongConfig.INTERVAL[combo]) : BalisongConfig.INTERVAL[combo];
 		rt.lastSwing = now;
 		rt.combo = combo;
 		rt.hitDelay = BalisongConfig.HIT[combo];

@@ -1,0 +1,40 @@
+{
+  "type": "create:mechanical_crafting",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "acceptMirrored": false,
+  "pattern": [
+    " I ",
+    " S ",
+    "KMK",
+    " S ",
+    " B "
+  ],
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "S": {
+      "item": "minecraft:slime_ball"
+    },
+    "K": {
+      "item": "minecraft:ink_sac"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    }
+  },
+  "result": {
+    "item": "trick_pen:trick_pen",
+    "count": 1
+  }
+}

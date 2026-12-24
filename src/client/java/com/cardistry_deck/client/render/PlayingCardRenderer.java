@@ -39,20 +39,20 @@ public final class PlayingCardRenderer extends EntityRenderer<PlayingCardEntity>
 		Matrix4f base = new Matrix4f(matrices.peek().getPositionMatrix());
 		MESH.reset();
 		for (int ghost = 0; ghost < 3; ghost++) {
-			float late = ghost * 0.32f, size = INCH * (1f - 0.24f * ghost);
+			float late = ghost * 0.32f, size = INCH * (card.echo() ? 0.70f : 1f) * (1f - 0.24f * ghost);
 			// 원반처럼 눕혀서 제자리 축으로 돌린다
 			Matrix4f m = new Matrix4f().translate(back.x * late, back.y * late + 0.15f, back.z * late).rotateY(heading).rotateX(climb).rotateZ(tilt).rotateX((float) Math.PI / 2 - 0.25f).rotateZ((age - late) * 1.9f + card.getId()).scale(size);
 			MESH.card(m, card.card() + ghost, card.skin(), 0.10f, false, 1f - 0.18f * ghost);
 		}
 		DeckDrawer.flush(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), base, MESH, card.skin(), true, 0.45f);
-		Vector3f head = new Vector3f(0, 0.15f, 0), tail = new Vector3f(back).mul(1.5f).add(head);
+		Vector3f head = new Vector3f(0, 0.15f, 0), tail = new Vector3f(back).mul(card.echo() ? 2.8f : 1.5f).add(head);
 		// 띠가 카메라를 보게 하려면 카메라 기준 좌표가 필요하다
 		Vector3f eye = dispatcher.camera.getPos().toVector3f();
 		Vec3d at = card.getLerpedPos(delta);
 		Vector3f shift = new Vector3f((float) (at.x - eye.x), (float) (at.y - eye.y), (float) (at.z - eye.z));
 		Matrix4f view = new Matrix4f(base).translate(-shift.x, -shift.y, -shift.z);
 		for (boolean under : new boolean[] {true, false}) {
-			new Glow(consumers.getBuffer(under ? FxLayers.COLOR : FxLayers.GLOW), view, under).ribbon(new Vector3f(head).add(shift), new Vector3f(tail).add(shift), 0.10f, CardFx.color(card.skin()), 0.55f, 0f);
+			new Glow(consumers.getBuffer(under ? FxLayers.COLOR : FxLayers.GLOW), view, under).ribbon(new Vector3f(head).add(shift), new Vector3f(tail).add(shift), card.echo() ? 0.15f : 0.10f, card.echo() ? 0x3FF0C6 : CardFx.color(card.skin()), card.echo() ? 0.85f : 0.55f, 0f);
 		}
 	}
 

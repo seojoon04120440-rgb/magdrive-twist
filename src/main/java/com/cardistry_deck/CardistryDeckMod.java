@@ -3,6 +3,7 @@ package com.cardistry_deck;
 import com.cardistry_deck.combat.FlourishHandler;
 import com.cardistry_deck.network.ModPackets;
 import com.cardistry_deck.registry.ModEntities;
+import com.cardistry_deck.registry.ModItemGroups;
 import com.cardistry_deck.registry.ModItems;
 import com.cardistry_deck.registry.ModSounds;
 import net.fabricmc.api.ModInitializer;
@@ -21,6 +22,7 @@ public class CardistryDeckMod implements ModInitializer {
 		ModSounds.register();
 		ModEntities.register();
 		ModItems.register();
+		ModItemGroups.register();
 		ModPackets.registerServer();
 		FlourishHandler.register();
 	}

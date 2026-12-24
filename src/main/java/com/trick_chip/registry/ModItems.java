@@ -3,9 +3,7 @@ package com.trick_chip.registry;
 import com.trick_chip.TrickChipMod;
 import com.trick_chip.item.TrickChipItem;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Rarity;
@@ -16,7 +14,8 @@ public final class ModItems {
 	private ModItems() {
 	}
 
+	/** 크리에이티브 탭은 com.cardistry_deck.registry.ModItemGroups 한 곳에서 만든다. */
 	public static void register() {
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> entries.add(TRICK_CHIP));
+		// 클래스가 읽히는 순간 위의 필드가 등록된다
 	}
 }

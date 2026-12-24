@@ -4,6 +4,7 @@ import com.cardistry_deck.CardistryDeckMod;
 import com.flipping_balisong.BalisongMod;
 import com.magdrive_twist.MagDriveTwistMod;
 import com.trick_chip.TrickChipMod;
+import com.trick_pen.TrickPenMod;
 import com.trick_yoyo.TrickYoyoMod;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
@@ -21,6 +22,7 @@ public final class GamePainter implements Painter {
 	public static final Identifier YOYO = TrickYoyoMod.id("textures/entity/yoyo.png");
 	private static final Identifier YOYO_FAR = TrickYoyoMod.id("textures/entity/yoyo_far.png");
 	private static final Identifier BALISONG = BalisongMod.id("textures/entity/balisong.png"), BALISONG_FAR = BalisongMod.id("textures/entity/balisong_far.png");
+	private static final Identifier PEN = TrickPenMod.id("textures/entity/pen.png"), PEN_FAR = TrickPenMod.id("textures/entity/pen_far.png");
 	private final VertexConsumerProvider consumers;
 	private final int light, overlay;
 	private final Identifier skin;
@@ -63,6 +65,8 @@ public final class GamePainter implements Painter {
 			case YOYO_FAR -> RenderLayer.getEntityCutout(YOYO_FAR);
 			case BALISONG -> RenderLayer.getEntityCutout(BALISONG);
 			case BALISONG_FAR -> RenderLayer.getEntityCutout(BALISONG_FAR);
+			case PEN -> RenderLayer.getEntityCutout(PEN);
+			case PEN_FAR -> RenderLayer.getEntityCutout(PEN_FAR);
 			case HOLO -> RenderLayer.getEyes(HOLO);
 		};
 	}

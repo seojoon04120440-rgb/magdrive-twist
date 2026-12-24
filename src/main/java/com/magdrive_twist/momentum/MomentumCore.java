@@ -19,7 +19,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
-/** 다섯 무기가 함께 쓰는 모멘텀(0~100)과 무기 스왑 버퍼. 피해가 최대 20% 오르고, 100이면 트릭 칩의 올인을 쓸 수 있다. */
+/** 여섯 무기가 함께 쓰는 모멘텀(0~100)과 무기 스왑 버퍼. 피해가 최대 20% 오르고, 100이면 트릭 칩의 올인을 쓸 수 있다. */
 public final class MomentumCore {
 	/** S2C. 모멘텀은 본인에게만, 크로스오버는 주변 모두에게. */
 	public static final Identifier SYNC = MagDriveTwistMod.id("momentum"), CROSS = MagDriveTwistMod.id("crossover");
@@ -40,7 +40,7 @@ public final class MomentumCore {
 		Weapon lastWeapon = Weapon.NONE;
 		int nextStep;
 		Weapon held = Weapon.NONE;
-		int swapBufferTicks, pulseTicks, idle;
+		int swapBufferTicks, pulseTicks, twinTicks, idle;
 		float hitGain;
 		Vec3d at, velocity = Vec3d.ZERO;
 		final int[] crossCooldown = new int[Crossover.values().length];
@@ -108,6 +108,23 @@ public final class MomentumCore {
 		state(player).swapBufferTicks = SWAP_BUFFER;
 	}
 
+	/** 마지막으로 공격한 무기. */
+	public static Weapon lastWeapon(ServerPlayerEntity player) {
+		return state(player).lastWeapon;
+	}
+
+	/** 트윈 스핀: 스왑 버퍼를 늘리고, 펜과 발리송이 함께 물려받는 공격 속도를 켠다. */
+	public static void startTwin(ServerPlayerEntity player, int ticks, int buffer) {
+		State s = state(player);
+		s.twinTicks = ticks;
+		s.swapBufferTicks = Math.max(s.swapBufferTicks, buffer);
+	}
+
+	public static boolean twin(ServerPlayerEntity player) {
+		State s = STATES.get(player.getUuid());
+		return s != null && s.twinTicks > 0;
+	}
+
 	public static void pulsed(ServerPlayerEntity player) {
 		state(player).pulseTicks = PULSE_WINDOW;
 	}
@@ -143,7 +160,7 @@ public final class MomentumCore {
 		if (player.networkHandler != null) {
 			ServerPlayNetworking.send(player, CROSS, buf);
 		}
-		SoundGate.play(player.getServerWorld(), at, ModSounds.CROSSOVER, SoundCategory.PLAYERS, 0.9f, 0.94f + 0.04f * kind.ordinal());
+		SoundGate.play(player.getServerWorld(), at, ModSounds.CROSSOVER, SoundCategory.PLAYERS, 0.9f, 0.94f + 0.03f * kind.ordinal());
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -159,12 +176,13 @@ public final class MomentumCore {
 			s.hitGain = 0f;
 			s.swapBufferTicks = Math.max(0, s.swapBufferTicks - 1);
 			s.pulseTicks = Math.max(0, s.pulseTicks - 1);
+			s.twinTicks = Math.max(0, s.twinTicks - 1);
 			for (int i = 0; i < s.crossCooldown.length; i++) {
 				s.crossCooldown[i] = Math.max(0, s.crossCooldown[i] - 1);
 			}
 			if (held != s.held) {
 				if (held != Weapon.NONE && s.held != Weapon.NONE) {
-					s.swapBufferTicks = SWAP_BUFFER;
+					s.swapBufferTicks = Math.max(s.swapBufferTicks, SWAP_BUFFER);
 				}
 				s.held = held;
 			}

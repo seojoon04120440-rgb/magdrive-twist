@@ -31,6 +31,7 @@ public class TrickChipEntity extends Entity {
 	private static final TrackedData<Byte> STATE = DataTracker.registerData(TrickChipEntity.class, TrackedDataHandlerRegistry.BYTE);
 	private static final TrackedData<Boolean> WIDE = DataTracker.registerData(TrickChipEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 	private static final TrackedData<Integer> OWNER = DataTracker.registerData(TrickChipEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Boolean> SPINNING = DataTracker.registerData(TrickChipEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 	/** 클라이언트가 채워 넣는다: 정점에 들어서는 순간의 맑은 소리와 반짝임. */
 	public static Consumer<TrickChipEntity> apex = chip -> {
 	};
@@ -63,6 +64,7 @@ public class TrickChipEntity extends Entity {
 		dataTracker.startTracking(STATE, (byte) AIR);
 		dataTracker.startTracking(WIDE, false);
 		dataTracker.startTracking(OWNER, 0);
+		dataTracker.startTracking(SPINNING, false);
 	}
 
 	public int skin() {
@@ -75,6 +77,15 @@ public class TrickChipEntity extends Entity {
 
 	public boolean wide() {
 		return dataTracker.get(WIDE);
+	}
+
+	/** 펜이 돌려 놓아 제자리에서 빨라지는 중인가. */
+	public boolean spinning() {
+		return dataTracker.get(SPINNING);
+	}
+
+	public void spinUp() {
+		dataTracker.set(SPINNING, true);
 	}
 
 	public int ownerId() {
@@ -146,6 +157,10 @@ public class TrickChipEntity extends Entity {
 		if (sweet) {
 			// 정점에서는 앞으로 가는 속도도 조금 줄어 조준할 틈이 생긴다
 			v = v.multiply(0.94, 1, 0.94);
+		}
+		if (spinning()) {
+			// 회전을 먹은 칩은 떨어지지 않고 그 자리에 떠서 돈다
+			v = new Vec3d(v.x * 0.5, 0.02, v.z * 0.5);
 		}
 		setVelocity(v);
 		Vec3d from = getPos(), to = from.add(v);

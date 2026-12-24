@@ -25,7 +25,7 @@ import net.minecraft.world.RaycastContext;
  * 고르는 순서: 시야 안의 적 → 체력이 많은 강한 적 → 여럿이 모인 곳. 적이 없으면 벽에 세 번까지 튕기고 마지막에 충격파를 낸다.
  */
 public final class ChipRicochetHandler {
-	public static final int NORMAL = 0, SWEET = 1, CARD = 2, BLADE = 3;
+	public static final int NORMAL = 0, SWEET = 1, CARD = 2, BLADE = 3, PEN = 4;
 	private static final List<Shard> SHARDS = new ArrayList<>();
 	private static final List<Pending> PENDING = new ArrayList<>();
 
@@ -37,6 +37,8 @@ public final class ChipRicochetHandler {
 		ServerPlayerEntity player;
 		int kind, skin, hops, bounces, timer;
 		float damage;
+		/** 꺾여 나온 갈래. 여기서 또 꺾이지는 않는다. */
+		boolean refracted;
 		Vec3d at, direction;
 		/** 지금 날아가는 목적지. 벽이면 target 이 null 이다. */
 		LivingEntity target;
@@ -47,8 +49,15 @@ public final class ChipRicochetHandler {
 		Set<LivingEntity> claimed;
 	}
 
+	/** 조금 뒤에 맞은 것으로 친다. 펜이 칩을 돌리는 동안 기다릴 때 쓴다. */
+	public static void strikeLater(ServerPlayerEntity player, TrickChipEntity chip, int kind, int ticks) {
+		if (chip.airborne() && PENDING.stream().noneMatch(p -> p.chip == chip)) {
+			PENDING.add(new Pending(player, chip, kind, new int[] {ticks}, true));
+		}
+	}
+
 	/** 연쇄: 남은 칩이 0.05초 간격으로 이어 터진다. */
-	private record Pending(ServerPlayerEntity player, TrickChipEntity chip, int kind, int[] ticks) {
+	private record Pending(ServerPlayerEntity player, TrickChipEntity chip, int kind, int[] ticks, boolean lead) {
 	}
 
 	static void clear() {
@@ -65,7 +74,7 @@ public final class ChipRicochetHandler {
 		int order = 1;
 		for (TrickChipEntity other : ChipCombat.airborne(player)) {
 			if (other.squaredDistanceTo(chip) < ChipConfig.CHAIN_RANGE * ChipConfig.CHAIN_RANGE && PENDING.stream().noneMatch(p -> p.chip == other)) {
-				PENDING.add(new Pending(player, other, kind == NORMAL && other.sweet() ? SWEET : kind, new int[] {ChipConfig.CHAIN_TICKS * order++ + 1}));
+				PENDING.add(new Pending(player, other, kind == NORMAL && other.sweet() ? SWEET : kind, new int[] {ChipConfig.CHAIN_TICKS * order++ + 1}, false));
 			}
 		}
 	}
@@ -170,7 +179,11 @@ public final class ChipRicochetHandler {
 			if (--p.ticks[0] <= 0) {
 				PENDING.remove(p);
 				if (!p.player.isRemoved()) {
-					burst(p.player, p.chip, p.kind);
+					if (p.lead) {
+						strike(p.player, p.chip, p.kind);
+					} else {
+						burst(p.player, p.chip, p.kind);
+					}
 				}
 			}
 		}
@@ -204,6 +217,9 @@ public final class ChipRicochetHandler {
 				s.player.heal(DeckConfig.HEAL_CARD * 2);
 			}
 			s.done.add(target);
+			if (s.kind == PEN && !s.refracted) {
+				refract(s);
+			}
 			s.damage *= ChipConfig.HOP_FALLOFF;
 			s.hops--;
 			return s.hops > 0 && aim(s);
@@ -219,6 +235,24 @@ public final class ChipRicochetHandler {
 			shock(s);
 		}
 		return false;
+	}
+
+	/** 펜이 먹인 회전이 부딪힌 자리에서 한 갈래를 더 꺾어 낸다. */
+	private static void refract(Shard from) {
+		Shard s = new Shard();
+		s.player = from.player;
+		s.kind = from.kind;
+		s.skin = from.skin;
+		s.hops = 1;
+		s.damage = from.damage * ChipConfig.REFRACT;
+		s.at = from.at;
+		s.claimed = from.claimed;
+		s.done.addAll(from.done);
+		s.direction = from.direction;
+		s.refracted = true;
+		if (aim(s)) {
+			SHARDS.add(s);
+		}
 	}
 
 	private static void shock(Shard s) {

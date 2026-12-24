@@ -18,6 +18,7 @@ import com.magdrive_twist.client.ClientMomentum;
 import com.magdrive_twist.client.MagDriveTwistClient;
 import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.momentum.Weapon;
+import com.trick_pen.PenConfig;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import java.util.ArrayList;
 import java.util.List;
@@ -102,7 +103,7 @@ public class BalisongClient implements ClientModInitializer {
 		ClientPlayNetworking.send(ModPackets.SLASH, PacketByteBufs.empty());
 		begin(player, combo);
 		player.playSound(ModSounds.BALISONG_FLIP, 0.7f, BalisongCombatHandler.flipPitch(combo));
-		nextSlash = now + BalisongConfig.INTERVAL[combo];
+		nextSlash = now + (ClientMomentum.twin() ? PenConfig.hasten(BalisongConfig.INTERVAL[combo]) : BalisongConfig.INTERVAL[combo]);
 		lastSlash = now;
 		combo = (combo + 1) % 3;
 		ClientMomentum.attacked(Weapon.BALISONG, combo);

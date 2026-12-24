@@ -91,7 +91,7 @@ public class YoyoGameTest implements FabricGameTest {
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "yoyorecipe")
 	public void everyWeaponHasOneRecipe(TestContext context) {
 		String kind = FabricLoader.getInstance().isModLoaded("create") ? "_mechanical" : "_fallback", other = kind.equals("_mechanical") ? "_fallback" : "_mechanical";
-		String[][] all = {{"cardistry_deck", "cardistry_deck"}, {"trick_chip", "trick_chip"}, {"trick_yoyo", "trick_yoyo"}, {"flipping_balisong", "flipping_balisong"}, {"magdrive_twist", "magdrive_cube"}};
+		String[][] all = {{"cardistry_deck", "cardistry_deck"}, {"trick_chip", "trick_chip"}, {"trick_yoyo", "trick_yoyo"}, {"flipping_balisong", "flipping_balisong"}, {"trick_pen", "trick_pen"}, {"magdrive_twist", "magdrive_cube"}};
 		var recipes = context.getWorld().getServer().getRecipeManager();
 		for (String[] w : all) {
 			var recipe = recipes.get(new Identifier(w[0], w[1] + kind));
