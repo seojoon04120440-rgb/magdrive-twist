@@ -27,7 +27,7 @@ public final class CasinoPackets {
 	/** S2C 누가 누구에게 어떤 피니시를 시작했다. */
 	public static final Identifier FINISHING = CasinoMod.id("finishing");
 	/** S2C 누가 자랑을 시작하거나 멈췄다, 내 숙련 점수. */
-	public static final Identifier SHOWING = CasinoMod.id("showing"), MASTERY = CasinoMod.id("mastery");
+	public static final Identifier SHOWING = CasinoMod.id("showing"), MASTERY = CasinoMod.id("mastery"), RING = CasinoMod.id("ring");
 	/** S2C 누가 무엇을 꼈는지, 바닥 예고, 한 번짜리 효과. */
 	public static final Identifier GEAR = CasinoMod.id("gear"), MARK = CasinoMod.id("mark"), FX = CasinoMod.id("fx");
 
@@ -172,6 +172,27 @@ public final class CasinoPackets {
 				buf.writeVarInt(points);
 			}
 			ServerPlayNetworking.send(player, MASTERY, buf);
+		}
+	}
+
+	/** 배틀 링의 전광판. */
+	public static void ring(com.trick_casino.ring.RingEntity ring) {
+		PacketByteBuf buf = PacketByteBufs.create();
+		buf.writeBlockPos(ring.getPos());
+		buf.writeByte(ring.state);
+		buf.writeBoolean(ring.duel);
+		buf.writeVarInt(ring.clock);
+		buf.writeByte(ring.stars);
+		buf.writeVarInt(ring.best);
+		buf.writeByte(ring.bestStars);
+		for (int i = 0; i < 2; i++) {
+			buf.writeVarInt(ring.score[i]);
+			buf.writeVarInt(ring.streak[i]);
+		}
+		for (ServerPlayerEntity player : PlayerLookup.tracking(ring)) {
+			if (player.networkHandler != null) {
+				ServerPlayNetworking.send(player, RING, PacketByteBufs.copy(buf));
+			}
 		}
 	}
 

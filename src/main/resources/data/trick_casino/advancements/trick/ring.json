@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:battle_ring"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/ring"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/ring.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "ring"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/root",
+  "rewards": {
+    "experience": 20
+  }
+}

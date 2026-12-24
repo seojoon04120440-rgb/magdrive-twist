@@ -147,14 +147,14 @@ public final class GamePainter implements Painter {
 		}
 		if (finish != Finish.NONE && texture != Texture.SKIN && texture != Texture.CASINO && texture != Texture.CASINO_FAR) {
 			if (texture == Texture.GLOSS) {
-				tint = finish.sheen;
+				tint = finish.sheen();
 				power = Math.min(1.1f, power * finish.gloss + 0.05f);
 			} else {
-				tint = multiply(tint, finish.tint);
+				tint = multiply(tint, finish.tint());
 				if (texture != Texture.HOLO) {
 					// 무늬 위로 금속빛 한 겹
 					put(mesh, m, texture, tint, power);
-					put(mesh, m, Texture.METAL, finish.sheen, finish.metal);
+					put(mesh, m, Texture.METAL, finish.sheen(), finish.metal);
 					return;
 				}
 			}

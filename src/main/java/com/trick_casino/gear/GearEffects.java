@@ -64,6 +64,9 @@ public final class GearEffects {
 			k *= 1.6f;
 			CasinoPackets.fx(player.getServerWorld(), CasinoPackets.Fx.CRIT, Magnetics.center(target), 0, 0);
 		}
+		if (com.trick_casino.ring.RingEntity.rivals(player, target)) {
+			k *= 0.45f; // 겨루기는 한 방에 끝나지 않게
+		}
 		return k * TarotEffects.damage(player, target) * Kit.damage(player, target);
 	}
 
@@ -76,6 +79,7 @@ public final class GearEffects {
 		if (!target.isAlive() && gear.total(Affix.SLAYER) > 0) {
 			MomentumCore.gain(player, gear.total(Affix.SLAYER));
 		}
+		com.trick_casino.ring.RingEntity.hit(player, target);
 		if (!target.isAlive()) {
 			TarotEffects.killed(player, target);
 			Mastery.killed(player, target);

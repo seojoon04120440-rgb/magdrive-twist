@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:balisong_chip_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/balisong_chip"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/balisong_chip.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "balisong_chip"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/root",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/balisong_chip"
+    ],
+    "experience": 30
+  }
+}

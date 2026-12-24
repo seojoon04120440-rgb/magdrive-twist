@@ -3,6 +3,7 @@ import json, math, pathlib, cairocffi as cairo
 ROOT = pathlib.Path(__file__).resolve().parent.parent / 'src/main/resources'; A = ROOT / 'assets/trick_casino'; DATA = ROOT / 'data/trick_casino'
 def js(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
 M = 'trick_casino:'
+TRICK_FINISH = {'chip_card': (2331226, 16769162), 'card_cube': (4609776, 10154239), 'cube_chip': (15745072, 16765024), 'yoyo_chip': (1098964, 16751328), 'yoyo_card': (16751816, 16774394), 'card_yoyo': (11857472, 16318384), 'balisong_chip': (6187132, 15267071), 'balisong_card': (12587560, 16747152), 'yoyo_balisong': (1791408, 5957887), 'pen_balisong': (1841190, 4190406), 'balisong_pen': (16181452, 9071162), 'pen_chip': (12907263, 8035071), 'pen_card': (16745540, 16730800)}
 TAROT = ('fool', 'magician', 'hermit', 'wheel', 'hanged', 'death', 'tower', 'sun'); SKILL = ('drop', 'rain', 'spin', 'hands', 'jackpot', 'vault', 'train', 'golem', 'puppet', 'joker')
 # ---- 전리품 ------------------------------------------------------------------
 def item(name, w=1, n=None, f=None, chance=None):
@@ -69,6 +70,7 @@ shaped('display_stand', ['GGG', ' Q ', 'BBB'], G='gold_ingot', Q='quartz_pillar'
 def shapeless(name, *parts): js(DATA / f'recipes/{name}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'item': v if ':' in v else 'minecraft:' + v} for v in parts], 'result': {'item': M + name, 'count': 1}})
 shaped('unstable_core', [' P ', 'PRP', ' P '], P=M + 'cube_part', R='redstone_block'); shapeless('stage_ticket', 'paper', *[M + 'puppet_thread'] * 4)
 shapeless('blueprint', 'paper', 'redstone', 'iron_ingot'); shapeless('playbill', 'paper', 'string', 'gold_nugget'); shapeless('joker_mask', M + 'dealer_shard', M + 'cube_shard', M + 'puppet_shard')
+shaped('battle_ring', ['RNR', 'GIG', 'BBB'], R='red_wool', N='note_block', G='gold_ingot', I=M + 'invitation_piece', B='polished_blackstone')
 # ---- 업적 --------------------------------------------------------------------
 def adv(name, icon, parent, frame, crit, nbt=None):
     d = {'display': {'icon': {'item': icon, **({'nbt': nbt} if nbt else {})}, 'title': {'translate': f'advancement.trick_casino.{name}'}, 'description': {'translate': f'advancement.trick_casino.{name}.desc'}, 'frame': frame}, 'criteria': {'done': crit}}
@@ -85,9 +87,29 @@ adv('true_dealer', M + 'house_lacquer', M + 'beat_dealer', 'challenge', {'trigge
 adv('beat_dealer', M + 'invitation', M + 'find_casino', 'challenge', {'trigger': 'minecraft:player_killed_entity', 'conditions': {'entity': player({'type': M + 'dealer'})}})
 adv('find_factory', M + 'blueprint', M + 'find_casino', 'task', {'trigger': 'minecraft:location', 'conditions': {'player': player({'location': {'structure': M + 'factory'}})}}); adv('find_theatre', M + 'playbill', M + 'find_casino', 'task', {'trigger': 'minecraft:location', 'conditions': {'player': player({'location': {'structure': M + 'theatre'}})}})
 adv('cube_golem', M + 'unstable_core', M + 'find_factory', 'challenge', kill('cube_golem')); adv('puppeteer', M + 'stage_ticket', M + 'find_theatre', 'challenge', kill('puppeteer')); adv('joker', M + 'joker_mask', M + 'beat_dealer', 'challenge', kill('joker'))
+# 두 번째 탭: 연계와 링. 보상은 도색
+WEAPONS = ['magdrive_twist:magdrive_cube', 'cardistry_deck:cardistry_deck', 'trick_chip:trick_chip', 'trick_yoyo:trick_yoyo', 'flipping_balisong:flipping_balisong', 'trick_pen:trick_pen']
+trick = lambda n: {'trigger': M + 'trick', 'conditions': {'trick': n}}
+def deed(name, icon, parent, frame, crit, prize=None, xp=0, hidden=False):
+    d = {'display': {'icon': {'item': icon}, 'title': {'translate': f'advancement.trick_casino.trick/{name}'}, 'description': {'translate': f'advancement.trick_casino.trick/{name}.desc'}, 'frame': frame}, 'criteria': crit}
+    if parent: d['parent'] = M + 'trick/' + parent
+    else: d['display'].update(background=M + 'textures/block/noir_damask.png', show_toast=False, announce_to_chat=False); d['requirements'] = [list(crit)]
+    if prize: d['rewards'] = {'loot': [M + 'rewards/' + name], 'experience': xp}; js(DATA / f'loot_tables/rewards/{name}.json', {'type': 'minecraft:advancement_reward', 'pools': prize})
+    elif xp: d['rewards'] = {'experience': xp}
+    js(DATA / f'advancements/trick/{name}.json', d)
+deed('root', M + 'battle_ring', None, 'task', {w.split(':')[1]: {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': [w]}]}} for w in WEAPONS})
+up = {'chip_card': 'root', 'card_cube': 'chip_card', 'cube_chip': 'card_cube', 'yoyo_chip': 'root', 'yoyo_card': 'yoyo_chip', 'card_yoyo': 'yoyo_card', 'balisong_chip': 'root', 'balisong_card': 'balisong_chip', 'yoyo_balisong': 'balisong_card', 'pen_chip': 'root', 'pen_card': 'pen_chip', 'pen_balisong': 'pen_card', 'balisong_pen': 'pen_balisong'}
+for k, p_ in up.items(): deed(k, M + k + '_lacquer', p_, 'goal', {'done': trick(k)}, [pool(1, item(M + k + '_lacquer'))], 30)
+deed('master', M + 'master_lacquer', 'root', 'challenge', {k: trick(k) for k in up}, [pool(1, item(M + 'master_lacquer'))], 300)
+tarots = [pool(1, *[item(M + 'tarot_' + t) for t in TAROT])]
+deed('ring', M + 'battle_ring', 'root', 'task', {'done': trick('ring')}, None, 20); deed('ring_3', M + 'battle_ring', 'ring', 'goal', {'done': trick('ring_3')}, tarots, 60); deed('ring_5', M + 'champion_lacquer', 'ring_3', 'challenge', {'done': trick('ring_5')}, [pool(1, item(M + 'champion_lacquer'))], 200)
+deed('one_man_show', M + 'joker_card', 'ring', 'goal', {'done': trick('one_man_show')}, [pool(1, item(M + 'joker_card'))], 100); deed('duel', 'minecraft:golden_sword', 'ring', 'goal', {'done': trick('duel')}, None, 50)
+deed('show', 'minecraft:firework_rocket', 'root', 'task', {'done': trick('show')}, None, 10); deed('finisher', M + 'boss_card_hands', 'show', 'goal', {'done': trick('finisher')}, None, 50)
+deed('mastery_2', 'minecraft:experience_bottle', 'show', 'task', {'done': trick('mastery_2')}, None, 30); deed('mastery_5', 'minecraft:nether_star', 'mastery_2', 'challenge', {'done': trick('mastery_5')}, tarots, 200)
+deed('grand', M + 'joker_mask', 'finisher', 'challenge', {e: kill(e) for e in ('jackpot_mimic', 'vault_keeper', 'conductor', 'dealer', 'cube_golem', 'puppeteer', 'joker')}, [pool(1, gear('gloves', 3, 1)), pool(1, gear('band', 3, 1))], 500)
 # ---- 모델 --------------------------------------------------------------------
 for n in ('gloves', 'band', 'dealer_table'): js(A / f'models/item/{n}.json', {'parent': 'builtin/entity', 'gui_light': 'front'})
-for n in ('blueprint', 'playbill', 'cube_part', 'puppet_thread', 'unstable_core', 'stage_ticket', 'dealer_shard', 'cube_shard', 'puppet_shard', 'joker_mask', 'sticker_lacquer', 'curtain_lacquer', 'joker_lacquer', 'invitation_piece', 'invitation', 'golden_invitation', 'flyer', 'all_in_lacquer', 'roulette_lacquer', 'house_lacquer', 'bullion_lacquer', 'ghost_lacquer', 'vip_card', 'train_ticket', 'mark_card', 'smoke_bomb', 'joker_card', 'step_card', 'training_dummy', *('tarot_' + t for t in TAROT), *('boss_card_' + k for k in SKILL)): js(A / f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': M + 'item/' + n}})
+for n in (*(k + '_lacquer' for k in TRICK_FINISH), 'champion_lacquer', 'master_lacquer', 'blueprint', 'playbill', 'cube_part', 'puppet_thread', 'unstable_core', 'stage_ticket', 'dealer_shard', 'cube_shard', 'puppet_shard', 'joker_mask', 'sticker_lacquer', 'curtain_lacquer', 'joker_lacquer', 'invitation_piece', 'invitation', 'golden_invitation', 'flyer', 'all_in_lacquer', 'roulette_lacquer', 'house_lacquer', 'bullion_lacquer', 'ghost_lacquer', 'vip_card', 'train_ticket', 'mark_card', 'smoke_bomb', 'joker_card', 'step_card', 'training_dummy', *('tarot_' + t for t in TAROT), *('boss_card_' + k for k in SKILL)): js(A / f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': M + 'item/' + n}})
 for n in ('card_soldier', 'chip_golem', 'dice_bomb', 'cubelet', 'puppet', 'cube_golem', 'puppeteer', 'joker'): js(A / f'models/item/{n}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
 js(A / 'blockstates/dealer_table.json', {'variants': {'': {'model': M + 'block/dealer_table'}}})
 js(A / 'models/block/dealer_table.json', {'textures': {'particle': 'minecraft:block/dark_oak_planks'}})
@@ -95,7 +117,7 @@ js(A / 'models/block/dealer_table.json', {'textures': {'particle': 'minecraft:bl
 DECOR = dict(dark_marble=('검은 대리석', 'Dark Marble'), light_marble=('크림 대리석', 'Cream Marble'), deco_floor=('별무늬 대리석 바닥', 'Starburst Marble Floor'), casino_carpet=('공작무늬 융단', 'Peacock Carpet'), damask=('다마스크 벽지', 'Damask Wall'), walnut=('호두나무 판', 'Walnut'), walnut_panel=('호두나무 장식판', 'Walnut Panel'), gold_frieze=('금장식 띠', 'Gold Frieze'), coffer=('우물천장', 'Coffered Ceiling'), facade_stone=('석회암 외벽', 'Limestone Facade'), facade_flute=('홈이 팬 외벽', 'Fluted Facade'), copper_scale=('비늘 구리 지붕', 'Copper Scale Roof'), stained_window=('색유리 창', 'Stained Window'), marble_stairs=('검은 대리석 계단', 'Dark Marble Stairs'), marble_slab=('검은 대리석 반 블록', 'Dark Marble Slab'),
     column_base=('기둥 받침', 'Column Base'), column=('대리석 기둥', 'Marble Column'), column_top=('기둥머리', 'Column Capital'), pilaster=('금줄 벽기둥', 'Gilded Pilaster'), wainscot=('호두나무 허리벽', 'Walnut Wainscot'), cornice=('천장 돌림띠', 'Cornice'), railing=('금 난간', 'Gold Railing'), sunburst=('햇살 장식', 'Sunburst Ornament'), grand_door=('활짝 열린 대문', 'Grand Door'), curtain=('붉은 휘장', 'Red Curtain'), marquee=('전구 간판띠', 'Marquee Lights'), sconce=('부채꼴 벽등', 'Fan Sconce'), ceiling_lamp=('천장등', 'Ceiling Lamp'), chandelier=('샹들리에', 'Chandelier'),
     slot_machine=('슬롯머신', 'Slot Machine'), poker_table=('포커 테이블', 'Poker Table'), stool=('벨벳 스툴', 'Velvet Stool'), armchair=('벨벳 안락의자', 'Velvet Armchair'), sofa=('벨벳 소파', 'Velvet Sofa'), bar=('바 카운터', 'Bar Counter'), bottle_shelf=('술병 선반', 'Bottle Shelf'), cashier=('환전 창구', 'Cashier Window'), piano=('그랜드 피아노', 'Grand Piano'), rope_post=('벨벳 줄 기둥', 'Velvet Rope'), planter=('야자 화분', 'Potted Palm'), spade_statue=('스페이드 상', 'Spade Statue'), vault_door=('금고문', 'Vault Door'), chip_pile=('칩 더미', 'Pile of Chips'), gold_pile=('금괴 더미', 'Pile of Gold Bars'), gears=('톱니 장식', 'Wall Gears'), fallen_chandelier=('떨어진 샹들리에', 'Fallen Chandelier'), rubble=('무너진 조각', 'Rubble'),
-    noir_damask=('검은 다마스크 벽지', 'Noir Damask Wall'), malachite=('공작석', 'Malachite'), gold_tile=('금 타일', 'Gold Tile'), train_lacquer=('청록 옻칠판', 'Teal Lacquer Panel'), lattice=('접이식 살문', 'Lift Lattice'), sign_safe=('초록 하트 표지', 'Green Heart Sign'), sign_risk=('붉은 다이아 표지', 'Red Diamond Sign'), fish_tank=('수조', 'Fish Tank'), lift_panel=('승강기 단추', 'Lift Panel'), train_seat=('열차 좌석', 'Train Seat'), train_window=('열차 창', 'Train Window'), luggage=('여행 가방 더미', 'Pile of Luggage'), coal_pile=('석탄 더미', 'Pile of Coal'), ghost_lamp=('차장의 등', "Conductor's Lamp"), display_stand=('무기 진열대', 'Weapon Stand'),
+    noir_damask=('검은 다마스크 벽지', 'Noir Damask Wall'), malachite=('공작석', 'Malachite'), gold_tile=('금 타일', 'Gold Tile'), train_lacquer=('청록 옻칠판', 'Teal Lacquer Panel'), lattice=('접이식 살문', 'Lift Lattice'), sign_safe=('초록 하트 표지', 'Green Heart Sign'), sign_risk=('붉은 다이아 표지', 'Red Diamond Sign'), fish_tank=('수조', 'Fish Tank'), lift_panel=('승강기 단추', 'Lift Panel'), train_seat=('열차 좌석', 'Train Seat'), train_window=('열차 창', 'Train Window'), luggage=('여행 가방 더미', 'Pile of Luggage'), coal_pile=('석탄 더미', 'Pile of Coal'), ghost_lamp=('차장의 등', "Conductor's Lamp"), display_stand=('무기 진열대', 'Weapon Stand'), battle_ring=('트릭 배틀 링', 'Trick Battle Ring'),
     factory_brick=('그을린 벽돌', 'Sooty Brick'), steel_plate=('강철판', 'Steel Plate'), hazard_plate=('경고 줄무늬 강철판', 'Hazard Steel Plate'), factory_floor=('금 간 콘크리트', 'Cracked Concrete'), sheet_roof=('녹슨 골함석', 'Rusty Sheet Roof'), factory_glass=('공장 유리창', 'Factory Window'), steel_stairs=('강철 계단', 'Steel Stairs'), girder=('H 형강', 'Girder'), truss=('트러스', 'Truss'), conveyor=('컨베이어', 'Conveyor'), pipe=('황동 관', 'Brass Pipe'), robot_arm=('조립 팔', 'Assembly Arm'), hook=('사슬 갈고리', 'Chain Hook'), factory_lamp=('갓등', 'Factory Lamp'), cube_crate=('큐브 상자', 'Crate of Cubes'), control_desk=('조종대', 'Control Desk'), press=('스티커 프레스', 'Sticker Press'), assembler=('큐브 조립대', 'Cube Assembler'),
     theatre_wall=('극장 벽지', 'Theatre Wall'), stage_planks=('무대 마루', 'Stage Planks'), night_canvas=('밤하늘 배경막', 'Night Sky Backdrop'), gilded_plaster=('금박 회벽', 'Gilded Plaster'), theatre_seat=('극장 의자', 'Theatre Seat'), footlight=('무대 앞 조명', 'Footlights'), spotlight=('스포트라이트', 'Spotlight'), hanging_puppet=('매달린 인형', 'Hanging Puppet'), prop_tree=('합판 나무', 'Stage Tree'), prop_cloud=('합판 구름', 'Stage Cloud'), opera_box=('특별석 난간', 'Opera Box'), stage_box=('인형극 상자', 'Puppet Stage'), tent_stripe=('천막 줄무늬 천', 'Striped Canvas'), ring_sand=('서커스 모래', 'Circus Sand'), ring_curb=('원형 무대 턱', 'Ring Curb'), bunting=('삼각 깃발', 'Bunting'), balloons=('풍선 다발', 'Balloons'))
 CUBES = list(DECOR)[:15] + ['noir_damask', 'malachite', 'gold_tile', 'train_lacquer', 'factory_brick', 'steel_plate', 'hazard_plate', 'factory_floor', 'sheet_roof', 'factory_glass', 'steel_stairs', 'theatre_wall', 'stage_planks', 'night_canvas', 'gilded_plaster', 'tent_stripe', 'ring_sand']; ALL6 = lambda t: {'parent': 'minecraft:block/cube_all', 'textures': {'all': M + 'block/' + t}}
@@ -256,9 +278,100 @@ T = [
 ('advancement.trick_casino.puppeteer.desc', '인형술사를 쓰러뜨리자', 'Defeat the Puppeteer'),
 ('advancement.trick_casino.joker', '마지막 웃음', 'The Last Laugh'),
 ('advancement.trick_casino.joker.desc', '가면 조각 셋을 모아 조커를 쓰러뜨리자', 'Gather the three shards and defeat the Joker'),
+('item.trick_casino.chip_card_lacquer', '딜링 도색', 'Dealt Lacquer'),
+('tooltip.trick_casino.chip_card_lacquer', '초록 테이블에 금빛. 연계 업적의 보상', 'Felt green and gold. Reward for a combo achievement'),
+('advancement.trick_casino.trick/chip_card', '칩 → 카드', 'Chip → Cards'),
+('advancement.trick_casino.trick/chip_card.desc', '떠 있는 칩을 카드로 맞히자. 보상: 딜링 도색', 'Hit a chip in the air with your cards. Reward: Dealt Lacquer'),
+('item.trick_casino.card_cube_lacquer', '자석장 도색', 'Magnet Field Lacquer'),
+('tooltip.trick_casino.card_cube_lacquer', '남색에 자석빛. 연계 업적의 보상', 'Indigo with a magnetic glow. Reward for a combo achievement'),
+('advancement.trick_casino.trick/card_cube', '카드 → 큐브', 'Cards → Cube'),
+('advancement.trick_casino.trick/card_cube.desc', '바닥에 깔린 카드 위에서 큐브를 돌리자. 보상: 자석장 도색', 'Twist the cube over cards on the ground. Reward: Magnet Field Lacquer'),
+('item.trick_casino.cube_chip_lacquer', '반발 도색', 'Repulsion Lacquer'),
+('tooltip.trick_casino.cube_chip_lacquer', '빨강에 노란 불꽃. 연계 업적의 보상', 'Red with yellow sparks. Reward for a combo achievement'),
+('advancement.trick_casino.trick/cube_chip', '큐브 → 칩', 'Cube → Chip'),
+('advancement.trick_casino.trick/cube_chip.desc', '엣지 자석이 반발한 직후에 칩을 던지자. 보상: 반발 도색', 'Throw a chip right after the edge magnets push back. Reward: Repulsion Lacquer'),
+('item.trick_casino.yoyo_chip_lacquer', '중계점 도색', 'Relay Lacquer'),
+('tooltip.trick_casino.yoyo_chip_lacquer', '청록에 분홍빛. 연계 업적의 보상', 'Teal with a pink sheen. Reward for a combo achievement'),
+('advancement.trick_casino.trick/yoyo_chip', '요요 → 칩', 'Yoyo → Chip'),
+('advancement.trick_casino.trick/yoyo_chip.desc', '떠 있는 칩을 요요로 맞히자. 보상: 중계점 도색', 'Hit a chip in the air with the yoyo. Reward: Relay Lacquer'),
+('item.trick_casino.yoyo_card_lacquer', '벚꽃 장막 도색', 'Blossom Veil Lacquer'),
+('tooltip.trick_casino.yoyo_card_lacquer', '연분홍에 흰빛. 연계 업적의 보상', 'Blossom pink and white. Reward for a combo achievement'),
+('advancement.trick_casino.trick/yoyo_card', '요요 → 카드', 'Yoyo → Cards'),
+('advancement.trick_casino.trick/yoyo_card.desc', '돌고 있는 요요에 카드를 쏟자. 보상: 벚꽃 장막 도색', 'Pour your cards into a spinning yoyo. Reward: Blossom Veil Lacquer'),
+('item.trick_casino.card_yoyo_lacquer', '새싹 도색', 'Sprout Lacquer'),
+('tooltip.trick_casino.card_yoyo_lacquer', '라임색. 연계 업적의 보상', 'Lime. Reward for a combo achievement'),
+('advancement.trick_casino.trick/card_yoyo', '카드 → 요요', 'Cards → Yoyo'),
+('advancement.trick_casino.trick/card_yoyo.desc', '바닥의 카드 위로 요요를 굴린 뒤 회수하자. 보상: 새싹 도색', 'Roll the yoyo over fallen cards, then bind it. Reward: Sprout Lacquer'),
+('item.trick_casino.balisong_chip_lacquer', '건메탈 도색', 'Gunmetal Lacquer'),
+('tooltip.trick_casino.balisong_chip_lacquer', '어두운 쇠에 흰 날빛. 연계 업적의 보상', 'Dark steel with a white edge. Reward for a combo achievement'),
+('advancement.trick_casino.trick/balisong_chip', '발리송 → 칩', 'Balisong → Chip'),
+('advancement.trick_casino.trick/balisong_chip.desc', '떠 있는 칩을 칼로 베자. 보상: 건메탈 도색', 'Slice a chip in the air with the balisong. Reward: Gunmetal Lacquer'),
+('item.trick_casino.balisong_card_lacquer', '붉은 날 도색', 'Red Edge Lacquer'),
+('tooltip.trick_casino.balisong_card_lacquer', '핏빛에 장밋빛. 연계 업적의 보상', 'Blood red and rose. Reward for a combo achievement'),
+('advancement.trick_casino.trick/balisong_card', '발리송 → 카드', 'Balisong → Cards'),
+('advancement.trick_casino.trick/balisong_card.desc', '바닥에 깔린 카드 위에서 칼을 휘두르자. 보상: 붉은 날 도색', 'Swing the balisong over cards on the ground. Reward: Red Edge Lacquer'),
+('item.trick_casino.yoyo_balisong_lacquer', '심해 도색', 'Deep Sea Lacquer'),
+('tooltip.trick_casino.yoyo_balisong_lacquer', '짙은 파랑에 물빛. 연계 업적의 보상', 'Deep blue and aqua. Reward for a combo achievement'),
+('advancement.trick_casino.trick/yoyo_balisong', '요요 → 발리송', 'Yoyo → Balisong'),
+('advancement.trick_casino.trick/yoyo_balisong.desc', '요요 회수로 맞힌 적에게 3초 안에 아이스픽을 꽂자. 보상: 심해 도색', 'Ice-pick a foe within 3s of hitting it with a yoyo bind. Reward: Deep Sea Lacquer'),
+('item.trick_casino.pen_balisong_lacquer', '먹물 도색', 'Ink Lacquer'),
+('tooltip.trick_casino.pen_balisong_lacquer', '검정에 청록 잉크빛. 연계 업적의 보상', 'Black with teal ink. Reward for a combo achievement'),
+('advancement.trick_casino.trick/pen_balisong', '펜 → 발리송', 'Pen → Balisong'),
+('advancement.trick_casino.trick/pen_balisong.desc', '펜을 돌리다가 바로 발리송으로 바꿔 치자. 보상: 먹물 도색', 'Swap from the pen straight into the balisong. Reward: Ink Lacquer'),
+('item.trick_casino.balisong_pen_lacquer', '원고지 도색', 'Manuscript Lacquer'),
+('tooltip.trick_casino.balisong_pen_lacquer', '낡은 종이에 갈색빛. 연계 업적의 보상', 'Old paper and sepia. Reward for a combo achievement'),
+('advancement.trick_casino.trick/balisong_pen', '발리송 → 펜', 'Balisong → Pen'),
+('advancement.trick_casino.trick/balisong_pen.desc', '발리송을 휘두르다가 바로 펜으로 바꿔 치자. 보상: 원고지 도색', 'Swap from the balisong straight into the pen. Reward: Manuscript Lacquer'),
+('item.trick_casino.pen_chip_lacquer', '서리 도색', 'Frost Lacquer'),
+('tooltip.trick_casino.pen_chip_lacquer', '얼음색에 푸른빛. 연계 업적의 보상', 'Ice with a blue sheen. Reward for a combo achievement'),
+('advancement.trick_casino.trick/pen_chip', '펜 → 칩', 'Pen → Chip'),
+('advancement.trick_casino.trick/pen_chip.desc', '떠 있는 칩을 펜으로 맞히자. 보상: 서리 도색', 'Hit a chip in the air with the pen. Reward: Frost Lacquer'),
+('item.trick_casino.pen_card_lacquer', '노을 도색', 'Sunset Lacquer'),
+('tooltip.trick_casino.pen_card_lacquer', '주황에 진분홍빛. 연계 업적의 보상', 'Orange and magenta. Reward for a combo achievement'),
+('advancement.trick_casino.trick/pen_card', '펜 → 카드', 'Pen → Cards'),
+('advancement.trick_casino.trick/pen_card.desc', '펜을 돌린 직후 카드를 날리자. 보상: 노을 도색', 'Throw your cards right after spinning the pen. Reward: Sunset Lacquer'),
+('item.trick_casino.champion_lacquer', '챔피언 도색', 'Champion Lacquer'),
+('tooltip.trick_casino.champion_lacquer', '하얀 바탕에 순금빛. 배틀 링에서 별 다섯을 딴 사람의 것', 'White and pure gold. For five stars in the Battle Ring'),
+('item.trick_casino.master_lacquer', '트릭 마스터 도색', 'Trick Master Lacquer'),
+('tooltip.trick_casino.master_lacquer', '색이 천천히 돈다. 열세 연계를 모두 해낸 사람의 것', 'Its color slowly turns. For landing all thirteen combos'),
+('advancement.trick_casino.trick/root', '트릭 웨폰', 'Trick Weapons'),
+('advancement.trick_casino.trick/root.desc', '여섯 무기 중 하나를 손에 넣자', 'Get one of the six trick weapons'),
+('advancement.trick_casino.trick/master', '트릭 마스터', 'Trick Master'),
+('advancement.trick_casino.trick/master.desc', '열세 연계를 모두 성공하자. 보상: 색이 도는 트릭 마스터 도색', 'Land all thirteen combos. Reward: the color-turning Trick Master Lacquer'),
+('advancement.trick_casino.trick/ring', '첫 별', 'First Star'),
+('advancement.trick_casino.trick/ring.desc', '배틀 링에서 별 하나를 따자', 'Earn a star in the Battle Ring'),
+('advancement.trick_casino.trick/ring_3', '관객이 일어섰다', 'Standing Crowd'),
+('advancement.trick_casino.trick/ring_3.desc', '배틀 링에서 별 셋을 따자. 보상: 타로 카드', 'Earn three stars in the Battle Ring. Reward: a tarot card'),
+('advancement.trick_casino.trick/ring_5', '챔피언', 'Champion'),
+('advancement.trick_casino.trick/ring_5.desc', '배틀 링에서 별 다섯을 따자. 보상: 챔피언 도색', 'Earn five stars in the Battle Ring. Reward: Champion Lacquer'),
+('advancement.trick_casino.trick/one_man_show', '원맨쇼', 'One-Man Show'),
+('advancement.trick_casino.trick/one_man_show.desc', '배틀 링 한 판에서 여섯 무기로 모두 맞히자. 보상: 조커 카드', 'Land hits with all six weapons in one Battle Ring bout. Reward: a Joker Card'),
+('advancement.trick_casino.trick/duel', '오늘의 승자', 'Winner Tonight'),
+('advancement.trick_casino.trick/duel.desc', '배틀 링에서 다른 사람을 이기자', 'Beat another player in the Battle Ring'),
+('advancement.trick_casino.trick/show', '박수 한 번', 'A Little Applause'),
+('advancement.trick_casino.trick/show.desc', '자랑 모션을 해 보자', 'Perform a flourish'),
+('advancement.trick_casino.trick/finisher', '피날레', 'Finale'),
+('advancement.trick_casino.trick/finisher.desc', '무릎 꿇은 보스에게 피니시를 하자', 'Perform a finisher on a kneeling boss'),
+('advancement.trick_casino.trick/mastery_2', '손에 익다', 'Getting the Feel'),
+('advancement.trick_casino.trick/mastery_2.desc', '무기 하나의 숙련 기술을 열자', 'Unlock one weapon’s mastery skill'),
+('advancement.trick_casino.trick/mastery_5', '눈 감고도', 'With Eyes Closed'),
+('advancement.trick_casino.trick/mastery_5.desc', '무기 하나의 숙련도를 끝까지 올리자. 보상: 타로 카드', 'Max out one weapon’s mastery. Reward: a tarot card'),
+('advancement.trick_casino.trick/grand', '막이 내리다', 'Curtain Call'),
+('advancement.trick_casino.trick/grand.desc', '미믹, 금고지기, 차장, 딜러, 큐브 골렘, 인형술사, 조커를 모두 쓰러뜨리자. 보상: 전설 장비', 'Defeat the Mimic, the Vault Keeper, the Conductor, the Dealer, the Cube Golem, the Puppeteer and the Joker. Reward: legendary gear'),
+('message.trick_casino.ring_busy', '이미 겨루는 중이에요. 그만두려면 웅크리고 우클릭', 'A bout is already on. Sneak + right-click to stop'),
+('message.trick_casino.ring_pvp', '이 서버는 PVP가 꺼져 있어요', 'PvP is off on this server'),
+('message.trick_casino.ring_duel', '1:1! 먼저 쓰러뜨리거나 점수가 높으면 이겨요', 'One on one! Knock out your rival or score higher'),
+('message.trick_casino.ring_paid', '상품을 걸었어요. 90초 동안 콤보를 이어 가세요', 'Playing for a prize. Keep the combo going for 90 seconds'),
+('message.trick_casino.ring_free', '연습 경기. 초대장 조각 2장을 들고 누르면 상품이 걸려요', 'Practice bout. Ring it with 2 torn invitations in hand to play for a prize'),
+('message.trick_casino.ring_left', '링을 벗어나서 끝났어요', 'You left the ring'),
+('message.trick_casino.ring_draw', '비겼어요 · %s : %s', 'A draw · %s : %s'),
+('message.trick_casino.ring_win', '이겼어요! · %s : %s', 'You win! · %s : %s'),
+('message.trick_casino.ring_lose', '졌어요 · %s : %s', 'You lose · %s : %s'),
+('message.trick_casino.ring_record', '신기록! %s점', 'New record! %s'),
+('message.trick_casino.ring_score', '%s점 · 최고 %s점', '%s points · best %s'),
 ('advancement.trick_casino.find_casino', '불 꺼진 간판', 'The Lights Are Out'), ('advancement.trick_casino.find_casino.desc', '버려진 카지노를 찾아내자', 'Find the abandoned casino'), ('advancement.trick_casino.beat_dealer', '하우스는 항상 이긴다?', 'The House Always Wins?'), ('advancement.trick_casino.beat_dealer.desc', '딜러를 쓰러뜨리자', 'Defeat the Dealer'),
 ]
-S = [('golem_wake', '큐브 골렘이 깨어남', 'The Cube Golem wakes'), ('cube_hurt', '큐브가 부딪힘', 'Cube clacks'), ('curtain', '막이 오름', 'The curtain rises'), ('puppet_string', '줄이 당겨짐', 'Strings pull taut'), ('puppet_hurt', '나무 인형이 맞음', 'Wooden puppet hurts'), ('puppet_fall', '인형이 무너짐', 'Puppet collapses'), ('joker_laugh', '조커가 웃음', 'The Joker laughs'), ('surprise', '깜짝 상자가 열림', 'A jack-in-the-box springs'), ('music_golem', '폐공장의 박자', 'Factory rhythm'), ('music_puppet', '태엽 왈츠', 'Clockwork waltz'), ('music_joker', '조커의 행진', 'The Joker’s march'), ('music_encore', '앙코르', 'Encore'), ('smoke', '연막이 터짐', 'Smoke bursts'), ('blink', '카드로 옮겨 감', 'Blink'), ('joker', '조커가 웃음', 'The Joker laughs'), ('step_card', '카드를 밟음', 'Card step'), ('dummy_hit', '더미가 맞음', 'Dummy hit'), ('level', '숙련도가 오름', 'Mastery up'), ('showtime', '쇼타임', 'Showtime'), ('card_throw', '카드가 날아옴', 'Cards fly'), ('card_land', '카드가 꽂힘', 'Card lands'), ('card_stab', '큰 카드가 내리꽂힘', 'Giant card stabs'), ('card_vanish', '카드로 흩어짐', 'Scatters into cards'), ('chip_land', '칩이 떨어짐', 'Chip lands'), ('chip_roll', '큰 칩이 굴러옴', 'Giant chip rolls'), ('chip_fall', '머리 위에서 무언가 떨어짐', 'Something falls from above'), ('chip_crash', '거대한 칩이 내리꽂힘', 'Giant chip crashes'), ('soldier_step', '카드 병정이 바스락거림', 'Card Soldier rustles'), ('soldier_hurt', '카드 병정이 맞음', 'Card Soldier hurts'), ('soldier_death', '카드 병정이 흩어짐', 'Card Soldier scatters'), ('spear', '창을 겨눔', 'Spear readied'), ('golem_step', '칩 골렘이 걸음', 'Chip Golem steps'), ('golem_hurt', '칩 골렘이 맞음', 'Chip Golem hurts'), ('golem_death', '칩 더미가 무너짐', 'Chips collapse'), ('golem_raise', '골렘이 팔을 치켜듦', 'Golem raises its fists'), ('golem_slam', '칩 골렘이 내리침', 'Chip Golem slams'), ('dice_hop', '주사위가 구름', 'Die rolls'), ('dice_fuse', '심지가 탐', 'Fuse burns'), ('dice_blast', '주사위가 터짐', 'Die explodes'), ('dealer_bow', '딜러가 인사함', 'The Dealer bows'), ('dealer_windup', '딜러가 패를 섞음', 'The Dealer shuffles'), ('dealer_hurt', '딜러가 맞음', 'The Dealer hurts'), ('dealer_shift', '판이 바뀜', 'The game changes'), ('dealer_all_in', '올인', 'All in'), ('dealer_break', '딜러의 자세가 무너짐', 'The Dealer staggers'), ('dealer_fall', '딜러가 무너짐', 'The Dealer falls'), ('finger_snap', '손가락을 튕김', 'Fingers snap'), ('knife_open', '발리송이 펼쳐짐', 'Balisong opens'), ('blade_rush', '칼날이 지나감', 'Blade rushes past'), ('cube_rise', '큐브가 떠오름', 'Cube rises'), ('floor_turn', '바닥이 돌아감', 'Floor turns'), ('gear_wear', '장비를 낌', 'Gear worn'), ('gear_reroll', '룰렛 구슬이 멈춤', 'Roulette ball settles'), ('table_spin', '룰렛이 돌아감', 'Roulette spins'), ('lacquer', '도색을 입힘', 'Lacquer applied'), ('crit', '치명타', 'Critical hit'), ('gear_fuse', '장비가 합쳐짐', 'Gear fuses'), ('finish_open', '보스를 붙잡음', 'Finisher begins'), ('finish_hit', '피니시', 'Finisher lands'), ('tarot', '타로 카드를 뒤집음', 'Tarot card turns'), ('mask_crack', '가면에 금이 감', 'Mask cracks'), ('unmask', '가면이 깨짐', 'Mask shatters'), ('unmask_wind', '어둠이 술렁임', 'Darkness stirs'), ('hand_slam', '큰 손이 내리침', 'Giant hand slams'), ('void_rise', '바닥이 솟음', 'The floor surges'), ('lift', '승강기가 내려감', 'Lift descends'), ('gate', '살문이 움직임', 'Lattice gate rattles'), ('vault_open', '금고문이 열림', 'Vault door swings open'), ('vault_suck', '금고가 빨아들임', 'The vault inhales'), ('vault_shut', '금고문이 쾅 닫힘', 'Vault door slams'), ('vault_hurt', '금고지기가 맞음', 'Vault Keeper hurts'), ('bar_throw', '금괴가 날아옴', 'Gold bars fly'), ('bar_fall', '금괴가 떨어짐', 'Gold bars drop'), ('train_whistle', '기적 소리', 'Train whistle'), ('train_roll', '열차가 달림', 'Train rolls'), ('train_brake', '열차가 멈춤', 'Train brakes'), ('lantern', '등불을 휘두름', 'Lantern swings'), ('ghost_hurt', '차장이 맞음', 'Conductor hurts'), ('music_vault', '♪ 대금고', '♪ The Grand Vault'), ('music_train', '♪ 종착역', '♪ Last Stop'), ('slot_spin', '릴이 돌아감', 'Reels spin'), ('slot_stop', '릴이 멈춤', 'Reels stop'), ('slot_win', '잭팟', 'Jackpot'), ('mimic_wake', '슬롯머신이 벌떡 일어남', 'Slot machine awakens'), ('mimic_tired', '잭팟 미믹이 헐떡임', 'Jackpot Mimic pants'), ('music_dealer_1', '♪ 첫 번째 패', '♪ First Hand'), ('music_dealer_2', '♪ 판돈을 올려라', '♪ Raise the Stakes'), ('music_dealer_3', '♪ 올인', '♪ All In'), ('music_dealer_4', '♪ 하우스는 항상 이긴다', '♪ The House Always Wins')]
+S = [('ring_rise', '링이 솟아오름', 'The ring rises'), ('ring_count', '셋, 둘, 하나', 'Three, two, one'), ('ring_bell', '종이 울림', 'The bell rings'), ('music_ring', '배틀 링', 'Battle Ring'), ('golem_wake', '큐브 골렘이 깨어남', 'The Cube Golem wakes'), ('cube_hurt', '큐브가 부딪힘', 'Cube clacks'), ('curtain', '막이 오름', 'The curtain rises'), ('puppet_string', '줄이 당겨짐', 'Strings pull taut'), ('puppet_hurt', '나무 인형이 맞음', 'Wooden puppet hurts'), ('puppet_fall', '인형이 무너짐', 'Puppet collapses'), ('joker_laugh', '조커가 웃음', 'The Joker laughs'), ('surprise', '깜짝 상자가 열림', 'A jack-in-the-box springs'), ('music_golem', '폐공장의 박자', 'Factory rhythm'), ('music_puppet', '태엽 왈츠', 'Clockwork waltz'), ('music_joker', '조커의 행진', 'The Joker’s march'), ('music_encore', '앙코르', 'Encore'), ('smoke', '연막이 터짐', 'Smoke bursts'), ('blink', '카드로 옮겨 감', 'Blink'), ('joker', '조커가 웃음', 'The Joker laughs'), ('step_card', '카드를 밟음', 'Card step'), ('dummy_hit', '더미가 맞음', 'Dummy hit'), ('level', '숙련도가 오름', 'Mastery up'), ('showtime', '쇼타임', 'Showtime'), ('card_throw', '카드가 날아옴', 'Cards fly'), ('card_land', '카드가 꽂힘', 'Card lands'), ('card_stab', '큰 카드가 내리꽂힘', 'Giant card stabs'), ('card_vanish', '카드로 흩어짐', 'Scatters into cards'), ('chip_land', '칩이 떨어짐', 'Chip lands'), ('chip_roll', '큰 칩이 굴러옴', 'Giant chip rolls'), ('chip_fall', '머리 위에서 무언가 떨어짐', 'Something falls from above'), ('chip_crash', '거대한 칩이 내리꽂힘', 'Giant chip crashes'), ('soldier_step', '카드 병정이 바스락거림', 'Card Soldier rustles'), ('soldier_hurt', '카드 병정이 맞음', 'Card Soldier hurts'), ('soldier_death', '카드 병정이 흩어짐', 'Card Soldier scatters'), ('spear', '창을 겨눔', 'Spear readied'), ('golem_step', '칩 골렘이 걸음', 'Chip Golem steps'), ('golem_hurt', '칩 골렘이 맞음', 'Chip Golem hurts'), ('golem_death', '칩 더미가 무너짐', 'Chips collapse'), ('golem_raise', '골렘이 팔을 치켜듦', 'Golem raises its fists'), ('golem_slam', '칩 골렘이 내리침', 'Chip Golem slams'), ('dice_hop', '주사위가 구름', 'Die rolls'), ('dice_fuse', '심지가 탐', 'Fuse burns'), ('dice_blast', '주사위가 터짐', 'Die explodes'), ('dealer_bow', '딜러가 인사함', 'The Dealer bows'), ('dealer_windup', '딜러가 패를 섞음', 'The Dealer shuffles'), ('dealer_hurt', '딜러가 맞음', 'The Dealer hurts'), ('dealer_shift', '판이 바뀜', 'The game changes'), ('dealer_all_in', '올인', 'All in'), ('dealer_break', '딜러의 자세가 무너짐', 'The Dealer staggers'), ('dealer_fall', '딜러가 무너짐', 'The Dealer falls'), ('finger_snap', '손가락을 튕김', 'Fingers snap'), ('knife_open', '발리송이 펼쳐짐', 'Balisong opens'), ('blade_rush', '칼날이 지나감', 'Blade rushes past'), ('cube_rise', '큐브가 떠오름', 'Cube rises'), ('floor_turn', '바닥이 돌아감', 'Floor turns'), ('gear_wear', '장비를 낌', 'Gear worn'), ('gear_reroll', '룰렛 구슬이 멈춤', 'Roulette ball settles'), ('table_spin', '룰렛이 돌아감', 'Roulette spins'), ('lacquer', '도색을 입힘', 'Lacquer applied'), ('crit', '치명타', 'Critical hit'), ('gear_fuse', '장비가 합쳐짐', 'Gear fuses'), ('finish_open', '보스를 붙잡음', 'Finisher begins'), ('finish_hit', '피니시', 'Finisher lands'), ('tarot', '타로 카드를 뒤집음', 'Tarot card turns'), ('mask_crack', '가면에 금이 감', 'Mask cracks'), ('unmask', '가면이 깨짐', 'Mask shatters'), ('unmask_wind', '어둠이 술렁임', 'Darkness stirs'), ('hand_slam', '큰 손이 내리침', 'Giant hand slams'), ('void_rise', '바닥이 솟음', 'The floor surges'), ('lift', '승강기가 내려감', 'Lift descends'), ('gate', '살문이 움직임', 'Lattice gate rattles'), ('vault_open', '금고문이 열림', 'Vault door swings open'), ('vault_suck', '금고가 빨아들임', 'The vault inhales'), ('vault_shut', '금고문이 쾅 닫힘', 'Vault door slams'), ('vault_hurt', '금고지기가 맞음', 'Vault Keeper hurts'), ('bar_throw', '금괴가 날아옴', 'Gold bars fly'), ('bar_fall', '금괴가 떨어짐', 'Gold bars drop'), ('train_whistle', '기적 소리', 'Train whistle'), ('train_roll', '열차가 달림', 'Train rolls'), ('train_brake', '열차가 멈춤', 'Train brakes'), ('lantern', '등불을 휘두름', 'Lantern swings'), ('ghost_hurt', '차장이 맞음', 'Conductor hurts'), ('music_vault', '♪ 대금고', '♪ The Grand Vault'), ('music_train', '♪ 종착역', '♪ Last Stop'), ('slot_spin', '릴이 돌아감', 'Reels spin'), ('slot_stop', '릴이 멈춤', 'Reels stop'), ('slot_win', '잭팟', 'Jackpot'), ('mimic_wake', '슬롯머신이 벌떡 일어남', 'Slot machine awakens'), ('mimic_tired', '잭팟 미믹이 헐떡임', 'Jackpot Mimic pants'), ('music_dealer_1', '♪ 첫 번째 패', '♪ First Hand'), ('music_dealer_2', '♪ 판돈을 올려라', '♪ Raise the Stakes'), ('music_dealer_3', '♪ 올인', '♪ All In'), ('music_dealer_4', '♪ 하우스는 항상 이긴다', '♪ The House Always Wins')]
 for i, lang in ((1, 'ko_kr'), (2, 'en_us')): js(A / f'lang/{lang}.json', {**{t[0]: t[i] for t in T}, **{'subtitles.trick_casino.' + s[0]: s[i] for s in S}, **{'block.trick_casino.' + n: v[i - 1] for n, v in DECOR.items()}, 'block.trick_casino.landmark': ('카지노 상징물', 'Casino Landmark')[i - 1]})
 # ---- 아이콘 -------------------------------------------------------------------
 OUT = A / 'textures/item'; OUT.mkdir(parents=True, exist_ok=True)
@@ -382,6 +495,14 @@ def s_train(c):
 for n, f, col in (('vault', s_vault, 0x4A3408), ('train', s_train, 0x0A3438)): icon('boss_card_' + n, lambda c, f=f, col=col: (frame(c, ((0, 0x141218), (.5, col), (1, 0x0C0B0F)), GOLD), f(c), plate(c, 'BOSS', GOLD)))
 
 
+def mixc(a, b, t): return sum(int((a >> k & 255) * (1 - t) + (b >> k & 255) * t) << k for k in (16, 8, 0))
+for k_, (t_, s_) in TRICK_FINISH.items(): icon(k_ + '_lacquer', can((mixc(t_, 0xFFFFFF, .25), mixc(t_, 0, .2), mixc(t_, 0xFFFFFF, .5), mixc(t_, 0, .55)), (s_, mixc(s_, 0, .4)), t_))
+icon('champion_lacquer', can((0xFFFFFF, 0xEADFC4, 0xFFFFFF, 0xB49A60), (0xFFD84A, 0xB07A10), 0xFFC020))
+def rainbow(c):
+    can((0xFFFFFF, 0xE0E0E8, 0xFFFFFF, 0x9A9AA8), (0xFFFFFF, 0xA0A0B0), 0xFFFFFF)(c); c.identity_matrix(); c.set_operator(cairo.OPERATOR_MULTIPLY); g = cairo.LinearGradient(20, 10, 100, 120)
+    for i, h in enumerate((0xFF6A7A, 0xFFC04A, 0xF8FF7A, 0x6AF0A0, 0x6AC8FF, 0xB48AFF, 0xFF7AD8)): g.add_color_stop_rgb(i / 6, (h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255)
+    s = c.get_target(); c.push_group(); c.set_operator(cairo.OPERATOR_SOURCE); c.set_source(g); c.paint(); c.pop_group_to_source(); c.set_operator(cairo.OPERATOR_ATOP); c.paint_with_alpha(.62)
+icon('master_lacquer', rainbow)
 # ---- 폐공장, 극장, 조커 --------------------------------------------------------
 STK = (0xE02030, 0xFF8A1E, 0xFFD21E, 0x1FA14A, 0x1F62D8, 0xF4F4F4)
 def iso(c, x, y, r, cols, n=1):

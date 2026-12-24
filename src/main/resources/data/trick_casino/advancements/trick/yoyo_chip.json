@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:yoyo_chip_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/yoyo_chip"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/yoyo_chip.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "yoyo_chip"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/root",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/yoyo_chip"
+    ],
+    "experience": 30
+  }
+}

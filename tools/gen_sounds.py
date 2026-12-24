@@ -387,6 +387,11 @@ if clean('trick_casino'):
     save(ns, 'puppet_fall', room(mix((0, .8, swish(0, 1.8, .2)), *[(.10 + .07 * k * (1 + .12 * k), .9 - .08 * k, wood(k, 1.0 + .16 * (k * 3 % 5), .14)) for k in range(8)], (.12, .7, thud(2, 1.2, .2))), .16, .11), -13.)
     save(ns, 'joker_laugh', room(mix(*[(t, g, hold('H:sax13', .16, .62, d, r_)) for t, g, d, r_ in ((0, .8, .09, 1.68), (.15, .9, .09, 1.50), (.30, .9, .09, 1.68), (.45, .9, .09, 1.41), (.60, .9, .09, 1.50), (.75, .8, .09, 1.26), (.92, 1., .42, 1.06))], *[(.05 + .15 * k, .35, clip('V:BellTree_Stroke1', 0, .5, 1.3 - .06 * k, hp=900, tail=.8, gate=False)) for k in range(7)], (.92, .6, boom(.8))), .30, .2), -12.)
     save(ns, 'surprise', room(mix((0, .8, clip('V:Ratchet1-Fast', .02, .5, 1.3, hp=300, tail=.3)), *[(.5 + .11 * k, .5, tick(k, 1.3)) for k in range(6)], (1.25, 1., clip('N:metal_spring_01', .048, .5, .7, hp=200)), (1.26, .8, clip('N:metal_spring_01', .048, .4, 1.0, hp=300)), (1.25, .7, swish(2, 1.2, .3)), (1.3, .6, clip('V:BellTree_Stroke1', 0, 1., 1.2, hp=700, tail=.8, gate=False))), .2, .14), -13.)
+    # 배틀 링
+    bell = lambda r_, d: clip('V:BellTree_Stroke1', 0, d, r_, hp=300, tail=.75, gate=False)
+    save(ns, 'ring_rise', room(mix((0, .8, clip('V:Ratchet1-Crank', .02, 1.2, .8, hp=100, tail=.4)), (0, .7, clip('W:Twirl 2', .1, 1.2, .6, hp=80, soft=.3)), *[(.25 + .13 * k, .7, plate(k, .8 + .05 * k, .18)) for k in range(8)], (1.3, .9, thud(1, .9, .4))), .28, .18), -13.)
+    save(ns, 'ring_count', room(mix((0, 1., wood(0, 1.3, .12)), (0, .7, alu(1, 1.3, .12)), (0, .4, bell(1.6, .4))), .12, .1), -15.)
+    save(ns, 'ring_bell', room(mix(*[(t, g, mix((0, 1., alu(0, 1.05, .3)), (0, .9, clip('V:gongHit_f', 0, 1.2, 2.6, hp=350, tail=.8, gate=False)), (0, .5, bell(1.0, 1.2)))) for t, g in ((0, 1.), (.22, .9), (.44, 1.))]), .3, .16), -11.5)
     save(ns, 'lacquer', room(mix((0, .8, grains(clip('W:Slash', .02, .3, 1.5, hp=2500, tail=.05), .75, .06) * np.hanning(int(.75 * SR)) ** .4), (0, .4, tick(1, 1.1)), (.72, .4, tick(2, 1.))), .1, .07), -18.)
 
 for ns, name, sec, loud, peak in rows: print(f'{ns[:12]:12} {name:22} {sec:5.2f}s {loud:6.1f}dB peak {peak:.2f}')

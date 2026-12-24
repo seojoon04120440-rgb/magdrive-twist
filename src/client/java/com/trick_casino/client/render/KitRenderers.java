@@ -161,6 +161,48 @@ public final class KitRenderers {
 	}
 
 	/** 진열대에 올린 것. 받침은 청크에 구워져 있다. */
+	/** 가까운 배틀 링에서 겨루는 중인가 (음악을 튼다). */
+	public static boolean ringing(MinecraftClient client) {
+		return com.trick_casino.ring.RingEntity.loud(client.player);
+	}
+
+	/** 배틀 링의 전광판과 줄, 기둥에서 비추는 빛. */
+	public static final class Ring implements BlockEntityRenderer<com.trick_casino.ring.RingEntity> {
+		@Override
+		public void render(com.trick_casino.ring.RingEntity ring, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
+			Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).translate(0.5f, 0, 0.5f);
+			boolean near = ring.getPos().getSquaredDistance(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 400;
+			float time = ring.getWorld() == null ? 0 : ring.getWorld().getTime() % 240000L + delta, open = MathHelper.lerp(delta, ring.lastOpen, ring.open);
+			int bright = net.minecraft.client.render.LightmapTextureManager.pack(Math.max(11, net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(light)), net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(light));
+			RingDrawer.draw(new GamePainter(consumers, bright, overlay, null), m, ring.state, ring.clock + delta, open, ring.duel, ring.score, ring.streak, ring.stars, ring.best, ring.bestStars, ring.posts, time, near);
+			if (open > 0.5f && ring.posts != null) {
+				float power = (open - 0.5f) * 2;
+				for (int pass = 0; pass < 2; pass++) {
+					com.magdrive_twist.client.fx.Glow g = new com.magdrive_twist.client.fx.Glow(consumers.getBuffer(pass == 0 ? com.magdrive_twist.client.fx.FxLayers.COLOR : com.magdrive_twist.client.fx.FxLayers.GLOW), m, pass == 0);
+					for (int i = 0; i < 8; i++) {
+						// 기둥 등에서 하늘로 흔들리는 빛줄기
+						double a = Math.PI / 4 * i + Math.PI / 8;
+						float x = (float) Math.cos(a) * 8.5f, z = (float) Math.sin(a) * 8.5f, y = ring.posts[i] + 1.25f, sway = 0.5f * MathHelper.sin(time * 0.04f + i * 1.7f);
+						org.joml.Vector3f side = new org.joml.Vector3f(-(float) Math.sin(a), 0, (float) Math.cos(a)), top = new org.joml.Vector3f(x * (0.55f + 0.2f * sway), y + 7f, z * (0.55f + 0.2f * sway));
+						int color = i % 2 == 0 ? 0xFFC65A : 0xFF5A5A;
+						float k = 0.30f * power;
+						g.quad(new org.joml.Vector3f(x, y, z).fma(-0.06f, side), new org.joml.Vector3f(x, y, z).fma(0.06f, side), new org.joml.Vector3f(top).fma(0.9f, side), new org.joml.Vector3f(top).fma(-0.9f, side), color, k, k, 0, 0);
+					}
+				}
+			}
+		}
+
+		@Override
+		public boolean rendersOutsideBoundingBox(com.trick_casino.ring.RingEntity ring) {
+			return true;
+		}
+
+		@Override
+		public int getRenderDistance() {
+			return 96;
+		}
+	}
+
 	public static final class Stand implements BlockEntityRenderer<StandBlock.Stand> {
 		@Override
 		public void render(StandBlock.Stand stand, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {

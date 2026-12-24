@@ -696,5 +696,41 @@
         "stream": true
       }
     ]
+  },
+  "ring_rise": {
+    "subtitle": "subtitles.trick_casino.ring_rise",
+    "sounds": [
+      {
+        "name": "trick_casino:ring_rise",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ring_count": {
+    "subtitle": "subtitles.trick_casino.ring_count",
+    "sounds": [
+      {
+        "name": "trick_casino:ring_count",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ring_bell": {
+    "subtitle": "subtitles.trick_casino.ring_bell",
+    "sounds": [
+      {
+        "name": "trick_casino:ring_bell",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "music_ring": {
+    "subtitle": "subtitles.trick_casino.music_ring",
+    "sounds": [
+      {
+        "name": "trick_casino:music_ring",
+        "stream": true
+      }
+    ]
   }
 }

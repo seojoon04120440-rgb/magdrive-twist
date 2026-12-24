@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:card_cube_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/card_cube"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/card_cube.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "card_cube"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/chip_card",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/card_cube"
+    ],
+    "experience": 30
+  }
+}

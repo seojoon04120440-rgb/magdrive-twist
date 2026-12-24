@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:joker_card"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/one_man_show"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/one_man_show.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "one_man_show"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/ring",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/one_man_show"
+    ],
+    "experience": 100
+  }
+}

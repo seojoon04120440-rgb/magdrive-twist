@@ -11,6 +11,8 @@ import com.trick_casino.registry.CasinoBlocks;
 import com.trick_casino.registry.CasinoEntities;
 import com.trick_casino.registry.CasinoItems;
 import com.trick_casino.registry.CasinoSounds;
+import com.trick_casino.ring.RingEntity;
+import com.trick_casino.trick.Tricks;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
@@ -32,6 +34,8 @@ public class CasinoMod implements ModInitializer {
 		CasinoItems.register();
 		CasinoEntities.register();
 		CasinoPackets.registerServer();
+		Tricks.register();
+		RingEntity.register();
 		GearEffects.register();
 		TarotEffects.register();
 		Finisher.register();

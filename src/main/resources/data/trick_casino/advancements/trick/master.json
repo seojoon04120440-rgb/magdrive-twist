@@ -1,0 +1,101 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:master_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/master"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/master.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "chip_card": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "chip_card"
+      }
+    },
+    "card_cube": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "card_cube"
+      }
+    },
+    "cube_chip": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "cube_chip"
+      }
+    },
+    "yoyo_chip": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "yoyo_chip"
+      }
+    },
+    "yoyo_card": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "yoyo_card"
+      }
+    },
+    "card_yoyo": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "card_yoyo"
+      }
+    },
+    "balisong_chip": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "balisong_chip"
+      }
+    },
+    "balisong_card": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "balisong_card"
+      }
+    },
+    "yoyo_balisong": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "yoyo_balisong"
+      }
+    },
+    "pen_chip": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "pen_chip"
+      }
+    },
+    "pen_card": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "pen_card"
+      }
+    },
+    "pen_balisong": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "pen_balisong"
+      }
+    },
+    "balisong_pen": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "balisong_pen"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/root",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/master"
+    ],
+    "experience": 300
+  }
+}

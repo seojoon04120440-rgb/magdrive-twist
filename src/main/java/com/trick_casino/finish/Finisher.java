@@ -106,6 +106,7 @@ public final class Finisher {
 				if (run.target.isAlive()) {
 					boss.finished(player, SHARE * LAST, true);
 				}
+				com.trick_casino.trick.Tricks.done(player, "finisher");
 				MomentumCore.gain(player, 40);
 				player.heal(6);
 				world.playSound(null, run.target.getX(), run.target.getY(), run.target.getZ(), CasinoSounds.FINISH_HIT, SoundCategory.PLAYERS, 1.5f, 1f);

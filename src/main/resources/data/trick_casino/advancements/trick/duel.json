@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:golden_sword"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/duel"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/duel.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "duel"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/ring",
+  "rewards": {
+    "experience": 50
+  }
+}

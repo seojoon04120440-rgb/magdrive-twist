@@ -139,6 +139,7 @@ public final class CasinoBlocks {
 		decor("ring_curb", 0, wool, new double[] {0, 0, 3, 16, 7.5, 13});
 		decor("bunting", 0, wool);
 		decor("balloons", 0, wool);
+		DECOR.put("battle_ring", register("battle_ring", new com.trick_casino.ring.BattleRingBlock(settings(metal, 12))));
 		DECOR.put("display_stand", register("display_stand", new StandBlock(settings(metal, 8))));
 	}
 
@@ -153,6 +154,8 @@ public final class CasinoBlocks {
 	public static final BlockEntityType<LandmarkBlock.Landmark> LANDMARK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, CasinoMod.id("landmark"), FabricBlockEntityTypeBuilder.create(LandmarkBlock.Landmark::new, LANDMARK).build());
 
 	public static final BlockEntityType<StandBlock.Stand> STAND_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, CasinoMod.id("display_stand"), FabricBlockEntityTypeBuilder.create(StandBlock.Stand::new, DECOR.get("display_stand")).build());
+
+	public static final BlockEntityType<com.trick_casino.ring.RingEntity> RING_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, CasinoMod.id("battle_ring"), FabricBlockEntityTypeBuilder.create(com.trick_casino.ring.RingEntity::new, DECOR.get("battle_ring")).build());
 
 	private CasinoBlocks() {
 	}

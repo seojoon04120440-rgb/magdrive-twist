@@ -204,6 +204,22 @@ def song(part):
             if bar % 8 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.6, 1.2), .28, -.4, .25)
             if bar % 8 == 7: [b.add(bar, k * .5, drum('karoryfer_drums/' + ('tom_hi', 'tom_hi', 'snare', 'tom_lo', 'tom_lo', 'snare')[k - 2] + '.ogg', 0, .2, .15), .28, .3 - .1 * k, .2) for k in range(2, 8)]
         return b.master(-15.)
+    if part == 'ring':   # 배틀 링: 손뼉과 킥이 끌고 가는 빠른 스윙. 한 음 높인 조
+        b = Band(158, 40, .60); up = 2
+        for bar in range(40):
+            i = bar % 16; root = CH[i][1] + up; root = root - 12 if root > 44 else root
+            for k, (beat, m) in enumerate(((0, root), (.5, root + 12), (1.5, root + 7), (2, root), (2.5, root + 12), (3.5, root + 5))): b.add(bar, beat, cello('Pluck', m, b.q * .45, 1 + k % 2, .06), .72 * (1.1 if beat in (0, 2) else .8), -.05, .08); b.add(bar, beat, cello('Sforzando', m, b.q * .25, 1 + k % 2, .05), .20, -.05, .08)
+            for beat in (0, 1, 2, 3): b.add(bar, beat, drum('karoryfer_drums/kick_big.ogg', 0, .25, .15), .52, 0, .05)
+            for beat in (1, 3): b.add(bar, beat, drum('karoryfer_drums/snare.ogg', 1, .2, .15), .36, -.1, .18); b.add(bar, beat, drum('toolbox/SNAP.ogg', 0, .25, .1), .50, .25, .4); b.add(bar, beat, drum('toolbox/SNAP.ogg', -3, .25, .1), .36, -.3, .4, .012)
+            ride(b, bar, .18, bar >= 8)
+            if bar >= 4: tune(b, bar, i, .40, up); tune(b, bar, i, .22 if bar >= 20 else .0, up + 12, 'Sustain', -.35)
+            if bar < 8 or bar >= 24: tune(b, bar, i, .30, up + 12, 'Pluck', .4)
+            for beat, g in (((0, 1.), (1.5, .8), (3, .9)) if bar % 2 == 0 else ((.5, .9), (2, 1.), (3.5, .8))):
+                for k, m in enumerate(CH[i][2][1:]): b.add(bar, beat, sax(m + up, .13), .19 * g, .45 - .3 * k, .3)
+                for k, m in enumerate(CH[i][2]): b.add(bar, beat, cello('Sforzando', m + up - 12, .13, 1 + k % 2, .06), .13 * g, -.5 + .3 * k, .25)
+            if bar % 8 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.5, 1.2), .26, -.4, .2)
+            if bar % 8 == 7: [b.add(bar, 2 + k * .25, drum('karoryfer_drums/' + ('snare', 'tom_hi', 'tom_lo')[k % 3] + '.ogg', 0, .15, .1), .24 + .02 * k, .3 - .08 * k, .18) for k in range(8)]
+        return b.master(-15.5)
     b = Band(178, 48, .59)   # 올인: 쉬지 않는 첼로 연타 위로 선율이 옥타브로 울린다
     for bar in range(48):
         i = bar % 16; walk(b, bar, i, .90, 1); root = CH[i][1]
@@ -223,7 +239,7 @@ def song(part):
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     import sys
-    for part in ([int(a) if a.isdigit() else a for a in sys.argv[1:]] or (1, 2, 3, 4, 'vault', 'train', 'golem', 'puppet', 'joker', 'encore')):
+    for part in ([int(a) if a.isdigit() else a for a in sys.argv[1:]] or (1, 2, 3, 4, 'vault', 'train', 'golem', 'puppet', 'joker', 'encore', 'ring')):
         rng = np.random.default_rng(7); x = song(part)
         with tempfile.NamedTemporaryFile(suffix='.wav') as w:
             wavfile.write(w.name, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16)); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w.name, '-c:a', 'libvorbis', '-q:a', '4', str(OUT / (f'music_dealer_{part}.ogg' if isinstance(part, int) else f'music_{part}.ogg'))], check=True)

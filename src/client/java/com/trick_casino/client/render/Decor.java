@@ -6,7 +6,7 @@ import static com.trick_casino.client.render.Sculpt.*;
 public final class Decor {
 	/** 한 블록보다 큰 것들이 있어서 이름으로 찾는다. */
 	public static final String[] NAMES = {"column_base", "column", "column_top", "pilaster", "wainscot", "cornice", "sconce", "chandelier", "ceiling_lamp", "marquee", "slot_machine", "poker_table", "stool", "armchair", "sofa", "bar", "bottle_shelf", "rope_post", "planter", "cashier", "vault_door", "chip_pile", "gold_pile", "curtain",
-			"spade_statue", "sunburst", "grand_door", "fallen_chandelier", "rubble", "piano", "railing", "gears", "lattice", "sign_safe", "sign_risk", "fish_tank", "lift_panel", "train_seat", "train_window", "luggage", "coal_pile", "ghost_lamp", "display_stand", "girder", "truss", "conveyor", "pipe", "robot_arm", "hook", "factory_lamp", "cube_crate", "control_desk", "press", "assembler", "theatre_seat", "footlight", "spotlight", "hanging_puppet", "prop_tree", "prop_cloud", "opera_box", "bunting", "balloons", "stage_box", "ring_curb"};
+			"spade_statue", "sunburst", "grand_door", "fallen_chandelier", "rubble", "piano", "railing", "gears", "lattice", "sign_safe", "sign_risk", "fish_tank", "lift_panel", "train_seat", "train_window", "luggage", "coal_pile", "ghost_lamp", "display_stand", "girder", "truss", "conveyor", "pipe", "robot_arm", "hook", "factory_lamp", "cube_crate", "control_desk", "press", "assembler", "theatre_seat", "footlight", "spotlight", "hanging_puppet", "prop_tree", "prop_cloud", "opera_box", "bunting", "balloons", "battle_ring", "stage_box", "ring_curb"};
 
 	private Decor() {
 	}
@@ -346,6 +346,15 @@ public final class Decor {
 					s.reset().tube(IVORY, 4, .006f, .006f, false, new float[] {at[i][0], at[i][1] - .20f, at[i][2]}, new float[] {at[i][0] * .4f, .8f, at[i][2] * .4f}, new float[] {0, .16f, 0});
 				}
 				s.reset().loft(GOLD, 16, 2f, r(0, .10f), r(.08f, .11f), r(.16f, .06f), r(.17f, 0));
+			}
+			case "battle_ring" -> {
+				// 여덟모 받침, 붉은 기둥, 앞에 달린 황동 종
+				s.loft(DARK, 8, 2f, r(0, .50f), r(.12f, .50f), r(.16f, .44f), r(.24f, .42f), r(.26f, 0)).loft(BRASS, 8, 2f, r(.12f, .505f), r(.125f, .52f), r(.15f, .52f), r(.155f, .46f));
+				s.loft(TUFT, 24, 2f, r(.24f, .17f), r(.30f, .20f), r(.92f, .20f), r(.98f, .16f)).loft(BRASS, 24, 2f, r(.97f, .16f), r(1.0f, .22f), r(1.06f, .22f), r(1.10f, .12f), r(1.30f, .07f), r(1.52f, .06f), r(1.55f, 0));
+				for (int i = 0; i < 4; i++) {
+					s.reset().turn(0, i * 90, 0).move(0, .20f, -.425f).plate(GOLD, suit(i), .075f, .02f);
+				}
+				s.reset().tube(BRASS, 8, .030f, .030f, false, new float[] {0, .90f, -.14f}, new float[] {0, 1.02f, -.30f}, new float[] {0, .96f, -.38f}).move(0, .74f, -.38f).loft(GOLD, 28, 2f, r(0, .17f), r(.02f, .175f), r(.05f, .145f), r(.13f, .115f), r(.19f, .07f), r(.21f, 0)).move(0, -.01f, 0).ball(DARK, .035f, .045f, .035f, 12, false);
 			}
 			case "stage_box" -> {
 				// 인형극 상자: 막이 열린 작은 무대. 입장권을 넣으면 인형술사가 나온다

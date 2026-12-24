@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:pen_chip_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/pen_chip"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/pen_chip.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "pen_chip"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/root",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/pen_chip"
+    ],
+    "experience": 30
+  }
+}

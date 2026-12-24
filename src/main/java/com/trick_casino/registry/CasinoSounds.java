@@ -26,9 +26,9 @@ public final class CasinoSounds {
 	/** 트릭 도구, 더미, 자랑 모션, 숙련도. */
 	public static final SoundEvent SMOKE = sound("smoke"), BLINK = sound("blink"), JOKER = sound("joker"), STEP = sound("step_card"), DUMMY_HIT = sound("dummy_hit"), LEVEL = sound("level"), SHOWTIME = sound("showtime");
 	/** 폐공장, 극장, 조커. */
-	public static final SoundEvent GOLEM_WAKE = sound("golem_wake"), CUBE_HURT = sound("cube_hurt"), CURTAIN = sound("curtain"), PUPPET_STRING = sound("puppet_string"), PUPPET_HURT = sound("puppet_hurt"), PUPPET_FALL = sound("puppet_fall"), JOKER_LAUGH = sound("joker_laugh"), SURPRISE = sound("surprise");
+	public static final SoundEvent GOLEM_WAKE = sound("golem_wake"), CUBE_HURT = sound("cube_hurt"), CURTAIN = sound("curtain"), PUPPET_STRING = sound("puppet_string"), PUPPET_HURT = sound("puppet_hurt"), PUPPET_FALL = sound("puppet_fall"), JOKER_LAUGH = sound("joker_laugh"), SURPRISE = sound("surprise"), RING_RISE = sound("ring_rise"), RING_COUNT = sound("ring_count"), RING_BELL = sound("ring_bell");
 	/** 보스 음악. 네 번째는 맨얼굴의 딜러. */
-	public static final SoundEvent[] MUSIC = {sound("music_dealer_1"), sound("music_dealer_2"), sound("music_dealer_3"), sound("music_dealer_4"), sound("music_vault"), sound("music_train"), sound("music_golem"), sound("music_puppet"), sound("music_joker"), sound("music_encore")};
+	public static final SoundEvent[] MUSIC = {sound("music_dealer_1"), sound("music_dealer_2"), sound("music_dealer_3"), sound("music_dealer_4"), sound("music_vault"), sound("music_train"), sound("music_golem"), sound("music_puppet"), sound("music_joker"), sound("music_encore"), sound("music_ring")};
 
 	private CasinoSounds() {
 	}

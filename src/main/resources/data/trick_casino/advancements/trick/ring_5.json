@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:champion_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/ring_5"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/ring_5.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "ring_5"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/ring_3",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/ring_5"
+    ],
+    "experience": 200
+  }
+}

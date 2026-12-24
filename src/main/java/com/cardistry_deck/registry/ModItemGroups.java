@@ -26,7 +26,7 @@ public final class ModItemGroups {
 	public static List<Item> order() {
 		return List.of(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE, ModItems.CARDISTRY_DECK, com.trick_chip.registry.ModItems.TRICK_CHIP, com.trick_yoyo.registry.ModItems.TRICK_YOYO,
 				com.flipping_balisong.registry.ModItems.FLIPPING_BALISONG, com.trick_pen.registry.ModItems.TRICK_PEN,
-				CasinoItems.MARK_CARD, CasinoItems.SMOKE_BOMB, CasinoItems.JOKER_CARD, CasinoItems.STEP_CARD, CasinoItems.TRAINING_DUMMY, CasinoBlocks.DECOR_ITEMS.get("display_stand"),
+				CasinoItems.MARK_CARD, CasinoItems.SMOKE_BOMB, CasinoItems.JOKER_CARD, CasinoItems.STEP_CARD, CasinoItems.TRAINING_DUMMY, CasinoBlocks.DECOR_ITEMS.get("display_stand"), CasinoBlocks.DECOR_ITEMS.get("battle_ring"),
 				CasinoItems.INVITATION_PIECE, CasinoItems.INVITATION, CasinoItems.GOLDEN_INVITATION, CasinoItems.FLYER, CasinoItems.DEALER_TABLE, CasinoItems.ALL_IN_LACQUER, CasinoItems.ROULETTE_LACQUER, CasinoItems.HOUSE_LACQUER, CasinoItems.BULLION_LACQUER, CasinoItems.GHOST_LACQUER, CasinoItems.VIP_CARD, CasinoItems.TRAIN_TICKET, CasinoItems.STICKER_LACQUER, CasinoItems.CURTAIN_LACQUER, CasinoItems.JOKER_LACQUER, CasinoItems.BLUEPRINT, CasinoItems.PLAYBILL, CasinoItems.CUBE_PART, CasinoItems.PUPPET_THREAD, CasinoItems.UNSTABLE_CORE, CasinoItems.STAGE_TICKET, CasinoItems.DEALER_SHARD, CasinoItems.CUBE_SHARD, CasinoItems.PUPPET_SHARD, CasinoItems.JOKER_MASK,
 				CasinoItems.SOLDIER_EGG, CasinoItems.GOLEM_EGG, CasinoItems.DICE_EGG, CasinoItems.MIMIC_EGG, CasinoItems.KEEPER_EGG, CasinoItems.CONDUCTOR_EGG, CasinoItems.CUBELET_EGG, CasinoItems.PUPPET_EGG, CasinoItems.CUBE_GOLEM_EGG, CasinoItems.PUPPETEER_EGG, CasinoItems.JOKER_EGG);
 	}
@@ -43,9 +43,10 @@ public final class ModItemGroups {
 					entries.add(CasinoItems.GLOVES.cursedSample());
 					entries.add(CasinoItems.BAND.cursedSample());
 					CasinoItems.TAROTS.forEach(entries::add);
+					CasinoItems.TRICK_LACQUERS.forEach(entries::add);
 					CasinoItems.BOSS_CARDS.forEach(entries::add);
 					CasinoBlocks.DECOR_ITEMS.forEach((name, item) -> {
-						if (!name.equals("display_stand")) {
+						if (!name.equals("display_stand") && !name.equals("battle_ring")) {
 							entries.add(item);
 						}
 					});

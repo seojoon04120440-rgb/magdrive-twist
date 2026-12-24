@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/mastery_5"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/mastery_5.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "mastery_5"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/mastery_2",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/mastery_5"
+    ],
+    "experience": 200
+  }
+}

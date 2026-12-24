@@ -48,6 +48,9 @@ public final class BossMusic extends MovingSoundInstance {
 				part = Math.max(part, boss.tune());
 			}
 		}
+		if (part < 0 && client.world != null && client.player != null && com.trick_casino.client.render.KitRenderers.ringing(client)) {
+			part = 10;
+		}
 		if (playing != null && (playing.part != part || playing.isDone())) {
 			playing.leaving = true;
 			playing = null;

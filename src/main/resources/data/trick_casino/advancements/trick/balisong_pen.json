@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:balisong_pen_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/balisong_pen"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/balisong_pen.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "balisong_pen"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/pen_balisong",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/balisong_pen"
+    ],
+    "experience": 30
+  }
+}

@@ -73,6 +73,28 @@ public final class KitClient {
 			int id = buf.readVarInt(), plan = buf.readByte();
 			client.execute(() -> ShowFx.start(id, plan));
 		});
+		BlockEntityRendererFactories.register(CasinoBlocks.RING_ENTITY, context -> new KitRenderers.Ring());
+		ClientPlayNetworking.registerGlobalReceiver(CasinoPackets.RING, (client, handler, buf, sender) -> {
+			net.minecraft.util.math.BlockPos pos = buf.readBlockPos();
+			int state = buf.readByte();
+			boolean duel = buf.readBoolean();
+			int clock = buf.readVarInt(), stars = buf.readByte(), best = buf.readVarInt(), bestStars = buf.readByte();
+			int[] numbers = {buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()};
+			client.execute(() -> {
+				if (client.world != null && client.world.getBlockEntity(pos) instanceof com.trick_casino.ring.RingEntity ring) {
+					ring.state = state;
+					ring.duel = duel;
+					ring.clock = clock;
+					ring.stars = stars;
+					ring.best = best;
+					ring.bestStars = bestStars;
+					for (int i = 0; i < 2; i++) {
+						ring.score[i] = numbers[i * 2];
+						ring.streak[i] = numbers[i * 2 + 1];
+					}
+				}
+			});
+		});
 		ClientPlayNetworking.registerGlobalReceiver(CasinoPackets.MASTERY, (client, handler, buf, sender) -> {
 			int[] points = new int[6];
 			for (int i = 0; i < 6; i++) {

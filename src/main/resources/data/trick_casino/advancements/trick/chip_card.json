@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:chip_card_lacquer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/chip_card"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/chip_card.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "chip_card"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/root",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/chip_card"
+    ],
+    "experience": 30
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:experience_bottle"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/mastery_2"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/mastery_2.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "mastery_2"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/show",
+  "rewards": {
+    "experience": 30
+  }
+}

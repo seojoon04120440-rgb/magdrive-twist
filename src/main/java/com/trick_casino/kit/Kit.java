@@ -136,7 +136,10 @@ public final class Kit {
 				}
 			}
 			case STEP -> step(player);
-			case SHOW -> Show.start(player);
+			case SHOW -> {
+				Show.start(player);
+				com.trick_casino.trick.Tricks.done(player, "show");
+			}
 			case STOP -> Show.stop(player, false);
 			case SKILL -> MasterySkill.use(player);
 		}

@@ -1,0 +1,121 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:joker_mask"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/grand"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/grand.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "jackpot_mimic": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:jackpot_mimic"
+            }
+          }
+        ]
+      }
+    },
+    "vault_keeper": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:vault_keeper"
+            }
+          }
+        ]
+      }
+    },
+    "conductor": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:conductor"
+            }
+          }
+        ]
+      }
+    },
+    "dealer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:dealer"
+            }
+          }
+        ]
+      }
+    },
+    "cube_golem": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:cube_golem"
+            }
+          }
+        ]
+      }
+    },
+    "puppeteer": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:puppeteer"
+            }
+          }
+        ]
+      }
+    },
+    "joker": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:joker"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "trick_casino:trick/finisher",
+  "rewards": {
+    "loot": [
+      "trick_casino:rewards/grand"
+    ],
+    "experience": 500
+  }
+}

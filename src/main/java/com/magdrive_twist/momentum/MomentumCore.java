@@ -148,6 +148,8 @@ public final class MomentumCore {
 		s.crossCooldown[kind.ordinal()] = 10;
 		gain(player, CROSS_GAIN);
 		GearEffects.crossed(player, at);
+		com.trick_casino.ring.RingEntity.crossed(player);
+		com.trick_casino.trick.Tricks.done(player, kind.name().toLowerCase(java.util.Locale.ROOT));
 		PacketByteBuf buf = PacketByteBufs.create();
 		buf.writeByte(kind.ordinal());
 		buf.writeVarInt(player.getId());

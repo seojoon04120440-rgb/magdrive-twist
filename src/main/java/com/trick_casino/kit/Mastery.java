@@ -59,6 +59,9 @@ public final class Mastery {
 		int now = level(all[i]);
 		CasinoPackets.mastery(player);
 		if (now > before) {
+			for (int level = before + 1; level <= now; level++) {
+				com.trick_casino.trick.Tricks.done(player, "mastery_" + level);
+			}
 			CasinoPackets.fx(player.getServerWorld(), Fx.LEVEL, player.getPos(), weapon.ordinal(), now);
 			Kit.sound(player, player.getPos(), CasinoSounds.LEVEL, 1f, 0.94f + 0.04f * now);
 			Text name = Text.translatable("weapon.trick_casino." + weapon.name().toLowerCase(java.util.Locale.ROOT));

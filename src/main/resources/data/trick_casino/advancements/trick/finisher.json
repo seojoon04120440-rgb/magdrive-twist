@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:boss_card_hands"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/finisher"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/finisher.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trick_casino:trick",
+      "conditions": {
+        "trick": "finisher"
+      }
+    }
+  },
+  "parent": "trick_casino:trick/show",
+  "rewards": {
+    "experience": 50
+  }
+}

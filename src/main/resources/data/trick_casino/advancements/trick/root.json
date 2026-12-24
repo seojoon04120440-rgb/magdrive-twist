@@ -1,0 +1,101 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:battle_ring"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.trick/root"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.trick/root.desc"
+    },
+    "frame": "task",
+    "background": "trick_casino:textures/block/noir_damask.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "magdrive_cube": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "magdrive_twist:magdrive_cube"
+            ]
+          }
+        ]
+      }
+    },
+    "cardistry_deck": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "cardistry_deck:cardistry_deck"
+            ]
+          }
+        ]
+      }
+    },
+    "trick_chip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trick_chip:trick_chip"
+            ]
+          }
+        ]
+      }
+    },
+    "trick_yoyo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trick_yoyo:trick_yoyo"
+            ]
+          }
+        ]
+      }
+    },
+    "flipping_balisong": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "flipping_balisong:flipping_balisong"
+            ]
+          }
+        ]
+      }
+    },
+    "trick_pen": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trick_pen:trick_pen"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "magdrive_cube",
+      "cardistry_deck",
+      "trick_chip",
+      "trick_yoyo",
+      "flipping_balisong",
+      "trick_pen"
+    ]
+  ]
+}

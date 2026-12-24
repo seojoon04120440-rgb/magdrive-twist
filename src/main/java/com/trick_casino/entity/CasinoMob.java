@@ -161,6 +161,21 @@ public abstract class CasinoMob extends HostileEntity {
 			rest = Math.max(rest, 12);
 		}
 		super.tick();
+		if (!getWorld().isClient && age % 20 == 5 && staged() && com.trick_casino.ring.RingEntity.orphan(this)) {
+			discard();
+		}
+	}
+
+	/** 배틀 링이 불러낸 몹. 아무것도 떨어뜨리지 않는다. */
+	public boolean staged() {
+		return getCommandTags().contains(com.trick_casino.ring.RingEntity.TAG);
+	}
+
+	@Override
+	protected void drop(DamageSource source) {
+		if (!staged()) {
+			super.drop(source);
+		}
 	}
 
 	/** 자석에 잡혀 동작이 끊겼다. */
