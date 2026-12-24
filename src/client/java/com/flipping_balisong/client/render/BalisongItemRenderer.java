@@ -24,9 +24,9 @@ public final class BalisongItemRenderer implements BuiltinItemRendererRegistry.D
 		// 칸 안에서는 막 펼쳐지는 순간으로 보여 준다. 길이가 반으로 줄어 그만큼 크게 그릴 수 있다
 		float spread = gui || mode == ModelTransformationMode.FIXED ? 2.55f : 0f;
 		switch (mode) {
-			case GUI -> m.rotateX(0.18f).rotateY(-0.34f).rotateZ(-0.62f).scale(0.172f).translate(0, -2.35f, 0);
+			case GUI -> m.rotateX(0.18f).rotateY(-0.34f).rotateZ(-0.62f).scale(0.152f).translate(0, -2.35f, 0);
 			case GROUND -> m.translate(0, 0.02f, 0).rotateX(0.35f).rotateZ(-0.78f).scale(0.090f);
-			case FIXED -> m.rotateY((float) Math.PI).rotateZ(-0.62f).scale(0.165f).translate(0, -2.35f, 0);
+			case FIXED -> m.rotateY((float) Math.PI).rotateZ(-0.62f).scale(0.150f).translate(0, -2.35f, 0);
 			case HEAD -> m.scale(0.2f);
 			default -> m.translate(0, 0.10f, 0).rotateY(1.57f).scale(0.050f);
 		}

@@ -1,6 +1,6 @@
 # MagDrive Twist (Fabric 1.20.1)
 
-스피드큐브, 플레잉 카드, 카지노 칩, 요요로 싸우는 무기 모드. 무기 네 개가 jar 하나에 들어 있다. 받는 곳: [Releases](https://github.com/seojoon04120440-rgb/magdrive-twist/releases)
+스피드큐브, 플레잉 카드, 카지노 칩, 요요, 발리송으로 싸우는 무기 모드. 무기 다섯 개가 jar 하나에 들어 있다. 받는 곳: [Releases](https://github.com/seojoon04120440-rgb/magdrive-twist/releases)
 
 - 조작과 조합법: `RELEASE_NOTES.md`
 - 밸런스 숫자: `src/main/java/com/magdrive_twist/TwistConfig.java`, 튜닝 → 수치 식: `item/TuningStats.java`
@@ -15,7 +15,7 @@
 - 밸런스 숫자: `DeckConfig.java`, 전투: `combat/FlourishHandler.java`, `AnacondaRelease.java`, `SybilCut.java`
 - 카드 메시: `client/render/CardMesh.java`(휘는 카드) → `DeckDrawer.java`(52장 배치) → 손 그립 `CardHands.java`
 - 모션 표: `client/anim/CardMotions.java` → `CardSolver`(팔 IK) → `CardistryAnimation`(playerAnimator)
-- 월드 효과: `client/fx/CardFx.java`, 화면: `client/gui/DeckCustomScreen.java`, `client/hud/DeckHud.java`
+- 월드 효과: `client/fx/CardFx.java`, 화면: `client/gui/DeckCustomScreen.java`
 - 미리보기: `tools/preview.sh PreviewCards out.png attack|more`, `PreviewCardBody out.png`
 - 카드 그림·소리 생성: `tools/gen_cards.py`(pip cairocffi 필요), `tools/gen_card_sounds.py`
 
@@ -23,19 +23,29 @@
 - 밸런스 숫자: `ChipConfig.java`, 전투: `combat/ChipCombat.java`, 도탄: `combat/ChipRicochetHandler.java`, 던진 칩: `entity/TrickChipEntity.java`
 - 칩 메시: `client/render/ChipMesh.java` → `ChipDrawer.java`, 손과 너클 롤: `ChipHands.java`
 - 모션 표: `client/anim/ChipMotions.java` → `ChipSolver`(팔 IK) → `ChipAnimation`(playerAnimator)
-- 월드 효과: `client/fx/ChipFx.java`, 화면 표시: `client/hud/ChipHud.java`
+- 월드 효과: `client/fx/ChipFx.java`
 - 미리보기: `tools/preview.sh PreviewChips out.png idle|attack`, `PreviewChipBody out.png`, 소리 생성: `tools/gen_chip_sounds.py`
 
 ## 그래비티 요요 (`com.trick_yoyo`)
 - 밸런스 숫자와 시간표: `YoyoConfig.java`, 전투: `combat/YoyoCombat.java`, 요요가 지나는 길: `combat/YoyoPath.java` (서버 판정과 화면이 같은 식을 쓴다)
 - 요요 메시: `client/render/YoyoMesh.java` → `YoyoDrawer.java`, 손: `YoyoHands.java`, 날아간 요요와 줄: `TrickYoyoRenderer.java`
 - 모션 표: `client/anim/YoyoMotions.java` → `YoyoSolver`(팔 IK) → `YoyoAnimation`(playerAnimator)
-- 월드 효과: `client/fx/YoyoFx.java`, 화면: `client/gui/YoyoTuneScreen.java`, `client/hud/YoyoHud.java`
+- 월드 효과: `client/fx/YoyoFx.java`, 화면: `client/gui/YoyoTuneScreen.java`
 - 미리보기: `tools/preview.sh PreviewYoyo out.png`, `PreviewYoyoHands`, `PreviewYoyoBody`, 그림·소리 생성: `tools/gen_yoyo.py`, `tools/gen_yoyo_sounds.py`
 
+## 플리핑 발리송 (`com.flipping_balisong`)
+- 밸런스 숫자와 시간표: `BalisongConfig.java`, 전투·패링·연계: `combat/BalisongCombatHandler.java`
+- 플립 엔진: `client/anim/Flip.java` (어느 핸들을 어느 손가락으로 잡고 몇 도 돌리는지만 적으면 나머지 자리를 계산한다), 대본 모음: `Flips.java`
+- 팔·몸 동작표: `client/anim/BalisongMotions.java` → `ChipSolver`(팔 IK) → `BalisongAnimation`(playerAnimator)
+- 메시: `client/render/BalisongMesh.java` (단위 = 인치) → `BalisongDrawer.java`, 손: `BalisongHands.java`, 월드 효과: `client/fx/BalisongFx.java`
+- 미리보기: `tools/preview.sh PreviewBalisong out.png`, `PreviewBalisongHands out.png [attack]`, `PreviewBalisongBody`, 그림·소리 생성: `tools/gen_balisong.py`, `tools/gen_balisong_sounds.py`
+
+## 화면 표시
+- HUD 는 없다. 충전과 준비 완료는 `com.magdrive_twist.client.WeaponSense` 가 빛, 소리, 손떨림으로 알린다
+
 ## 무기 연계 (`com.magdrive_twist.momentum`)
-- `MomentumCore`(모멘텀, 스왑 버퍼), `Crossover`(연계 여섯), `AnchorField`(카드 말뚝), `SoundGate`(겹치는 소리 조절), 화면 표시: `client/hud/MomentumHud.java`
+- `MomentumCore`(모멘텀, 스왑 버퍼), `Crossover`(연계 아홉), `AnchorField`(카드 말뚝), `SoundGate`(겹치는 소리 조절)
 
-화면 캡처(`runShots`)는 요요가 기본이고, 환경 변수 `SHOTS=chip` 은 칩과 연계, `SHOTS=deck` 은 카드, `SHOTS=cube` 는 큐브
+화면 캡처(`runShots`)는 발리송이 기본이고, 환경 변수 `SHOTS=yoyo` 는 요요, `SHOTS=chip` 은 칩과 연계, `SHOTS=deck` 은 카드, `SHOTS=cube` 는 큐브
 
-팬이 만든 모드이며 큐브·카드·칩·요요 제조사와 관계가 없습니다. 카드, 칩, 요요의 그림은 모두 직접 그린 것입니다.
+팬이 만든 모드이며 큐브·카드·칩·요요·칼 제조사와 관계가 없습니다. 카드, 칩, 요요, 발리송의 그림은 모두 직접 그린 것입니다.
