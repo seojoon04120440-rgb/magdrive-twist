@@ -54,12 +54,14 @@ public class ChipGolemEntity extends CasinoMob {
 	protected void onAct(int action, int tick) {
 		getNavigation().stop();
 		LivingEntity target = getTarget();
-		if (target != null && tick < (action == SLAM ? 4 : 16)) {
-			face(target, 12f);
+		if (target != null && tick < (action == SLAM ? 7 : 16)) {
+			face(target, action == SLAM ? 30f : 12f);
 		}
 		if (action == SLAM) {
 			if (tick == 4) {
-				Marks.place(this, Mark.circle(Mark.Look.SLAM, ahead(1.7), 3.0f, 19), (float) getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE), 0.7f);
+				// 몸이 덜 돌았어도 노린 쪽을 내리친다
+				Vec3d to = target == null ? Vec3d.fromPolar(0, getYaw()) : target.getPos().subtract(getPos()).multiply(1, 0, 1).normalize();
+				Marks.place(this, Mark.circle(Mark.Look.SLAM, getPos().add(to.multiply(1.7)), 3.0f, 19), (float) getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE), 0.7f);
 				playSound(CasinoSounds.GOLEM_RAISE, 1f, 0.9f + random.nextFloat() * 0.1f);
 			}
 			if (tick == 46 - 1) {

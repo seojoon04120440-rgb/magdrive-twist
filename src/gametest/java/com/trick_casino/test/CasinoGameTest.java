@@ -159,8 +159,8 @@ public class CasinoGameTest implements FabricGameTest {
 		CardSoldierEntity soldier = new CardSoldierEntity(CasinoEntities.CARD_SOLDIER, context.getWorld());
 		Vec3d at = context.getAbsolute(new Vec3d(4, 1, 4));
 		soldier.refreshPositionAndAngles(at.x, at.y, at.z, 180, 0);
-		context.getWorld().spawnEntity(soldier);
 		context.runAtTick(SETTLED, () -> {
+			context.getWorld().spawnEntity(soldier);
 			player.changeGameMode(GameMode.SURVIVAL);
 			soldier.setTarget(player);
 			soldier.act(CardSoldierEntity.THRUST);
@@ -180,8 +180,8 @@ public class CasinoGameTest implements FabricGameTest {
 		ChipGolemEntity golem = new ChipGolemEntity(CasinoEntities.CHIP_GOLEM, context.getWorld());
 		Vec3d at = context.getAbsolute(new Vec3d(4, 1, 4.6));
 		golem.refreshPositionAndAngles(at.x, at.y, at.z, 180, 0);
-		context.getWorld().spawnEntity(golem);
 		context.runAtTick(SETTLED, () -> {
+			context.getWorld().spawnEntity(golem);
 			player.changeGameMode(GameMode.SURVIVAL);
 			golem.setTarget(player);
 			golem.act(ChipGolemEntity.SLAM);
