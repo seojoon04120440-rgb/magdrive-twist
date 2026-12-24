@@ -175,7 +175,8 @@ public final class GamePainter implements Painter {
 			at = LightmapTextureManager.pack(Math.max(LightmapTextureManager.getBlockLightCoordinates(light), Math.min(15, Math.round(power * 20))), LightmapTextureManager.getSkyLightCoordinates(light));
 		}
 		float strength = gloss ? power * shine : glow ? 0.45f + 0.55f * power : 1f;
-		float r = (tint >> 16 & 255) / 255f * strength, g = (tint >> 8 & 255) / 255f * strength, b = (tint & 255) / 255f * strength;
+		// 1 을 넘는 색은 바이트로 바뀌며 0 으로 돌아가 엉뚱한 색이 된다
+		float r = Math.min(1f, (tint >> 16 & 255) / 255f * strength), g = Math.min(1f, (tint >> 8 & 255) / 255f * strength), b = Math.min(1f, (tint & 255) / 255f * strength);
 		float[] d = mesh.data;
 		for (int i = 0, k = 0; i < mesh.vertices; i++, k += Mesh.STRIDE) {
 			float x = d[k], y = d[k + 1], z = d[k + 2], nx = d[k + 3], ny = d[k + 4], nz = d[k + 5];
