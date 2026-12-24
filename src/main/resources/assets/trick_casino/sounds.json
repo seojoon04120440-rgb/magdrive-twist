@@ -188,6 +188,12 @@
       "trick_casino:floor_turn_3"
     ]
   },
+  "gear_fuse": {
+    "subtitle": "subtitles.trick_casino.gear_fuse",
+    "sounds": [
+      "trick_casino:gear_fuse"
+    ]
+  },
   "gear_reroll": {
     "subtitle": "subtitles.trick_casino.gear_reroll",
     "sounds": [
@@ -257,6 +263,21 @@
       "trick_casino:lacquer"
     ]
   },
+  "mimic_tired": {
+    "subtitle": "subtitles.trick_casino.mimic_tired",
+    "sounds": [
+      "trick_casino:mimic_tired"
+    ]
+  },
+  "mimic_wake": {
+    "subtitle": "subtitles.trick_casino.mimic_wake",
+    "sounds": [
+      {
+        "name": "trick_casino:mimic_wake",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "music_dealer_1": {
     "subtitle": "subtitles.trick_casino.music_dealer_1",
     "sounds": [
@@ -281,6 +302,27 @@
       {
         "name": "trick_casino:music_dealer_3",
         "stream": true
+      }
+    ]
+  },
+  "slot_spin": {
+    "subtitle": "subtitles.trick_casino.slot_spin",
+    "sounds": [
+      "trick_casino:slot_spin"
+    ]
+  },
+  "slot_stop": {
+    "subtitle": "subtitles.trick_casino.slot_stop",
+    "sounds": [
+      "trick_casino:slot_stop"
+    ]
+  },
+  "slot_win": {
+    "subtitle": "subtitles.trick_casino.slot_win",
+    "sounds": [
+      {
+        "name": "trick_casino:slot_win",
+        "attenuation_distance": 32
       }
     ]
   },

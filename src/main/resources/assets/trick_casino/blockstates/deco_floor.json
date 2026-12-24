@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "trick_casino:block/deco_floor_0"
+    },
+    "part=1": {
+      "model": "trick_casino:block/deco_floor_1"
+    },
+    "part=2": {
+      "model": "trick_casino:block/deco_floor_2"
+    },
+    "part=3": {
+      "model": "trick_casino:block/deco_floor_3"
+    }
+  }
+}

@@ -1,9 +1,11 @@
 package com.trick_casino.client;
 
+import com.trick_casino.block.DecorBlock;
 import com.trick_casino.boss.Mark;
 import com.trick_casino.client.fx.CasinoFx;
 import com.trick_casino.client.gui.GearScreen;
 import com.trick_casino.client.render.CasinoRenderers;
+import com.trick_casino.client.render.DecorModel;
 import com.trick_casino.client.sound.BossMusic;
 import com.trick_casino.gear.GearInventory;
 import com.trick_casino.network.CasinoPackets;
@@ -45,7 +47,16 @@ public class CasinoClient implements ClientModInitializer {
 		EntityRendererRegistry.register(CasinoEntities.DICE_BOMB, CasinoRenderers.Dice::new);
 		EntityRendererRegistry.register(CasinoEntities.DEALER, CasinoRenderers.Dealer::new);
 		EntityRendererRegistry.register(CasinoEntities.SHOT, CasinoRenderers.Shot::new);
+		EntityRendererRegistry.register(CasinoEntities.JACKPOT_MIMIC, CasinoRenderers.Mimic::new);
 		BlockEntityRendererFactories.register(CasinoBlocks.TABLE_ENTITY, context -> new CasinoRenderers.Table());
+		BlockEntityRendererFactories.register(CasinoBlocks.SLOT_ENTITY, context -> new CasinoRenderers.Slot());
+		BlockEntityRendererFactories.register(CasinoBlocks.LANDMARK_ENTITY, context -> new CasinoRenderers.Landmarks());
+		DecorModel.register();
+		CasinoBlocks.DECOR.forEach((name, block) -> {
+			if (block instanceof DecorBlock) {
+				BuiltinItemRendererRegistry.INSTANCE.register(CasinoBlocks.DECOR_ITEMS.get(name), CasinoRenderers.item());
+			}
+		});
 		BuiltinItemRendererRegistry.INSTANCE.register(CasinoItems.GLOVES, CasinoRenderers.item());
 		BuiltinItemRendererRegistry.INSTANCE.register(CasinoItems.BAND, CasinoRenderers.item());
 		BuiltinItemRendererRegistry.INSTANCE.register(CasinoItems.DEALER_TABLE, CasinoRenderers.item());

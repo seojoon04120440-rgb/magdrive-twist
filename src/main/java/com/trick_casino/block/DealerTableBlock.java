@@ -1,12 +1,17 @@
 package com.trick_casino.block;
 
 import com.trick_casino.entity.DealerEntity;
+import com.trick_casino.gear.Affix;
 import com.trick_casino.gear.GearData;
+import com.trick_casino.gear.GearInventory;
 import com.trick_casino.gear.GearItem;
+import com.trick_casino.gear.GearRarity;
 import com.trick_casino.network.CasinoPackets;
 import com.trick_casino.registry.CasinoBlocks;
 import com.trick_casino.registry.CasinoItems;
 import com.trick_casino.registry.CasinoSounds;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
@@ -87,12 +92,61 @@ public class DealerTableBlock extends BlockWithEntity {
 			}
 			return ActionResult.SUCCESS;
 		}
+		if (stack.getItem() instanceof GearItem && GearData.rolled(stack) && player.isSneaking()) {
+			fuse((ServerWorld) world, pos, state, player, stack);
+			return ActionResult.SUCCESS;
+		}
 		if (stack.getItem() instanceof GearItem && GearData.rolled(stack)) {
 			reroll((ServerWorld) world, pos, state, player, stack);
 			return ActionResult.SUCCESS;
 		}
 		player.sendMessage(Text.translatable("message.trick_casino.table"), true);
 		return ActionResult.SUCCESS;
+	}
+
+	/** 등급이 오를 확률 (%). 장비 행운이 더해진다. */
+	private static final int[] RISE = {55, 38, 22, 0};
+
+	/** 같은 등급 장비 셋을 걸면 하나가 나온다. 운이 좋으면 한 등급 위로, 전설 셋은 옵션이 아주 높은 전설로. */
+	private static void fuse(ServerWorld world, BlockPos pos, BlockState state, PlayerEntity player, ItemStack held) {
+		GearRarity rarity = GearData.read(held).rarity();
+		List<Integer> slots = new ArrayList<>();
+		for (int i = 0; i < player.getInventory().main.size() && slots.size() < 2; i++) {
+			ItemStack other = player.getInventory().main.get(i);
+			if (other != held && other.getItem() instanceof GearItem && GearData.rolled(other) && GearData.read(other).rarity() == rarity) {
+				slots.add(i);
+			}
+		}
+		if (slots.size() < 2) {
+			player.sendMessage(Text.translatable("message.trick_casino.fuse_need", rarity.label()), true);
+			return;
+		}
+		GearItem kind = (GearItem) held.getItem();
+		slots.forEach(i -> player.getInventory().main.set(i, ItemStack.EMPTY));
+		boolean rose = world.random.nextInt(100) < RISE[rarity.ordinal()] + (rarity == GearRarity.LEGENDARY ? 0 : GearInventory.of(player).total(Affix.LUCK) / 2);
+		GearRarity made = rose ? GearRarity.byId(rarity.ordinal() + 1) : rarity;
+		ItemStack out = kind.rolled(made, world.random);
+		if (rarity == GearRarity.LEGENDARY) {
+			// 스무 번 굴려 가장 좋은 것
+			for (int i = 0; i < 20; i++) {
+				ItemStack again = kind.rolled(made, world.random);
+				if (quality(again) > quality(out)) {
+					out = again;
+				}
+			}
+		}
+		player.setStackInHand(Hand.MAIN_HAND, out);
+		world.addSyncedBlockEvent(pos, state.getBlock(), DealerTableEntity.REROLL, 0);
+		world.playSound(null, pos, CasinoSounds.GEAR_FUSE, SoundCategory.BLOCKS, 1.2f, rose ? 1.1f : 0.95f);
+		CasinoPackets.fx(world, CasinoPackets.Fx.REROLL, Vec3d.ofBottomCenter(pos).add(0, 1.05, 0), made.ordinal(), 0);
+		if (rose) {
+			CasinoPackets.fx(world, CasinoPackets.Fx.CHIPS, Vec3d.ofBottomCenter(pos).add(0, 1.3, 0), 14, 0);
+		}
+		player.sendMessage(Text.translatable(rose ? "message.trick_casino.fuse_up" : "message.trick_casino.fuse", out.getName()), true);
+	}
+
+	private static float quality(ItemStack stack) {
+		return (float) GearData.read(stack).options().stream().mapToDouble(GearData.Option::quality).average().orElse(0);
 	}
 
 	/** 조각을 걸고 옵션을 다시 굴린다. 등급은 그대로다. */

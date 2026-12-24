@@ -4,6 +4,8 @@ import com.magdrive_twist.combat.Magnetics;
 import com.magdrive_twist.momentum.MomentumCore;
 import com.trick_casino.CasinoMod;
 import com.trick_casino.block.DealerTableEntity;
+import com.trick_casino.block.LandmarkBlock;
+import com.trick_casino.block.SlotMachineEntity;
 import com.trick_casino.boss.DealerMove;
 import com.trick_casino.boss.Mark;
 import com.trick_casino.boss.Marks;
@@ -12,6 +14,7 @@ import com.trick_casino.entity.CasinoMob;
 import com.trick_casino.entity.ChipGolemEntity;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.entity.DiceBombEntity;
+import com.trick_casino.entity.JackpotMimicEntity;
 import com.trick_casino.gear.Affix;
 import com.trick_casino.gear.GearData;
 import com.trick_casino.gear.GearInventory;
@@ -332,7 +335,7 @@ public class CasinoGameTest implements FabricGameTest {
 		ServerWorld world = context.getWorld();
 		for (int i = 1; i <= 2; i++) {
 			var template = world.getStructureTemplateManager().getTemplate(CasinoMod.id("casino_" + i));
-			context.assertTrue(template.isPresent() && template.get().getSize().getZ() == 62, "casino_" + i + " should load");
+			context.assertTrue(template.isPresent() && template.get().getSize().getZ() == 80, "casino_" + i + " should load");
 		}
 		var structures = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
 		context.assertTrue(structures.get(CasinoMob.CASINO) != null && structures.getEntry(CasinoMob.CASINO).get().isIn(com.trick_casino.item.FlyerItem.CASINOS), "the structure should be registered and tagged");
@@ -354,7 +357,7 @@ public class CasinoGameTest implements FabricGameTest {
 		for (String recipe : new String[] {"invitation", "flyer"}) {
 			context.assertTrue(world.getRecipeManager().get(CasinoMod.id(recipe)).isPresent(), recipe + " recipe should load");
 		}
-		for (String entity : new String[] {"card_soldier", "chip_golem", "dice_bomb", "dealer"}) {
+		for (String entity : new String[] {"card_soldier", "chip_golem", "dice_bomb", "dealer", "jackpot_mimic"}) {
 			context.assertTrue(world.getServer().getLootManager().getLootTable(CasinoMod.id("entities/" + entity)) != net.minecraft.loot.LootTable.EMPTY, entity + " loot should load");
 		}
 		context.complete();
@@ -365,17 +368,17 @@ public class CasinoGameTest implements FabricGameTest {
 	public void theWorldCanGrowACasino(TestContext context) {
 		ServerWorld world = context.getWorld();
 		BlockPos far = context.getAbsolutePos(BlockPos.ORIGIN).add(400, 0, 400);
-		for (int x = -5; x <= 5; x++) {
-			for (int z = -5; z <= 5; z++) {
+		for (int x = -6; x <= 6; x++) {
+			for (int z = -6; z <= 6; z++) {
 				world.setChunkForced((far.getX() >> 4) + x, (far.getZ() >> 4) + z, true);
 			}
 		}
 		context.runAtTick(60, () -> {
 			world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withWorld(world).withLevel(4), "place structure trick_casino:casino " + far.getX() + " " + far.getY() + " " + far.getZ());
-			var area = new net.minecraft.util.math.Box(far).expand(75, 60, 75);
-			int tables = 0, ground = world.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, far.getX() + 70, far.getZ() + 70);
+			var area = new net.minecraft.util.math.Box(far).expand(85, 60, 85);
+			int tables = 0, ground = world.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, far.getX() + 86, far.getZ() + 86);
 			BlockPos table = null;
-			for (BlockPos pos : BlockPos.iterate(far.getX() - 75, ground - 3, far.getZ() - 75, far.getX() + 75, ground + 4, far.getZ() + 75)) {
+			for (BlockPos pos : BlockPos.iterate(far.getX() - 85, ground - 3, far.getZ() - 85, far.getX() + 85, ground + 4, far.getZ() + 85)) {
 				if (world.getBlockState(pos).isOf(CasinoBlocks.DEALER_TABLE)) {
 					tables++;
 					table = pos.toImmutable();
@@ -383,10 +386,107 @@ public class CasinoGameTest implements FabricGameTest {
 			}
 			int mobs = world.getEntitiesByClass(CasinoMob.class, area, e -> true).size();
 			context.assertTrue(tables == 1 && table.getY() == ground, "one table should stand on the ground: " + tables + " at " + table + ", ground " + ground);
-			context.assertTrue(mobs == 13, "thirteen mobs should live inside, got " + mobs);
+			context.assertTrue(mobs == 17, "seventeen mobs should live inside, got " + mobs);
 			context.assertTrue(world.getBlockEntity(table) instanceof DealerTableEntity, "the table should work");
+			int slots = 0, haunted = 0, marks = 0;
+			for (BlockPos pos : BlockPos.iterate(far.getX() - 85, ground - 1, far.getZ() - 85, far.getX() + 85, ground + 24, far.getZ() + 85)) {
+				var entity = world.getBlockEntity(pos);
+				if (entity instanceof SlotMachineEntity slot) {
+					slots++;
+					haunted += slot.haunted ? 1 : 0;
+				} else if (entity instanceof LandmarkBlock.Landmark) {
+					marks++;
+				}
+			}
+			context.assertTrue(slots > 20 && haunted == 2 && marks == 8, "slots " + slots + ", mimics " + haunted + ", landmarks " + marks);
 			world.getEntitiesByClass(CasinoMob.class, area, e -> true).forEach(LivingEntity::discard);
 			context.complete();
 		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "mimic", tickLimit = 700)
+	public void hauntedSlotWakesAndFights(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 1);
+		ServerWorld world = context.getWorld();
+		BlockPos at = new BlockPos(4, 1, 5), abs = context.getAbsolutePos(at);
+		context.setBlockState(at, CasinoBlocks.SLOT_MACHINE.getDefaultState());
+		((SlotMachineEntity) world.getBlockEntity(abs)).haunted = true;
+		context.getBlockState(at).onUse(world, player, Hand.MAIN_HAND, new BlockHitResult(Vec3d.ofCenter(abs), Direction.NORTH, abs, false));
+		List<JackpotMimicEntity> found = world.getEntitiesByClass(JackpotMimicEntity.class, player.getBoundingBox().expand(12), e -> true);
+		check(context, player, found.size() == 1 && context.getBlockState(at).isAir(), "the slot should stand up");
+		JackpotMimicEntity mimic = found.get(0);
+		check(context, player, Magnetics.isBoss(mimic) && !mimic.damage(world.getDamageSources().playerAttack(player), 10), "it should be safe while waking");
+		var seen = new HashSet<Integer>();
+		for (int t = 40; t < 560; t++) {
+			context.runAtTick(t, () -> {
+				if (player.interactionManager.getGameMode() == GameMode.CREATIVE) {
+					player.changeGameMode(GameMode.SURVIVAL);
+				}
+				player.setHealth(20);
+				Vec3d spot = context.getAbsolute(new Vec3d(4, 1, 1));
+				player.refreshPositionAndAngles(spot.x, spot.y, spot.z, 0, 0);
+				mimic.setTarget(player);
+				if (mimic.isAlive()) {
+					mimic.setHealth(mimic.getMaxHealth());
+					seen.add(mimic.action());
+				}
+			});
+		}
+		context.runAtTick(570, () -> {
+			check(context, player, seen.contains(JackpotMimicEntity.SPIN) && seen.contains(JackpotMimicEntity.TIRED) && seen.size() >= 5, "it should spin, attack and tire: " + seen);
+			mimic.act(0);
+			for (int i = 0; i < 60 && mimic.isAlive(); i++) {
+				mimic.timeUntilRegen = 0;
+				mimic.damage(world.getDamageSources().playerAttack(player), 30);
+			}
+			check(context, player, !mimic.isAlive(), "it should die");
+			long gear = world.getEntitiesByClass(ItemEntity.class, mimic.getBoundingBox().expand(12), e -> e.getStack().getItem() instanceof GearItem).size();
+			check(context, player, gear == 1, "it should drop gear, got " + gear);
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "slots", tickLimit = 200)
+	public void slotMachinePays(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 1);
+		BlockPos at = new BlockPos(4, 1, 5), abs = context.getAbsolutePos(at);
+		context.setBlockState(at, CasinoBlocks.SLOT_MACHINE.getDefaultState());
+		SlotMachineEntity slot = (SlotMachineEntity) context.getWorld().getBlockEntity(abs);
+		slot.spin(player, 1);
+		context.runAtTick(SlotMachineEntity.SPIN_TICKS + 4, () -> {
+			int pieces = context.getWorld().getEntitiesByClass(ItemEntity.class, player.getBoundingBox().expand(10), e -> e.getStack().isOf(CasinoItems.INVITATION_PIECE)).stream().mapToInt(e -> e.getStack().getCount()).sum();
+			check(context, player, !slot.spinning() && pieces == 4 && slot.reel[0] % 6 == 1 && slot.reel[2] % 6 == 1, "three cards should pay four pieces, got " + pieces);
+			slot.spin(player, 0);
+		});
+		context.runAtTick(SlotMachineEntity.SPIN_TICKS * 2 + 12, () -> {
+			check(context, player, context.getWorld().getEntitiesByClass(ItemEntity.class, player.getBoundingBox().expand(10), e -> e.getStack().getItem() instanceof GearItem).size() == 1, "three sevens should pay gear");
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "fuse", tickLimit = 40)
+	public void threePiecesBecomeOne(TestContext context) {
+		ServerPlayerEntity player = player(context, 1, 4);
+		var random = context.getWorld().random;
+		BlockPos table = new BlockPos(4, 1, 4), abs = context.getAbsolutePos(table);
+		context.setBlockState(table, CasinoBlocks.DEALER_TABLE.getDefaultState());
+		player.setSneaking(true);
+		BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(abs), Direction.UP, abs, false);
+		int rose = 0;
+		for (int i = 0; i < 60; i++) {
+			player.getInventory().clear();
+			player.setStackInHand(Hand.MAIN_HAND, CasinoItems.GLOVES.rolled(GearRarity.COMMON, random));
+			player.getInventory().setStack(3, CasinoItems.BAND.rolled(GearRarity.COMMON, random));
+			player.getInventory().setStack(4, CasinoItems.BAND.rolled(GearRarity.RARE, random));
+			context.getBlockState(table).onUse(context.getWorld(), player, Hand.MAIN_HAND, hit);
+			check(context, player, player.getInventory().getStack(3).getItem() instanceof GearItem, "two commons are not enough");
+			player.getInventory().setStack(5, CasinoItems.GLOVES.rolled(GearRarity.COMMON, random));
+			context.getBlockState(table).onUse(context.getWorld(), player, Hand.MAIN_HAND, hit);
+			GearData made = GearData.read(player.getMainHandStack());
+			check(context, player, player.getInventory().getStack(3).isEmpty() && player.getInventory().getStack(5).isEmpty() && !player.getInventory().getStack(4).isEmpty() && made.options().size() == made.rarity().options, "three commons should become one");
+			rose += made.rarity() == GearRarity.RARE ? 1 : 0;
+		}
+		check(context, player, rose > 12 && rose < 55, "about half should rise, got " + rose);
+		finish(context, player);
 	}
 }

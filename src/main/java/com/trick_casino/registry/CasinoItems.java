@@ -27,7 +27,7 @@ public final class CasinoItems {
 	/** 무기에 입히는 도색. 만들 수 없고 떨어지기만 한다. */
 	public static final Item ALL_IN_LACQUER = item("all_in_lacquer", new LacquerItem(Finish.ALL_IN, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC))), ROULETTE_LACQUER = item("roulette_lacquer", new LacquerItem(Finish.ROULETTE, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE)));
 	public static final Item DEALER_TABLE = item("dealer_table", new BlockItem(CasinoBlocks.DEALER_TABLE, new FabricItemSettings()));
-	public static final Item SOLDIER_EGG = item("card_soldier_spawn_egg", new SpawnEggItem(CasinoEntities.CARD_SOLDIER, 0xF4EFE2, 0xB01522, new FabricItemSettings())), GOLEM_EGG = item("chip_golem_spawn_egg", new SpawnEggItem(CasinoEntities.CHIP_GOLEM, 0x1B1C22, 0xE0A93A, new FabricItemSettings())), DICE_EGG = item("dice_bomb_spawn_egg", new SpawnEggItem(CasinoEntities.DICE_BOMB, 0xC81E2C, 0xFFF8EC, new FabricItemSettings()));
+	public static final Item SOLDIER_EGG = item("card_soldier_spawn_egg", new SpawnEggItem(CasinoEntities.CARD_SOLDIER, 0xF4EFE2, 0xB01522, new FabricItemSettings())), GOLEM_EGG = item("chip_golem_spawn_egg", new SpawnEggItem(CasinoEntities.CHIP_GOLEM, 0x1B1C22, 0xE0A93A, new FabricItemSettings())), DICE_EGG = item("dice_bomb_spawn_egg", new SpawnEggItem(CasinoEntities.DICE_BOMB, 0xC81E2C, 0xFFF8EC, new FabricItemSettings())), MIMIC_EGG = item("jackpot_mimic_spawn_egg", new SpawnEggItem(CasinoEntities.JACKPOT_MIMIC, 0x9C1626, 0xE8BC58, new FabricItemSettings()));
 	public static final ScreenHandlerType<GearScreenHandler> GEAR_SCREEN = Registry.register(Registries.SCREEN_HANDLER, CasinoMod.id("gear"), new ScreenHandlerType<>(GearScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
 
 	private CasinoItems() {
@@ -38,6 +38,7 @@ public final class CasinoItems {
 	}
 
 	public static void register() {
+		CasinoBlocks.registerItems();
 		// 클래스가 읽히는 순간 위의 필드가 모두 등록된다
 	}
 }

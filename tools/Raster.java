@@ -62,7 +62,7 @@ public class Raster implements Painter {
 			for (int i = 0; i < mesh.vertices; i++) {
 				int k = i * Mesh.STRIDE;
 				float[] d = mesh.data;
-				copy.vertex(d[k], d[k + 1], d[k + 2], d[k + 3], d[k + 4], d[k + 5], ((26 + gear) % 8 + d[k + 6]) / 8f, ((26 + gear) / 8 + d[k + 7]) / 8f, 1, 1, 1);
+				copy.vertex(d[k], d[k + 1], d[k + 2], d[k + 3], d[k + 4], d[k + 5], ((26 + gear) % 8 + d[k + 6]) / 8f, ((26 + gear) / 8 + d[k + 7]) / 16f, 1, 1, 1);
 			}
 			draw(copy, m, Texture.CASINO_FAR, tint, power);
 			return;

@@ -31,6 +31,7 @@ public class PreviewCasino {
 					case "soldier2" -> SoldierDrawer.draw(r, m, SoldierDrawer.pose(i, i == 3 ? 1 : 0, i < 3 ? 1 + i % 2 : 0, new float[] {11, 11, 15, 0}[i], 0), i % 2 == 0 ? 12 : 25 + i, 3, 0, 0, 1, true, 0xFFFFFF);
 					case "golem" -> GolemDrawer.draw(r, m, GolemDrawer.pose(1f, i == 2 ? 1 : 0, i == 1 ? 1 : i == 3 ? 2 : 0, i == 1 ? 18 : 20, 0), i, 0, 0, 0, i * .3f, 1, true);
 					case "dice" -> DiceDrawer.draw(r, m.translate(0, .9f, 0).rotateX(i * .4f).rotateZ(i * .3f), m, .5f, i == 3 ? 1 : 0, true, 0xFFFFFF);
+					case "mimic" -> MimicDrawer.draw(r, m, new int[] {0, 7, 9, 3}[i], new int[] {0, 16, 20, 20}[i], 1, 0, 0, new int[] {0, 5, 2}, 0, true, true);
 					case "dealer" -> DealerDrawer.draw(r, m, DealerDrawer.pose(1f, i == 3 ? 1 : 0, 0, 0, 0), i, 0, 0, 0, 1, true, 0xFFFFFF);
 					default -> {
 						int act = Integer.parseInt(a[2]);

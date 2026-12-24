@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "trick_casino:block/casino_carpet_15"
+  }
+}

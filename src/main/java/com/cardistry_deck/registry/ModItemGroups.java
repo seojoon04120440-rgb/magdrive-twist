@@ -2,6 +2,7 @@ package com.cardistry_deck.registry;
 
 import com.cardistry_deck.CardistryDeckMod;
 import com.trick_casino.gear.GearRarity;
+import com.trick_casino.registry.CasinoBlocks;
 import com.trick_casino.registry.CasinoItems;
 import java.util.List;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -26,7 +27,7 @@ public final class ModItemGroups {
 		return List.of(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE, ModItems.CARDISTRY_DECK, com.trick_chip.registry.ModItems.TRICK_CHIP, com.trick_yoyo.registry.ModItems.TRICK_YOYO,
 				com.flipping_balisong.registry.ModItems.FLIPPING_BALISONG, com.trick_pen.registry.ModItems.TRICK_PEN,
 				CasinoItems.INVITATION_PIECE, CasinoItems.INVITATION, CasinoItems.GOLDEN_INVITATION, CasinoItems.FLYER, CasinoItems.DEALER_TABLE, CasinoItems.ALL_IN_LACQUER, CasinoItems.ROULETTE_LACQUER,
-				CasinoItems.SOLDIER_EGG, CasinoItems.GOLEM_EGG, CasinoItems.DICE_EGG);
+				CasinoItems.SOLDIER_EGG, CasinoItems.GOLEM_EGG, CasinoItems.DICE_EGG, CasinoItems.MIMIC_EGG);
 	}
 
 	public static void register() {
@@ -38,6 +39,7 @@ public final class ModItemGroups {
 						entries.add(CasinoItems.GLOVES.sample(rarity));
 						entries.add(CasinoItems.BAND.sample(rarity));
 					}
+					CasinoBlocks.DECOR_ITEMS.values().forEach(entries::add);
 				}).build());
 	}
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "trick_casino:block/dark_marble",
+    "top": "trick_casino:block/dark_marble",
+    "side": "trick_casino:block/dark_marble"
+  }
+}

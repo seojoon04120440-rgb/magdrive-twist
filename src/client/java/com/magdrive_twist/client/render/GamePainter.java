@@ -183,7 +183,7 @@ public final class GamePainter implements Painter {
 			float vx = (a00 * nx + a10 * ny + a20 * nz) * inv, vy = (a01 * nx + a11 * ny + a21 * nz) * inv * normalY, vz = (a02 * nx + a12 * ny + a22 * nz) * inv;
 			out.vertex(a00 * x + a10 * y + a20 * z + a30, a01 * x + a11 * y + a21 * z + a31, a02 * x + a12 * y + a22 * z + a32,
 					gloss ? r : r * d[k + 8], gloss ? g : g * d[k + 9], gloss ? b : b * d[k + 10], 1f,
-					holo ? 1.7f * vx + 3.1f * d[k + 6] : gloss ? 0.5f + 0.49f * vx : cell >= 0 ? (cell % 8 + d[k + 6]) / 8f : d[k + 6], holo ? 1.3f * vy + 0.6f * d[k + 7] : gloss ? 0.5f - 0.49f * vy : cell >= 0 ? (cell / 8 + d[k + 7]) / 8f : d[k + 7], overlay, at, vx, vy, vz);
+					holo ? 1.7f * vx + 3.1f * d[k + 6] : gloss ? 0.5f + 0.49f * vx : cell >= 0 ? (cell % 8 + d[k + 6]) / 8f : d[k + 6], holo ? 1.3f * vy + 0.6f * d[k + 7] : gloss ? 0.5f - 0.49f * vy : cell >= 0 ? (cell / 8 + d[k + 7]) / Sculpt.ROWS : d[k + 7], overlay, at, vx, vy, vz);
 		}
 	}
 }

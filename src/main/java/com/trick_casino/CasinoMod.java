@@ -8,6 +8,9 @@ import com.trick_casino.registry.CasinoEntities;
 import com.trick_casino.registry.CasinoItems;
 import com.trick_casino.registry.CasinoSounds;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.Identifier;
 
 /** 버려진 카지노: 부하 몹, 보스 딜러, 랜덤 옵션 장갑과 손목 밴드. */
@@ -27,5 +30,9 @@ public class CasinoMod implements ModInitializer {
 		CasinoPackets.registerServer();
 		GearEffects.register();
 		Marks.register();
+		if (FabricLoader.getInstance().isModLoaded("create")) {
+			// Create 가 있으면 톱니벽과 황동이 들어간 카지노를 짓는다
+			ResourceManagerHelper.registerBuiltinResourcePack(id("create_casino"), FabricLoader.getInstance().getModContainer("magdrive_twist").orElseThrow(), ResourcePackActivationType.ALWAYS_ENABLED);
+		}
 	}
 }

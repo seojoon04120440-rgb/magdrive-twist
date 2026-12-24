@@ -4,6 +4,9 @@ import com.cardistry_deck.client.render.CardMesh;
 import com.cardistry_deck.client.render.DeckDrawer;
 import com.magdrive_twist.client.render.GamePainter;
 import com.trick_casino.block.DealerTableEntity;
+import com.trick_casino.block.DecorBlock;
+import com.trick_casino.block.LandmarkBlock;
+import com.trick_casino.block.SlotMachineEntity;
 import com.trick_casino.boss.DealerMove;
 import com.trick_casino.entity.CardSoldierEntity;
 import com.trick_casino.entity.CasinoMob;
@@ -11,6 +14,7 @@ import com.trick_casino.entity.CasinoShot;
 import com.trick_casino.entity.ChipGolemEntity;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.entity.DiceBombEntity;
+import com.trick_casino.entity.JackpotMimicEntity;
 import com.trick_casino.gear.GearData;
 import com.trick_casino.gear.GearInventory;
 import com.trick_casino.gear.GearItem;
@@ -29,6 +33,7 @@ import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -154,6 +159,59 @@ public final class CasinoRenderers {
 		}
 	}
 
+	public static final class Mimic extends MobRenderer<JackpotMimicEntity> {
+		public Mimic(EntityRendererFactory.Context context) {
+			super(context, 0.6f);
+		}
+
+		@Override
+		void draw(JackpotMimicEntity mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine) {
+			if (collapse(mob, m, delta, 5)) {
+				MimicDrawer.draw(painter, m, mob.action(), mob.actionTime(delta), walk, pace, mob.age + delta, new int[] {mob.reel(0), mob.reel(1), mob.reel(2)}, mob.step(), mob.isOnGround(), fine);
+			}
+		}
+	}
+
+	/** 크게 그리는 상징물. */
+	public static final class Landmarks implements BlockEntityRenderer<LandmarkBlock.Landmark> {
+		@Override
+		public void render(LandmarkBlock.Landmark entity, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
+			int kind = entity.getCachedState().get(LandmarkBlock.KIND);
+			Matrix4f m = facing(matrices, entity.getCachedState());
+			boolean near = entity.getPos().getSquaredDistance(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 1600;
+			float time = entity.getWorld() == null ? 0 : (entity.getWorld().getTime() % 240000L) + delta;
+			LandmarkDrawer.draw(new GamePainter(consumers, light, overlay, null), m, kind, time, near);
+		}
+
+		@Override
+		public boolean rendersOutsideBoundingBox(LandmarkBlock.Landmark entity) {
+			return true;
+		}
+
+		@Override
+		public int getRenderDistance() {
+			return 192;
+		}
+	}
+
+	private static Matrix4f facing(MatrixStack matrices, net.minecraft.block.BlockState state) {
+		return new Matrix4f(matrices.peek().getPositionMatrix()).translate(0.5f, 0f, 0.5f).rotateY((float) Math.toRadians(DecorModel.angle(state.get(DecorBlock.FACING))));
+	}
+
+	/** 슬롯머신의 릴과 손잡이. 몸은 청크에 구워져 있다. */
+	public static final class Slot implements BlockEntityRenderer<SlotMachineEntity> {
+		@Override
+		public void render(SlotMachineEntity slot, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
+			float[] reels = new float[3];
+			for (int i = 0; i < 3; i++) {
+				reels[i] = MathHelper.lerp(delta, slot.last[i], slot.reel[i]);
+			}
+			float pull = slot.spin < 0 ? 0 : slot.spin + delta < 6 ? (slot.spin + delta) / 6f : Math.max(0, 1 - (slot.spin + delta - 6) / 10f);
+			int bright = net.minecraft.client.render.LightmapTextureManager.pack(Math.max(13, net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(light)), net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(light));
+			MimicDrawer.reels(new GamePainter(consumers, bright, overlay, null), facing(matrices, slot.getCachedState()), reels, pull, true);
+		}
+	}
+
 	/** 던진 카드, 칩, 굴러가는 큰 칩. */
 	public static final class Shot extends EntityRenderer<CasinoShot> {
 		private static final CardMesh CARDS = new CardMesh();
@@ -205,6 +263,10 @@ public final class CasinoRenderers {
 		Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).translate(0.5f, 0.5f, 0.5f);
 		boolean gui = mode == ModelTransformationMode.GUI;
 		GamePainter painter = new GamePainter(consumers, light, overlay, null, gui);
+		if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof DecorBlock decor) {
+			decor(decor.name, mode, m, painter);
+			return;
+		}
 		if (!(stack.getItem() instanceof GearItem gear)) {
 			// 테이블
 			switch (mode) {
@@ -227,6 +289,22 @@ public final class CasinoRenderers {
 			GearDrawer.gloves(painter, m.translate(gui ? -0.02f : 0, gui ? 0.0f : 0, 0), rarity, 0.8f, mode != ModelTransformationMode.GROUND);
 		} else {
 			GearDrawer.band(painter, m.rotateX(gui ? -0.35f : 0), rarity, 0.8f, mode != ModelTransformationMode.GROUND);
+		}
+	}
+
+	/** 가구 아이템: 크기가 제각각이라 칸에 맞춰 줄인다. */
+	private static void decor(String name, ModelTransformationMode mode, Matrix4f m, GamePainter painter) {
+		DecorModel.Shape shape = DecorModel.shape(name);
+		float fit = 1f / shape.size();
+		switch (mode) {
+			case GUI -> m.rotateX(0.40f).rotateY(2.55f).scale(0.86f * fit);
+			case GROUND -> m.translate(0, -0.05f, 0).scale(0.42f * fit);
+			case FIXED -> m.scale(0.8f * fit);
+			default -> m.translate(0, 0.05f, 0).rotateX(0.2f).rotateY(2.4f).scale(0.42f * fit);
+		}
+		shape.sculpt().draw(painter, m.translate(shape.center().negate(new org.joml.Vector3f())), true, 0xFFFFFF, 0xFFFFFF, 1f);
+		if (name.equals("slot_machine")) {
+			MimicDrawer.reels(painter, m, new float[] {0, 0, 0}, 0, true);
 		}
 	}
 

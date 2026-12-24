@@ -14,11 +14,22 @@ public final class Sculpt {
 	public static final int PATENT = 0, VEST = 1, CLOTH = 2, SHIRT = 3, GLOVE = 4, GOLD = 5, STEEL = 6, VELVET = 7, FELT = 8, WOOD = 9, PORCELAIN = 10, HAIR = 11, VISOR = 12, EYE = 13, IVORY = 14, LEATHER = 15;
 	/** 장갑 가죽 넷 (등급 순), 주사위 눈 여섯. */
 	public static final int DICE = 18, GEAR = 26;
+	/** 건축과 가구 재질 (그림판 아래쪽 절반). */
+	public static final int BRASS = 64, DARK = 65, MARBLE = 66, TUFT = 67, BULB = 68, GREEN = 69, AMBER = 70, CLEAR = 71, LEAF = 72, OPAL = 73, NEON_RED = 74, NEON_BLUE = 75, PAYTABLE = 76, SCALE = 77, CHROME = 78, DAMASK = 79, LACQUER = 80, KEYS = 81, CLAY = 82, STONE = 83, FAN = 84, SOIL = 85, NEON_GOLD = 86, SPOT = 87, REEL = 88, LAMPS = 200, TOPPER = 96, STAINED = 100;
+	/** 그림판의 줄 수. 가로는 8칸이다. */
+	public static final float ROWS = 16f;
 	private static final int NONE = 0, SATIN = 1, SHINE = 2, GILT = 3;
 
 	public final Mesh base = new Mesh(), glow = new Mesh(), satin = new Mesh(), shine = new Mesh(), gilt = new Mesh();
 	private final Matrix4f at = new Matrix4f();
 	private float shade = 1f;
+	/** 청크에 굽는 모양은 면을 아낀다: 상자는 모서리만 깎고, 판은 점을 솎는다. */
+	private boolean lean;
+
+	public Sculpt lean() {
+		lean = true;
+		return this;
+	}
 
 	public Sculpt reset() {
 		at.identity();
@@ -55,10 +66,10 @@ public final class Sculpt {
 
 	private static int finish(int cell) {
 		return switch (cell) {
-			case GOLD -> GILT;
-			case PATENT, STEEL, PORCELAIN, VISOR -> SHINE;
-			case VEST, GLOVE, WOOD, HAIR, IVORY, LEATHER, VELVET -> SATIN;
-			default -> cell >= DICE && cell < DICE + 6 ? SHINE : cell >= GEAR ? SATIN : NONE;
+			case GOLD, BRASS, FAN -> GILT;
+			case PATENT, STEEL, PORCELAIN, VISOR, DARK, MARBLE, GREEN, AMBER, CLEAR, CHROME, LACQUER, KEYS -> SHINE;
+			case VEST, GLOVE, WOOD, HAIR, IVORY, LEATHER, VELVET, TUFT, LEAF, SCALE, STONE, PAYTABLE -> SATIN;
+			default -> cell >= DICE && cell < DICE + 6 ? SHINE : cell >= GEAR && cell < GEAR + 4 ? SATIN : NONE;
 		};
 	}
 
@@ -111,7 +122,12 @@ public final class Sculpt {
 	}
 
 	private void put(Vector3f p, Vector3f n, int cell, float u, float v, int finish, boolean lit) {
-		raw(p, n, (cell % 8 + fold(u)) / 8f, (cell / 8 + fold(v)) / 8f, finish, lit);
+		if (cell >= LAMPS) {
+			// 번갈아 켜지는 전구: 구울 때 움직이는 그림으로 바꿀 수 있게 v 를 16 만큼 밀어 표시한다
+			raw(p, n, (BULB % 8 + fold(u)) / 8f, (BULB / 8 + fold(v)) / ROWS + 16f * (1 + cell - LAMPS), finish, lit);
+			return;
+		}
+		raw(p, n, (cell % 8 + fold(u)) / 8f, (cell / 8 + fold(v)) / ROWS, finish, lit);
 	}
 
 	private void raw(Vector3f p, Vector3f n, float u, float v, int finish, boolean lit) {
@@ -221,7 +237,7 @@ public final class Sculpt {
 				for (int j = 0; j < n; j++) {
 					for (int[] k : new int[][] {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}}) {
 						float a = grid(k[0], n, half, round) / half, b = grid(k[1], n, half, round) / half;
-						raw(p[k[0]][k[1]], q[k[0]][k[1]], (cell % 8 + 0.5f + 0.49f * a) / 8f, (cell / 8 + 0.5f - 0.49f * b) / 8f, SHINE, false);
+						raw(p[k[0]][k[1]], q[k[0]][k[1]], (cell % 8 + 0.5f + 0.49f * a) / 8f, (cell / 8 + 0.5f - 0.49f * b) / ROWS, SHINE, false);
 					}
 				}
 			}
@@ -255,6 +271,9 @@ public final class Sculpt {
 
 	/** 모서리를 둥글린 상자. */
 	public Sculpt box(int cell, float hx, float hy, float hz, float bevel) {
+		if (lean && cell != TUFT) {
+			return chamfer(cell, new float[] {hx, hy, hz}, Math.min(bevel, 0.6f * Math.min(hx, Math.min(hy, hz))));
+		}
 		int n = 4;
 		float[][] rings = new float[n * 2 + 2][];
 		rings[0] = new float[] {-hy, 0, 0};
@@ -285,7 +304,7 @@ public final class Sculpt {
 		for (int i = 0; i < n; i++) {
 			for (int j = 0; j < n; j++) {
 				for (int[] k : new int[][] {{i + 1, j}, {i, j}, {i, j + 1}, {i + 1, j + 1}}) {
-					raw(p[k[0]][k[1]], q[k[0]][k[1]], (cell % 8 + (0.5f - 0.496f * (-1f + 2f * k[0] / n)) * span) / 8f, (cell / 8 + (0.5f - 0.496f * (-1f + 2f * k[1] / n)) * span) / 8f, SHINE, false);
+					raw(p[k[0]][k[1]], q[k[0]][k[1]], (cell % 8 + (0.5f - 0.496f * (-1f + 2f * k[0] / n)) * span) / 8f, (cell / 8 + (0.5f - 0.496f * (-1f + 2f * k[1] / n)) * span) / ROWS, SHINE, false);
 				}
 			}
 		}
@@ -300,7 +319,39 @@ public final class Sculpt {
 			double[][] at = {{0, mid}, {1, b}, {1, mid}, {1, a}};
 			for (double[] k : at) {
 				float x = (float) (Math.sin(k[1]) * k[0]), z = (float) (-Math.cos(k[1]) * k[0]);
-				raw(new Vector3f(x * r, y, z * r), up, (cell % 8 + (0.5f + 0.496f * x) * span) / 8f, (cell / 8 + (0.5f + 0.496f * z) * span) / 8f, NONE, false);
+				raw(new Vector3f(x * r, y, z * r), up, (cell % 8 + (0.5f + 0.496f * x) * span) / 8f, (cell / 8 + (0.5f + 0.496f * z) * span) / ROWS, NONE, false);
+			}
+		}
+		return this;
+	}
+
+	/** 모서리를 비스듬히 깎은 상자. 면 18장. */
+	private Sculpt chamfer(int cell, float[] h, float bevel) {
+		int finish = finish(cell);
+		for (int axis = 0; axis < 3; axis++) {
+			int ua = (axis + 1) % 3, va = (axis + 2) % 3;
+			for (int side = -1; side <= 1; side += 2) {
+				Vector3f n = new Vector3f().setComponent(axis, side);
+				float[][] at = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+				for (int k = 0; k < 4; k++) {
+					float[] c = at[side > 0 ? k : 3 - k];
+					Vector3f p = new Vector3f().setComponent(axis, side * h[axis]).setComponent(ua, c[0] * (h[ua] - bevel)).setComponent(va, c[1] * (h[va] - bevel));
+					// 나뭇결이 긴 쪽을 따라가게: 세로(y)가 무늬의 세로다
+					float u = axis == 1 ? c[0] * h[ua] : ua == 1 ? c[1] * h[va] : c[0] * h[ua], v = axis == 1 ? c[1] * h[va] : ua == 1 ? c[0] * h[ua] : c[1] * h[va];
+					put(p, n, cell, 0.5f + u, 0.5f + v, finish, false);
+				}
+				// 이 축과 다음 축 사이의 깎인 모서리
+				for (int other = -1; other <= 1; other += 2) {
+					Vector3f m = new Vector3f().setComponent(axis, side).setComponent(ua, other).normalize();
+					boolean flip = side * other > 0;
+					for (int k = 0; k < 4; k++) {
+						int q = flip ? k : 3 - k;
+						boolean first = q == 0 || q == 3;
+						float w = q < 2 ? -1 : 1;
+						Vector3f p = new Vector3f().setComponent(axis, side * (h[axis] - (first ? 0 : bevel))).setComponent(ua, other * (h[ua] - (first ? bevel : 0))).setComponent(va, w * (h[va] - bevel));
+						put(p, m, cell, 0.5f + w * h[va], first ? 0.1f : 0.15f, finish, false);
+					}
+				}
 			}
 		}
 		return this;
@@ -317,10 +368,10 @@ public final class Sculpt {
 			float ua = 0.5f - a * 0.496f, ub = 0.5f - b * 0.496f;
 			int finish = lit ? NONE : finish(cell);
 			float cu = cell % 8, cv = cell / 8;
-			raw(p[1], na, (cu + ua * span) / 8f, (cv + 0.996f * span) / 8f, finish, lit);
-			raw(p[0], nb, (cu + ub * span) / 8f, (cv + 0.996f * span) / 8f, finish, lit);
-			raw(p[3], nb, (cu + ub * span) / 8f, (cv + 0.004f * span) / 8f, finish, lit);
-			raw(p[2], na, (cu + ua * span) / 8f, (cv + 0.004f * span) / 8f, finish, lit);
+			raw(p[2], na, (cu + ua * span) / 8f, (cv + 0.004f * span) / ROWS, finish, lit);
+			raw(p[3], nb, (cu + ub * span) / 8f, (cv + 0.004f * span) / ROWS, finish, lit);
+			raw(p[0], nb, (cu + ub * span) / 8f, (cv + 0.996f * span) / ROWS, finish, lit);
+			raw(p[1], na, (cu + ua * span) / 8f, (cv + 0.996f * span) / ROWS, finish, lit);
 		}
 		return this;
 	}
@@ -361,6 +412,64 @@ public final class Sculpt {
 		return out;
 	}
 
+	/** 색유리 돔. 안팎에서 다 보인다. 바닥 반지름 r, 높이 h */
+	public Sculpt glassDome(float r, float h, int sides, int rows) {
+		for (int side = -1; side <= 1; side += 2) {
+			for (int i = 0; i < sides; i++) {
+				for (int j = 0; j < rows; j++) {
+					int[][] at = side > 0 ? new int[][] {{i + 1, j}, {i, j}, {i, j + 1}, {i + 1, j + 1}} : new int[][] {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}};
+					for (int[] k : at) {
+						double a = Math.PI * 2 * k[0] / sides, b = Math.PI / 2 * k[1] / rows * 0.94;
+						Vector3f p = new Vector3f((float) (Math.cos(a) * Math.cos(b)) * r, (float) Math.sin(b) * h, (float) (Math.sin(a) * Math.cos(b)) * r), n = new Vector3f(p.x / r, p.y / h, p.z / r).normalize().mul(side);
+						float u = k[0] * 8f / sides % 1f;
+						if (u == 0f && k[0] == i + 1) {
+							u = 1f;
+						}
+						raw(p, n, (STAINED % 8 + (0.01f + 0.98f * u) * 4) / 8f, (STAINED / 8 + (0.99f - 0.98f * k[1] / rows) * 4) / ROWS, NONE, false);
+					}
+				}
+			}
+		}
+		return this;
+	}
+
+	/** 빛나는 재질로 된 판 (등갓). */
+	public Sculpt plateAs(int cell, float[][] outline, float scale, float half) {
+		return plate(cell, outline, scale, half, false);
+	}
+
+	/** 가로로 긴 간판 그림. TOPPER 칸 가운데의 띠만 쓴다. */
+	public Sculpt banner(float w, float h) {
+		Vector3f n = new Vector3f(0, 0, -1);
+		float cu = TOPPER % 8, cv = TOPPER / 8, half = 0.5f * h / w;
+		for (int[] k : new int[][] {{-1, 1}, {1, 1}, {1, -1}, {-1, -1}}) {
+			raw(new Vector3f(k[0] * w, k[1] * h, 0), n, (cu + (0.5f - k[0] * 0.498f) * 4) / 8f, (cv + (0.5f - k[1] * half) * 4) / ROWS, NONE, false);
+		}
+		return this;
+	}
+
+	/** 세로로 조금 긴 그림 한 칸. 앞 = z- */
+	public Sculpt decalTall(int cell, float w, float h) {
+		return decal(cell, 1, w, h, 0, false);
+	}
+
+	/** 휘어 늘어진 야자 잎. z- 로 뻗는다. */
+	public Sculpt plateLeaf(float length, float up) {
+		int n = 7;
+		Vector3f[][] p = new Vector3f[5][n + 1];
+		for (int side = 0; side < 2; side++) {
+			for (int j = 0; j <= n; j++) {
+				float t = j / (float) n, w = 0.13f * (float) Math.sin(Math.PI * Math.min(1, 0.12f + t * 0.88f)) * (j % 2 == 0 ? 1f : 0.72f), y = up * (float) Math.sin(t * 2.4f) - 0.42f * t * t * length, z = -length * t * (1 - 0.18f * t);
+				for (int i = 0; i <= 4; i++) {
+					float x = (i / 2f - 1f) * (side == 0 ? -1 : 1);
+					p[i][j] = new Vector3f(x * w, y - Math.abs(x) * w * 0.55f, z);
+				}
+			}
+			surface(p, LEAF, 1f, 1f, false, false);
+		}
+		return this;
+	}
+
 	/** 윤곽을 두께만큼 밀어 낸 판. 가장자리가 볼록하게 부푼다. */
 	public Sculpt plate(int cell, float[][] outline, float scale, float half) {
 		return plate(cell, outline, scale, half, false);
@@ -372,14 +481,21 @@ public final class Sculpt {
 	}
 
 	private Sculpt plate(int cell, float[][] outline, float scale, float half, boolean lit) {
-		int n = outline.length, rows = 7;
+		if (lean && outline.length > 40) {
+			float[][] half2 = new float[outline.length / 2][];
+			for (int i = 0; i < half2.length; i++) {
+				half2[i] = outline[i * 2];
+			}
+			outline = half2;
+		}
+		int n = outline.length, rows = lean ? 4 : 7;
 		float cx = 0, cy = 0, area = 0;
 		for (int i = 0; i < n; i++) {
 			cx += outline[i][0] / n;
 			cy += outline[i][1] / n;
 			area += outline[i][0] * outline[(i + 1) % n][1] - outline[(i + 1) % n][0] * outline[i][1];
 		}
-		float[][] profile = {{0f, 1f}, {0.55f, 1f}, {0.86f, 0.86f}, {1f, 0.40f}, {1f, -0.40f}, {0.86f, -0.86f}, {0.55f, -1f}, {0f, -1f}};
+		float[][] profile = lean ? new float[][] {{0f, 1f}, {0.88f, 1f}, {1f, 0.35f}, {1f, -1f}, {0f, -1f}} : new float[][] {{0f, 1f}, {0.55f, 1f}, {0.86f, 0.86f}, {1f, 0.40f}, {1f, -0.40f}, {0.86f, -0.86f}, {0.55f, -1f}, {0f, -1f}};
 		Vector3f[][] p = new Vector3f[n + 1][rows + 1];
 		for (int i = 0; i <= n; i++) {
 			float[] o = outline[area < 0 ? i % n : (n - i) % n];
