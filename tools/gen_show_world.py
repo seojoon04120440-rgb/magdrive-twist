@@ -5,13 +5,17 @@
 import math, pathlib, random, sys
 import gen_casino_world as G, gen_dungeon_world as U
 from gen_casino_world import L, save, ROOT, RES, js
-G.OWN |= {'factory_brick', 'steel_plate', 'hazard_plate', 'factory_floor', 'sheet_roof', 'factory_glass', 'steel_stairs', 'girder', 'truss', 'conveyor', 'pipe', 'robot_arm', 'hook', 'factory_lamp', 'cube_crate', 'control_desk', 'press', 'assembler', 'theatre_wall', 'stage_planks', 'gilded_plaster', 'theatre_seat', 'footlight', 'spotlight', 'hanging_puppet', 'prop_tree', 'prop_cloud', 'opera_box', 'stage_box', 'tent_stripe', 'ring_sand', 'ring_curb', 'bunting', 'balloons'}
+G.OWN |= {'factory_brick', 'steel_plate', 'hazard_plate', 'factory_floor', 'sheet_roof', 'factory_glass', 'steel_stairs', 'girder', 'truss', 'conveyor', 'pipe', 'robot_arm', 'hook', 'factory_lamp', 'cube_crate', 'control_desk', 'press', 'assembler', 'theatre_wall', 'stage_planks', 'night_canvas', 'gilded_plaster', 'theatre_seat', 'footlight', 'spotlight', 'hanging_puppet', 'prop_tree', 'prop_cloud', 'opera_box', 'stage_box', 'tent_stripe', 'ring_sand', 'ring_curb', 'bunting', 'balloons'}
 CUBE, GEARS, MASKS, MOON, BIGTOP, JOKER = range(10, 16)
 class House(U.Room):
     """땅 위의 건물: 빈 곳은 땅을 파내지 않도록 처음에 비워 둔다."""
     def __init__(s, w, h, l, seed): super().__init__(w, h, l, seed); s.g.clear(); s.ents = []
     def chest(s, x, y, z, table, f): s.put(x, y, z, 'chest', {'id': 'minecraft:chest', 'LootTable': 'trick_casino:chests/' + table}, facing=f, type='single', waterlogged='false')
     def mob(s, x, y, z, kind): s.ents.append((x + .5, float(y), z + .5, kind)); [s.put(x, y + h, z, 'air') for h in range(2) if s.solid(x, y + h, z)]
+    def glow(s, xs, y, zs, level):   # 보이지 않는 빛
+        for x in xs:
+            for z in zs:
+                if not s.solid(x, y, z): s.put(x, y, z, 'light', level=level, waterlogged='false')
     def stairs(s, x, y, z, f, b='steel_stairs'): s.put(x, y, z, b, facing=f, half='bottom', shape='straight', waterlogged='false')
     def export(s):
         o = super().export(); o['entities'] = L(10, [{'pos': L(6, [x, y, z]), 'blockPos': L(3, [int(x), int(y), int(z)]), 'nbt': {'id': 'trick_casino:' + k, 'PersistenceRequired': True}} for x, y, z, k in s.ents]); return o
@@ -118,6 +122,7 @@ def factory(seed=5, create=False):
                 r.put(x, 3, z, 'create:shaft', axis='x', waterlogged='false'); r.put(x, 4, z + 1, 'create:large_cogwheel', axis='x', waterlogged='false'); r.put(x, 7, z, 'create:cogwheel', axis='x', waterlogged='false')
         for x in range(cx - 6, cx + 7): r.put(x, 0, 42, 'create:industrial_iron_block')
         for x, z in ((9, 44), (29, 44), (10, 44), (28, 44)): r.put(x, 1, z, 'create:brass_casing'); r.put(x, 2, z, 'create:andesite_casing') if z == 44 and x in (9, 29) else None
+    r.glow((9, 19, 29), 5, (46, 53, 59), 12); r.glow((19,), 5, (16, 26, 36), 10)
     # ---- 어질러진 것
     for _ in range(26):
         x, z = R.randrange(7, 32), R.randrange(14, 42)
@@ -221,7 +226,7 @@ def theatre(seed=6, create=False):
         for x in (8, 12, 18, 22, 28, 32): 
             if R.random() < .75: r.d(x, 14, z, 'hanging_puppet', R.choice(('north', 'east', 'south', 'west')))
     for x in range(x0 + 1, x1):   # 뒷배경
-        for y in range(2, 15): r.put(x, y, 65, 'noir_damask') if y < 14 else None
+        for y in range(2, 15): r.put(x, y, 65, 'night_canvas')
     r.mark(cx, 2, 63, MOON); r.d(cx, 2, 60, 'stage_box', 'north')
     for x, z in ((9, 60), (12, 62), (31, 61), (28, 62)): r.d(x, 2, z, 'prop_tree')
     for x, y in ((9, 9), (14, 11), (30, 10), (25, 12)): r.d(x, y, 62, 'prop_cloud')
@@ -247,6 +252,11 @@ def theatre(seed=6, create=False):
     for x in (cx - 9, cx - 5, cx + 5, cx + 9): r.col(x, 1, 1, 7)
     for x in (cx - 7, cx, cx + 7): r.d(x, 7, 2, 'ceiling_lamp')
     for s in (-1, 1): r.d(cx + s * 7, 1, 3, 'planter'); r.d(cx + s * 12, 1, 4, 'rubble')
+    r.glow((8, 14, 20, 26, 32), 6, (46, 52, 58, 62), 14); r.glow((12, 20, 28), 5, (18, 26, 34), 9)
+    for s in (-1, 1):   # 무대 옆 조명 기둥
+        for z in (47, 55):
+            for y in range(2, 11): r.d(cx + s * 15, y, z, 'girder', 'east')
+            for y in (4, 7, 10): r.d(cx + s * 14, y, z, 'spotlight', 'west' if s > 0 else 'east')
     # ---- 거미줄과 부스러기, 사는 것들
     for (x, y, z), (b, p) in list(r.g.items()):
         if b == 'minecraft:air' and 7 < z < 64 and y in (5, 7, 10) and sum(r.solid(*a) for a in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y, z + 1), (x, y, z - 1))) >= 2 and R.random() < .02: r.put(x, y, z, 'cobweb')

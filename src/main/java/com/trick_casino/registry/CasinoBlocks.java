@@ -123,6 +123,7 @@ public final class CasinoBlocks {
 		// 버려진 극장
 		cube("theatre_wall", 0, wool);
 		cube("stage_planks", 0, wood);
+		cube("night_canvas", 0, wool);
 		cube("gilded_plaster", 0, BlockSoundGroup.CALCITE);
 		decor("theatre_seat", 0, wool, new double[] {1.5, 0, 1, 14.5, 8, 14}, new double[] {1.5, 8, 11.5, 14.5, 20, 15});
 		decor("footlight", 13, glass);

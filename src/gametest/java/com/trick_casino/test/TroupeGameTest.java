@@ -72,7 +72,10 @@ public class TroupeGameTest implements FabricGameTest {
 				boss.shaken(10);
 			}
 			check(context, player, boss.kneeling() && Marks.count(boss) == 0 && Magnetics.isBoss(boss), "it should kneel, is in " + boss.action());
-			boss.kill();
+			boss.act(0);
+			boss.setHealth(1f);
+			boss.timeUntilRegen = 0;
+			boss.damage(context.getWorld().getDamageSources().playerAttack(player), 80);
 			check(context, player, !boss.isAlive(), "it should fall");
 		});
 		context.runAtTick(at + 90, () -> {

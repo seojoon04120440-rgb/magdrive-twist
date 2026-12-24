@@ -111,7 +111,7 @@ public final class PuppetDrawer {
 			Vector3f crown = new Matrix4f(base).invert().mul(skull).transformPosition(new Vector3f(0, .56f, 0));
 			for (int i = 0; i < 5; i++) {
 				Vector3f from = i == 4 ? crown : ends[i], to = new Vector3f(from.x * .5f, 5.2f, from.z * .5f + .1f * (i % 2));
-				YoyoDrawer.string(painter, base, List.of(from, new Vector3f(from).lerp(to, .5f).add(.03f * (float) Math.sin(age * .3f + i), 0, 0), to), .0045f, 0, fine, .8f);
+				YoyoDrawer.string(painter, base, List.of(from, new Vector3f(from).lerp(to, .5f).add(.03f * (float) Math.sin(age * .3f + i), 0, 0), to), fine ? .0045f : .016f, 0, fine, .8f);
 			}
 		}
 	}

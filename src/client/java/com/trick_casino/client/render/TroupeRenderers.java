@@ -34,6 +34,11 @@ public final class TroupeRenderers {
 			pose(mob, painter, m, walk, pace, action, time, action == 0 ? look : look * 0.4f, nod, mob.age + delta, down ? 0.15f : 0.55f + 0.15f * mob.phase(), fine);
 		}
 
+		@Override
+		protected int getBlockLight(T mob, net.minecraft.util.math.BlockPos pos) {
+			return Math.max(11, super.getBlockLight(mob, pos)); // 무대 조명은 늘 주인공을 비춘다
+		}
+
 		abstract void pose(T mob, GamePainter painter, Matrix4f m, float walk, float pace, int action, float time, float look, float nod, float age, float glow, boolean fine);
 
 		@Override

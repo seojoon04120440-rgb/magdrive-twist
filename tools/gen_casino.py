@@ -322,3 +322,10 @@ def sand(c):
     src(c, 0xE8C060, .8)
     for i in range(10): suit(c, i % 4, rs.integers(8, 120), rs.integers(8, 120), 4); c.fill()
 cube('ring_sand', over(flat(0xB98A52, (.10, noise(N, N, 5, 5)), (.12, fine())), sand))
+def night(c):
+    for i in range(16):
+        x, y, r_ = rs.integers(5, 123), rs.integers(5, 123), .5 + 1.5 * rs.random() ** 3; src(c, 0xFFE8B8, .55 + .45 * rs.random()); c.arc(x, y, r_, 0, 7); c.fill()
+    src(c, 0xFFD27A, .95)
+    for x, y, r_ in ((30, 44, 6), (96, 92, 4.4)):
+        c.new_path(); [c.line_to(x + (r_ if k % 2 == 0 else r_ * .3) * math.sin(k * math.pi / 4), y - (r_ if k % 2 == 0 else r_ * .3) * math.cos(k * math.pi / 4)) for k in range(8)]; c.close_path(); c.fill()
+cube('night_canvas', over(flat(0x263A78, (.06, fine())) , night))

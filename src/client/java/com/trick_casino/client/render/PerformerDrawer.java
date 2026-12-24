@@ -318,12 +318,12 @@ public final class PerformerDrawer {
 				for (int i = 0; i < 4; i++) {
 					Vector3f from = new Vector3f(hand).add((i % 2 == 0 ? -.18f : .18f), 0, i < 2 ? -.08f : .12f);
 					float up = now == PuppeteerMove.STRINGS ? 1 : -1;
-					YoyoDrawer.string(painter, base, List.of(from, new Vector3f(from).add(.1f * (float) Math.sin(age * .2f + i), up * .8f, 0), new Vector3f(from).add((i - 1.5f) * .16f, up * (up > 0 ? 7 : 1.1f), -.16f * (i % 2))), .007f, 2, fine, .9f);
+					YoyoDrawer.string(painter, base, List.of(from, new Vector3f(from).add(.1f * (float) Math.sin(age * .2f + i), up * .8f, 0), new Vector3f(from).add((i - 1.5f) * .16f, up * (up > 0 ? 5 : 1.1f), -.16f * (i % 2))), fine ? .007f : .018f, 2, fine, .9f);
 				}
 				continue;
 			}
 			Vector3f at = yoyo(move, t, side, age, hand);
-			YoyoDrawer.string(painter, base, List.of(hand, new Vector3f(hand).lerp(at, .5f), at), .010f, 2, fine, .9f);
+			YoyoDrawer.string(painter, base, List.of(hand, new Vector3f(hand).lerp(at, .5f), at), fine ? .010f : .018f, 2, fine, .9f);
 			YoyoDrawer.Look look = new YoyoDrawer.Look();
 			look.finish = 2;
 			look.angle = age * 1.5f;
