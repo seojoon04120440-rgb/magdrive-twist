@@ -9,7 +9,7 @@ import org.joml.Matrix4f;
 
 /** 한 블록 자리에서 크게 그리는 것들: 도는 룰렛 간판, 네온 글씨, 색유리 돔, 룰렛 바닥, 거대한 카드, 큰 샹들리에. 앞 = z- */
 public final class LandmarkDrawer {
-	public static final int WHEEL = 0, NEON = 1, DOME = 2, FLOOR = 3, SPADE = 4, HEART = 5, CROWN = 6, KINDS = 7;
+	public static final int WHEEL = 0, NEON = 1, DOME = 2, FLOOR = 3, SPADE = 4, HEART = 5, CROWN = 6, SCENERY = 7, VAULT = 8, FIREBOX = 9, KINDS = 10;
 	private static final CardMesh CARDS = new CardMesh();
 	/** 글자를 이루는 관: 칸 좌표 0~2 x 0~3 */
 	private static final String LETTERS = "CASINO";
@@ -21,7 +21,8 @@ public final class LandmarkDrawer {
 			{{0, 0}, {0, 1.5f}, {0, 3}, {1, 1.5f}, {2, 0}, {2, 1.5f}, {2, 3}},
 			{{1, 3}, {.35f, 2.75f}, {0, 1.5f}, {.35f, .25f}, {1, 0}, {1.65f, .25f}, {2, 1.5f}, {1.65f, 2.75f}, {1, 3}}};
 	private static Sculpt rim, wheel, hub, dome, ribs, floor, crown;
-	private static Sculpt[] letters, bulbs;
+	private static Sculpt[] letters, bulbs, trees;
+	private static Sculpt vault, spokes, boiler, embers;
 
 	private LandmarkDrawer() {
 	}
@@ -52,6 +53,9 @@ public final class LandmarkDrawer {
 				crown.draw(painter, big, true, 0xFFFFFF, 0, 0);
 				crown.draw(painter, new Matrix4f(big).translate(0, -.42f, 0).rotateY(.26f).scale(.62f), true, 0xFFFFFF, 0, 0);
 			}
+			case SCENERY -> scenery(painter, m, time);
+			case VAULT -> bigVault(painter, m, time);
+			case FIREBOX -> firebox(painter, m, time);
 			default -> {
 			}
 		}
@@ -153,5 +157,81 @@ public final class LandmarkDrawer {
 		CARDS.reset();
 		CARDS.card(new Matrix4f().translate(0, 2.75f, -.16f).rotateZ(id == 0 ? .06f : -.06f).scale(1.44f), id, 4, 0f, true, 1f);
 		DeckDrawer.flush(painter, m, CARDS, 4, false, .5f);
+	}
+
+	/** 유령 열차의 창밖: 푸르스름한 전나무 숲과 언덕이 뒤로 흘러간다. 원점은 지붕 위, 열차는 z 를 따라 달린다. */
+	private static void scenery(Painter painter, Matrix4f m, float time) {
+		if (trees == null) {
+			trees = new Sculpt[3];
+			for (int k = 0; k < 3; k++) {
+				trees[k] = new Sculpt().lean();
+				float h = 5.5f + k * 1.6f;
+				trees[k].loft(PATENT, 6, 2f, r(-1f, .22f), r(h * .4f, .14f));
+				for (int i = 0; i < 4; i++) {
+					trees[k].loft(PATENT, 8, 2f, r(h * (.16f + i * .20f), 1.75f - i * .36f), r(h * (.44f + i * .20f), 0));
+				}
+				trees[k].done();
+			}
+		}
+		for (int side = -1; side <= 1; side += 2) {
+			for (int row = 0; row < 3; row++) {
+				float gap = 5.2f + row * 1.7f, far = 8.5f + row * 7.5f, speed = .62f - row * .17f, span = gap * 13;
+				for (int i = 0; i < 13; i++) {
+					float z = ((i * gap + time * speed) % span + span) % span - span / 2, wob = (float) Math.sin(i * 12.9f + row * 4.1f);
+					trees[Math.floorMod(i * 5 + row, 3)].draw(painter, new Matrix4f(m).translate(side * (far + wob * 1.6f), -10.5f - row * .4f, -z).rotateY(i * 1.7f).scale(1.15f + row * .28f + .16f * wob), false, new int[] {0x4FA8A0, 0x2F7480, 0x1E4C5E}[row], 0, 0);
+				}
+			}
+		}
+	}
+
+	/** 벽을 꽉 채우는 금고문. 바퀴 손잡이가 천천히 돈다. */
+	private static void bigVault(Painter painter, Matrix4f m, float time) {
+		if (vault == null) {
+			vault = new Sculpt().turn(-90, 0, 0).loft(STEEL, 56, 2f, r(-.5f, 4.6f), r(-.1f, 4.6f), r(.05f, 4.45f), r(.05f, 4.1f), r(.28f, 3.95f), r(.42f, 3.7f), r(.42f, 0)).loft(BRASS, 56, 2f, r(.30f, 3.72f), r(.50f, 3.62f), r(.50f, 3.36f), r(.40f, 3.30f)).loft(BRASS, 40, 2f, r(.40f, 1.55f), r(.52f, 1.45f), r(.52f, 1.2f), r(.42f, 1.1f));
+			for (int i = 0; i < 24; i++) {
+				vault.reset().turn(0, 0, i * 15).move(0, 4.27f, -.07f).ball(BRASS, .13f, .13f, .08f, 10, false);
+			}
+			for (int i = 0; i < 8; i++) {
+				// 문짝을 물고 있는 빗장
+				vault.reset().turn(0, 0, i * 45 + 22.5f).move(0, 2.5f, -.52f).box(CHROME, .17f, .72f, .13f, .06f).move(0, .5f, -.05f).box(BRASS, .24f, .10f, .14f, .04f);
+			}
+			vault.done();
+			spokes = new Sculpt().turn(-90, 0, 0).loft(CHROME, 40, 2f, r(.80f, 1.75f), r(.92f, 1.82f), r(1.0f, 1.72f), r(.92f, 1.62f), r(.80f, 1.75f)).loft(BRASS, 32, 2f, r(.42f, .5f), r(1.0f, .42f), r(1.12f, .25f), r(1.14f, 0));
+			for (int i = 0; i < 5; i++) {
+				spokes.reset().turn(0, 0, i * 72).tube(CHROME, 10, .09f, .07f, false, new float[] {0, .3f, -.90f}, new float[] {0, 1.7f, -.90f}).move(0, 1.98f, -.90f).ball(BRASS, .16f, .20f, .16f, 14, false);
+			}
+			spokes.done();
+		}
+		vault.draw(painter, m, true, 0xFFFFFF, 0, 0);
+		float cycle = time % 260f;
+		spokes.draw(painter, new Matrix4f(m).rotateZ((float) Math.toRadians(72) * ((int) (time / 260f) % 5 + Figure.smooth((cycle - 180) / 60f))), true, 0xFFFFFF, 0, 0);
+	}
+
+	/** 기관실: 둥근 보일러 뒷판, 이글거리는 화구, 계기와 밸브. */
+	private static void firebox(Painter painter, Matrix4f m, float time) {
+		if (boiler == null) {
+			boiler = new Sculpt().move(0, 2.6f, 0).turn(-90, 0, 0).loft(DARK, 48, 2f, r(-.6f, 2.9f), r(.1f, 2.9f), r(.32f, 2.72f), r(.36f, 0)).loft(BRASS, 48, 2f, r(.05f, 2.92f), r(.16f, 2.98f), r(.27f, 2.90f));
+			for (int i = 0; i < 20; i++) {
+				boiler.reset().move(0, 2.6f, 0).turn(0, 0, i * 18).move(0, 2.52f, -.36f).ball(BRASS, .075f, .075f, .05f, 8, false);
+			}
+			// 화구 테, 계기 셋, 관
+			boiler.reset().move(0, 1.5f, -.40f).turn(-90, 0, 0).loft(STEEL, 32, 2.8f, new float[] {-.1f, 1.0f, .78f}, new float[] {.14f, .98f, .76f}, new float[] {.16f, .80f, .58f}, new float[] {-.05f, .78f, .56f});
+			for (int i = -1; i <= 1; i++) {
+				boiler.reset().move(i * .95f, 3.75f - Math.abs(i) * .25f, -.38f).turn(-90, 0, 0).loft(BRASS, 24, 2f, r(0, .36f), r(.14f, .36f), r(.16f, .30f)).loft(IVORY, 24, 2f, r(.11f, .30f), r(.12f, 0));
+				boiler.reset().move(i * .95f, 3.75f - Math.abs(i) * .25f, -.52f).turn(0, 0, 40 - i * 65).box(DARK, .016f, .20f, .012f, .004f);
+			}
+			for (int k = -1; k <= 1; k += 2) {
+				boiler.reset().tube(BRASS, 10, .075f, .075f, false, new float[] {k * 1.7f, .2f, -.45f}, new float[] {k * 1.9f, 1.6f, -.55f}, new float[] {k * 1.6f, 3.0f, -.50f}, new float[] {k * .98f, 3.4f, -.42f});
+				boiler.reset().move(k * 1.85f, 1.9f, -.72f).turn(-90, 0, 0).loft(VELVET, 20, 2f, r(0, .26f), r(.06f, .30f), r(.10f, .26f), r(.06f, .20f), r(0, .26f)).loft(BRASS, 12, 2f, r(-.1f, .06f), r(.10f, .07f), r(.12f, 0));
+			}
+			boiler.done();
+			embers = new Sculpt().move(0, 1.5f, -.36f).turn(-90, 0, 0).loft(AMBER, 28, 2.8f, new float[] {0, .80f, .58f}, new float[] {.02f, 0, 0});
+			for (int i = 0; i < 9; i++) {
+				embers.reset().move(-.6f + i * .15f, 1.0f, -.42f).plateLit(new float[][] {{-.5f, 0}, {.5f, 0}, {.35f, .9f}, {.1f, 1.8f + (i * 7 % 4) * .4f}, {-.3f, .8f}}, .26f, .02f);
+			}
+			embers.done();
+		}
+		boiler.draw(painter, m, true, 0xFFFFFF, 0, 0);
+		embers.draw(painter, m, true, 0xFFFFFF, 0x6FF0DC, .8f + .2f * (float) Math.sin(time * .7f));
 	}
 }

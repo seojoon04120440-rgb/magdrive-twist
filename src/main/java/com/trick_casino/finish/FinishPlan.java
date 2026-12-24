@@ -25,8 +25,8 @@ public enum FinishPlan {
 	}
 
 	/** 붙잡힌 동작인가. 그동안에는 맞은 표시를 짧게만 한다. */
-	public static boolean held(int action, boolean mimic) {
-		return action == (mimic ? 10 : com.trick_casino.boss.DealerMove.CAUGHT.ordinal());
+	public static boolean held(int action, int caught) {
+		return action == caught;
 	}
 
 	/** 무기 번호 (Weapon 의 순서, 1 부터). */

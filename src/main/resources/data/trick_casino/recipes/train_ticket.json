@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:soul_sand"
+    },
+    {
+      "item": "minecraft:gold_nugget"
+    },
+    {
+      "item": "trick_casino:invitation_piece"
+    }
+  ],
+  "result": {
+    "item": "trick_casino:train_ticket",
+    "count": 1
+  }
+}

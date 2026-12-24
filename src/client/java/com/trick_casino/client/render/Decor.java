@@ -6,7 +6,7 @@ import static com.trick_casino.client.render.Sculpt.*;
 public final class Decor {
 	/** 한 블록보다 큰 것들이 있어서 이름으로 찾는다. */
 	public static final String[] NAMES = {"column_base", "column", "column_top", "pilaster", "wainscot", "cornice", "sconce", "chandelier", "ceiling_lamp", "marquee", "slot_machine", "poker_table", "stool", "armchair", "sofa", "bar", "bottle_shelf", "rope_post", "planter", "cashier", "vault_door", "chip_pile", "gold_pile", "curtain",
-			"spade_statue", "sunburst", "grand_door", "fallen_chandelier", "rubble", "piano", "railing", "gears"};
+			"spade_statue", "sunburst", "grand_door", "fallen_chandelier", "rubble", "piano", "railing", "gears", "lattice", "sign_safe", "sign_risk", "fish_tank", "lift_panel", "train_seat", "train_window", "luggage", "coal_pile", "ghost_lamp"};
 
 	private Decor() {
 	}
@@ -247,6 +247,105 @@ public final class Decor {
 				for (int i = 0; i < 16; i++) {
 					float a = i * 2.4f, d = .35f + .055f * i;
 					s.reset().move((float) Math.cos(a) * d, .02f, (float) Math.sin(a) * d).turn(i * 31, i * 47, i * 13).plate(i % 3 == 0 ? OPAL : CLEAR, new float[][] {{-1, -.6f}, {.9f, -.8f}, {.3f, 1f}}, .06f + .02f * (i % 3), .008f);
+				}
+			}
+			case "lattice" -> {
+				// 접이식 승강기 문: 마름모로 엇갈린 황동 살
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .47f, .5f, 0).box(BRASS, .032f, .501f, .055f, .010f);
+				}
+				for (int i = 0; i < 3; i++) {
+					for (int k = -1; k <= 1; k += 2) {
+						float x = -.312f + i * .312f;
+						s.reset().tube(BRASS, 4, .017f, .017f, false, new float[] {x - .156f, 0, k * .016f}, new float[] {x + (k > 0 ? .156f : -.156f), .5f, k * .016f}, new float[] {x - .156f, 1, k * .016f});
+						s.reset().tube(BRASS, 4, .017f, .017f, false, new float[] {x + .156f, 0, k * .016f}, new float[] {x + (k > 0 ? -.156f : .156f), .5f, k * .016f}, new float[] {x + .156f, 1, k * .016f});
+					}
+				}
+				for (int i = 0; i < 4; i++) {
+					s.reset().move(-.468f + i * .312f, .5f, -.03f).ball(BRASS, .034f, .034f, .020f, 8, false);
+				}
+			}
+			case "sign_safe", "sign_risk" -> {
+				boolean risk = name.equals("sign_risk");
+				int lit = risk ? NEON_RED : GREEN;
+				s.move(0, .52f, .42f).box(DARK, 1.25f, .50f, .07f, .06f);
+				frame(s, 0, .52f, .34f, 1.18f, .44f, .030f);
+				s.reset().move(risk ? 0 : 0, .54f, .33f).plateAs(lit, suit(risk ? 0 : 1), .33f, .020f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .62f, .53f, .33f).plateAs(lit, suit(risk ? 0 : 1), .19f, .016f).reset().move(k * .95f, .53f, .33f).plateAs(lit, suit(risk ? 0 : 1), .11f, .014f);
+				}
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().tube(lit, 6, .020f, .020f, true, new float[] {-1.08f, .53f + k * .36f, .33f}, new float[] {0, .53f + k * .39f, .33f}, new float[] {1.08f, .53f + k * .36f, .33f});
+				}
+			}
+			case "fish_tank" -> {
+				s.move(0, .13f, .06f).box(WOOD, .501f, .13f, .44f, .02f).reset().move(0, .28f, .06f).box(BRASS, .501f, .025f, .45f, .01f).reset().move(0, 1.93f, .06f).box(BRASS, .501f, .07f, .45f, .02f);
+				// 뒤쪽은 짙은 물, 앞은 유리
+				s.reset().move(0, 1.08f, .42f).box(NEON_BLUE, .50f, .79f, .02f, .004f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .488f, 1.08f, -.37f).box(BRASS, .014f, .80f, .014f, .004f);
+				}
+				s.reset().move(0, 1.80f, .06f).box(NEON_BLUE, .49f, .012f, .40f, .004f);
+				s.reset().loft(SOIL, 12, 4f, r(.30f, .49f, .38f), r(.36f, .47f, .36f), r(.38f, 0, 0));
+				for (int i = 0; i < 4; i++) {
+					// 물풀
+					float x = -.36f + i * .24f, z = .10f + .16f * (i % 2);
+					s.reset().tube(LEAF, 5, .030f, .006f, false, new float[] {x, .34f, z}, new float[] {x + .06f, .62f, z - .03f}, new float[] {x - .05f, .92f + .12f * (i % 3), z}, new float[] {x + .03f, 1.18f + .16f * (i % 3), z - .02f});
+				}
+				float[][] fish = {{-.22f, 1.25f, -.05f, 1, NEON_GOLD}, {.20f, .95f, .05f, -1, NEON_RED}, {.05f, 1.55f, .12f, 1, OPAL}};
+				for (float[] f : fish) {
+					s.reset().move(f[0], f[1], f[2]).loft((int) f[4], 10, 2f, r(-.055f, 0, 0), r(-.03f, .10f, .022f), r(0, .13f, .030f), r(.03f, .10f, .022f), r(.055f, 0, 0));
+					s.reset().move(f[0] - f[3] * .15f, f[1], f[2]).plateAs((int) f[4], new float[][] {{f[3] * .5f, 0}, {-f[3] * .8f, .8f}, {-f[3] * .4f, 0}, {-f[3] * .8f, -.8f}}, .085f, .008f);
+				}
+				for (int i = 0; i < 5; i++) {
+					s.reset().move(.30f + .03f * (i % 2), .7f + i * .22f, -.12f).ball(CLEAR, .022f, .022f, .022f, 6, false);
+				}
+			}
+			case "lift_panel" -> {
+				s.move(0, .53f, .44f).box(BRASS, .25f, .40f, .06f, .03f).reset().move(0, .53f, .385f).box(DARK, .19f, .33f, .015f, .012f);
+				s.reset().move(0, .66f, .365f).plateAs(OPAL, new float[][] {{-1, -.75f}, {1, -.75f}, {0, 1}}, .085f, .012f).reset().move(0, .40f, .365f).plateAs(AMBER, new float[][] {{-1, .75f}, {0, -1}, {1, .75f}}, .085f, .012f);
+				frame2(s, 0, .53f, .37f, .17f, .30f);
+			}
+			case "train_seat" -> {
+				s.move(0, .24f, .03f).box(WOOD, .49f, .20f, .40f, .03f).reset().move(0, .47f, .0f).box(TUFT, .485f, .085f, .42f, .07f);
+				s.reset().move(0, .95f, .36f).turn(-6, 0, 0).box(TUFT, .485f, .44f, .085f, .07f).reset().move(0, 1.42f, .41f).turn(-6, 0, 0).box(BRASS, .49f, .035f, .055f, .02f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .455f, .70f, .02f).box(WOOD, .045f, .035f, .38f, .02f).move(0, -.13f, -.32f).box(BRASS, .020f, .12f, .020f, .006f);
+				}
+			}
+			case "train_window" -> {
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .47f, .5f, .42f).box(WOOD, .032f, .501f, .08f, .012f).reset().move(k * .425f, .5f, .40f).box(BRASS, .014f, .47f, .05f, .005f);
+					s.reset().move(0, .5f + k * .47f, .42f).box(WOOD, .501f, .032f, .08f, .012f).reset().move(0, .5f + k * .43f, .40f).box(BRASS, .43f, .012f, .05f, .005f);
+				}
+				// 위쪽에 묶인 커튼 자락
+				s.reset().move(-.40f, .80f, .33f).turn(0, 0, 14).box(TUFT, .065f, .19f, .030f, .025f).reset().move(.40f, .80f, .33f).turn(0, 0, -14).box(TUFT, .065f, .19f, .030f, .025f);
+			}
+			case "luggage" -> {
+				float[][] bags = {{0, .19f, 0, .40f, .18f, .27f, 0}, {-.04f, .52f, .02f, .33f, .14f, .22f, 9}, {.06f, .75f, .0f, .22f, .085f, .17f, -14}};
+				int[] skins = {LEATHER, WOOD, VELVET};
+				for (int i = 0; i < 3; i++) {
+					float[] b = bags[i];
+					s.reset().move(b[0], b[1], b[2]).turn(0, b[6], 0).box(skins[i], b[3], b[4], b[5], .04f).box(BRASS, b[3] + .006f, .014f, b[5] + .006f, .004f);
+					for (int k = -1; k <= 1; k += 2) {
+						s.reset().move(b[0], b[1], b[2]).turn(0, b[6], 0).move(k * b[3] * .55f, 0, 0).box(DARK, .028f, b[4] + .008f, b[5] + .008f, .006f);
+					}
+					s.reset().move(b[0], b[1], b[2]).turn(0, b[6], 0).tube(DARK, 5, .016f, .016f, false, new float[] {-.09f, b[4] * .2f, -b[5] - .01f}, new float[] {-.07f, b[4] * .2f, -b[5] - .06f}, new float[] {.07f, b[4] * .2f, -b[5] - .06f}, new float[] {.09f, b[4] * .2f, -b[5] - .01f});
+				}
+			}
+			case "coal_pile" -> {
+				java.util.Random random = new java.util.Random(5);
+				for (int i = 0; i < 34; i++) {
+					float a = random.nextFloat() * 6.28f, d = (float) Math.sqrt(random.nextFloat()) * .42f, y = .06f + (.46f - d) * .95f * random.nextFloat();
+					s.reset().move((float) Math.cos(a) * d, y, (float) Math.sin(a) * d).turn(random.nextInt(90), random.nextInt(90), random.nextInt(90)).box(i % 9 == 0 ? AMBER : PATENT, .07f + .05f * random.nextFloat(), .06f + .04f * random.nextFloat(), .08f, .025f);
+				}
+			}
+			case "ghost_lamp" -> {
+				// 천장에 매달린 차장의 등
+				s.tube(BRASS, 5, .016f, .016f, false, new float[] {0, 1.0f, 0}, new float[] {0, .80f, 0});
+				s.loft(BRASS, 12, 2f, r(.80f, 0), r(.79f, .05f), r(.70f, .15f), r(.66f, .17f), r(.655f, 0)).loft(GREEN, 12, 2f, r(.655f, .11f), r(.55f, .145f), r(.42f, .145f), r(.33f, .10f)).loft(BRASS, 12, 2f, r(.34f, 0), r(.335f, .15f), r(.28f, .16f), r(.25f, .08f), r(.22f, 0));
+				for (int i = 0; i < 4; i++) {
+					s.reset().turn(0, i * 90, 0).tube(BRASS, 4, .011f, .011f, false, new float[] {0, .67f, -.15f}, new float[] {0, .50f, -.165f}, new float[] {0, .32f, -.14f});
 				}
 			}
 			case "rubble" -> {

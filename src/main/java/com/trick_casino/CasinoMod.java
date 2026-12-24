@@ -1,6 +1,7 @@
 package com.trick_casino;
 
 import com.trick_casino.boss.Marks;
+import com.trick_casino.dungeon.Dungeons;
 import com.trick_casino.finish.Finisher;
 import com.trick_casino.gear.GearEffects;
 import com.trick_casino.gear.TarotEffects;
@@ -33,6 +34,7 @@ public class CasinoMod implements ModInitializer {
 		GearEffects.register();
 		TarotEffects.register();
 		Finisher.register();
+		Dungeons.register();
 		Marks.register();
 		if (FabricLoader.getInstance().isModLoaded("create")) {
 			// Create 가 있으면 톱니벽과 황동이 들어간 카지노를 짓는다

@@ -229,6 +229,19 @@ def carpet(c):
 c4 = paint(carpet, 384) * (1 + .07 * np.random.default_rng(9).normal(0, 1, (384, 384)))[..., None]
 for r in range(4):
     for k in range(4): cube(f'casino_carpet_{r * 4 + k}', c4[r * 96:r * 96 + 96, k * 96:k * 96 + 96])
+# 지하 VIP층과 유령 열차: 검정·금 벽지, 공작석, 금 타일, 짙은 청록 옻칠판
+lum = cell(79).mean(2); lum = np.clip((lum - lum.min()) / (np.ptp(lum) + 1e-6), 0, 1)[..., None]
+cube('noir_damask', np.array([.055, .05, .07]) * (1 - lum ** 1.2) + np.array([.80, .60, .26]) * lum ** 1.2 * .85)
+band = .5 + .5 * np.sin(np.hypot(xx - 30, yy - 70) * .32 + 2.2 * np.sin(xx * .07) + 1.6 * np.sin(yy * .09)); band = band[..., None]
+cube('malachite', bevel(np.array([.02, .20, .15]) * (1 - band) + np.array([.10, .48, .34]) * band, 2, .4))
+def gold_tile(c):
+    bg(c, (0, 0xF6D584), (.45, 0xD9A440), (.55, 0xEEC468), (1, 0xA87420)); src(c, 0x7A5010); c.set_line_width(2.5); c.rectangle(3, 3, N - 6, N - 6); c.stroke(); src(c, 0xFFEBB0, .8); c.set_line_width(1.6)
+    for r in (22, 34, 46): c.new_path(); c.move_to(64, 64 - r); c.line_to(64 + r, 64); c.line_to(64, 64 + r); c.line_to(64 - r, 64); c.close_path(); c.stroke()
+cube('gold_tile', bevel(paint(gold_tile), 3, .25))
+def lacquer_panel(c):
+    bg(c, (0, 0x1C4650), (.5, 0x143640), (1, 0x0C242C)); src(c, 0xC89A44); c.set_line_width(2.6); c.rectangle(12, 10, N - 24, N - 20); c.stroke(); c.set_line_width(1.2); c.rectangle(18, 16, N - 36, N - 32); c.stroke()
+    for x, y in ((12, 10), (N - 12, 10), (12, N - 10), (N - 12, N - 10)): c.arc(x, y, 4.5, 0, 7); c.fill()
+cube('train_lacquer', paint(lacquer_panel) * (1 + .03 * np.random.default_rng(3).normal(0, 1, (N, N)))[..., None])
 # 전구: 넷이 차례로 켜지는 그림 (금 띠 위의 전구 네 알)
 def bulbs(k):
     def d(c):

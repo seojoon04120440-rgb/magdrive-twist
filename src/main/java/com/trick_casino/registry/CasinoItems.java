@@ -11,6 +11,7 @@ import com.trick_casino.item.Finish;
 import com.trick_casino.item.InvitationItem;
 import com.trick_casino.item.LacquerItem;
 import com.trick_casino.item.NoteItem;
+import com.trick_casino.item.TrainTicketItem;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -31,12 +32,15 @@ public final class CasinoItems {
 	/** 카지노를 찾아 주는 지도. */
 	public static final Item FLYER = item("flyer", new FlyerItem(new FabricItemSettings().maxCount(16)));
 	/** 무기에 입히는 도색. 만들 수 없고 떨어지기만 한다. */
-	public static final Item ALL_IN_LACQUER = item("all_in_lacquer", new LacquerItem(Finish.ALL_IN, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC))), ROULETTE_LACQUER = item("roulette_lacquer", new LacquerItem(Finish.ROULETTE, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE))), HOUSE_LACQUER = item("house_lacquer", new LacquerItem(Finish.HOUSE, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC)));
+	public static final Item ALL_IN_LACQUER = item("all_in_lacquer", new LacquerItem(Finish.ALL_IN, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC))), ROULETTE_LACQUER = item("roulette_lacquer", new LacquerItem(Finish.ROULETTE, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE))), HOUSE_LACQUER = item("house_lacquer", new LacquerItem(Finish.HOUSE, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC))),
+			BULLION_LACQUER = item("bullion_lacquer", new LacquerItem(Finish.BULLION, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC))), GHOST_LACQUER = item("ghost_lacquer", new LacquerItem(Finish.GHOST, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC)));
+	/** 지하 VIP층으로 가는 카드, 유령 열차를 부르는 표. */
+	public static final Item VIP_CARD = item("vip_card", new NoteItem("vip_card", new FabricItemSettings().maxCount(16).rarity(Rarity.RARE))), TRAIN_TICKET = item("train_ticket", new TrainTicketItem(new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
 	/** 타로 카드 여덟 장 (Tarot 순서)과 보스 기술 카드 다섯 장 (Skill 순서). */
 	public static final List<TarotItem> TAROTS = Arrays.stream(Tarot.values()).map(t -> item("tarot_" + t.key(), new TarotItem(t, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE).fireproof()))).toList();
 	public static final List<BossCardItem> BOSS_CARDS = Arrays.stream(BossCardItem.Skill.values()).map(s -> item("boss_card_" + s.key(), new BossCardItem(s, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC).fireproof()))).toList();
 	public static final Item DEALER_TABLE = item("dealer_table", new BlockItem(CasinoBlocks.DEALER_TABLE, new FabricItemSettings()));
-	public static final Item SOLDIER_EGG = item("card_soldier_spawn_egg", new SpawnEggItem(CasinoEntities.CARD_SOLDIER, 0xF4EFE2, 0xB01522, new FabricItemSettings())), GOLEM_EGG = item("chip_golem_spawn_egg", new SpawnEggItem(CasinoEntities.CHIP_GOLEM, 0x1B1C22, 0xE0A93A, new FabricItemSettings())), DICE_EGG = item("dice_bomb_spawn_egg", new SpawnEggItem(CasinoEntities.DICE_BOMB, 0xC81E2C, 0xFFF8EC, new FabricItemSettings())), MIMIC_EGG = item("jackpot_mimic_spawn_egg", new SpawnEggItem(CasinoEntities.JACKPOT_MIMIC, 0x9C1626, 0xE8BC58, new FabricItemSettings()));
+	public static final Item SOLDIER_EGG = item("card_soldier_spawn_egg", new SpawnEggItem(CasinoEntities.CARD_SOLDIER, 0xF4EFE2, 0xB01522, new FabricItemSettings())), GOLEM_EGG = item("chip_golem_spawn_egg", new SpawnEggItem(CasinoEntities.CHIP_GOLEM, 0x1B1C22, 0xE0A93A, new FabricItemSettings())), DICE_EGG = item("dice_bomb_spawn_egg", new SpawnEggItem(CasinoEntities.DICE_BOMB, 0xC81E2C, 0xFFF8EC, new FabricItemSettings())), KEEPER_EGG = item("vault_keeper_spawn_egg", new SpawnEggItem(CasinoEntities.VAULT_KEEPER, 0x5A6070, 0xE8BC58, new FabricItemSettings())), CONDUCTOR_EGG = item("conductor_spawn_egg", new SpawnEggItem(CasinoEntities.CONDUCTOR, 0x1C2A3A, 0x6FE8DC, new FabricItemSettings())), MIMIC_EGG = item("jackpot_mimic_spawn_egg", new SpawnEggItem(CasinoEntities.JACKPOT_MIMIC, 0x9C1626, 0xE8BC58, new FabricItemSettings()));
 	public static final ScreenHandlerType<GearScreenHandler> GEAR_SCREEN = Registry.register(Registries.SCREEN_HANDLER, CasinoMod.id("gear"), new ScreenHandlerType<>(GearScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
 
 	private CasinoItems() {

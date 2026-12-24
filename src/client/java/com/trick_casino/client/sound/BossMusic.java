@@ -44,6 +44,9 @@ public final class BossMusic extends MovingSoundInstance {
 			for (DealerEntity dealer : client.world.getEntitiesByClass(DealerEntity.class, client.player.getBoundingBox().expand(RANGE), DealerEntity::isAlive)) {
 				part = Math.max(part, dealer.phase() - 1);
 			}
+			for (com.trick_casino.entity.CasinoBoss boss : client.world.getEntitiesByClass(com.trick_casino.entity.CasinoBoss.class, client.player.getBoundingBox().expand(RANGE), com.trick_casino.entity.CasinoBoss::isAlive)) {
+				part = Math.max(part, boss.tune());
+			}
 		}
 		if (playing != null && (playing.part != part || playing.isDone())) {
 			playing.leaving = true;

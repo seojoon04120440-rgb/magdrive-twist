@@ -19,8 +19,12 @@ public final class CasinoSounds {
 	public static final SoundEvent SLOT_SPIN = sound("slot_spin"), SLOT_STOP = sound("slot_stop"), SLOT_WIN = sound("slot_win"), MIMIC_WAKE = sound("mimic_wake"), MIMIC_TIRED = sound("mimic_tired");
 	/** 피니시, 타로, 맨얼굴의 딜러. */
 	public static final SoundEvent FINISH_OPEN = sound("finish_open"), FINISH_HIT = sound("finish_hit"), TAROT = sound("tarot"), MASK_CRACK = sound("mask_crack"), UNMASK = sound("unmask"), UNMASK_WIND = sound("unmask_wind"), HAND_SLAM = sound("hand_slam"), VOID_RISE = sound("void_rise");
+	/** 지하 VIP층과 금고지기. */
+	public static final SoundEvent LIFT = sound("lift"), GATE = sound("gate"), VAULT_OPEN = sound("vault_open"), VAULT_SUCK = sound("vault_suck"), VAULT_SHUT = sound("vault_shut"), VAULT_HURT = sound("vault_hurt"), BAR_THROW = sound("bar_throw"), BAR_FALL = sound("bar_fall");
+	/** 유령 열차와 차장. */
+	public static final SoundEvent TRAIN_WHISTLE = sound("train_whistle"), TRAIN_ROLL = sound("train_roll"), TRAIN_BRAKE = sound("train_brake"), LANTERN = sound("lantern"), GHOST_HURT = sound("ghost_hurt");
 	/** 보스 음악. 네 번째는 맨얼굴의 딜러. */
-	public static final SoundEvent[] MUSIC = {sound("music_dealer_1"), sound("music_dealer_2"), sound("music_dealer_3"), sound("music_dealer_4")};
+	public static final SoundEvent[] MUSIC = {sound("music_dealer_1"), sound("music_dealer_2"), sound("music_dealer_3"), sound("music_dealer_4"), sound("music_vault"), sound("music_train")};
 
 	private CasinoSounds() {
 	}

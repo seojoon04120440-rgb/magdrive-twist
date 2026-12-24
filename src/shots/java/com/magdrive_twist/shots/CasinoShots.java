@@ -75,114 +75,99 @@ final class CasinoShots {
 			}
 			go(c, 0.5, -60, 0.5, 0, 6);
 		});
-		String[] weapons = {"magdrive_twist:magdrive_cube", "cardistry_deck:cardistry_deck", "trick_chip:trick_chip", "trick_yoyo:trick_yoyo", "flipping_balisong:flipping_balisong", "trick_pen:trick_pen"};
 		r.at(40, c -> {
-			command(c, "gamemode survival");
-			gear(c, 3);
-			server(c, () -> DealerEntity.summon(serverPlayer(c).getServerWorld(), new Vec3d(0.5, -60, 6.5), 180, false));
-		});
-		for (int i = 0; i < 6; i++) {
-			int n = i, at = 130 + i * 96;
-			r.at(at - 12, c -> {
-				command(c, "item replace entity @s weapon.mainhand with " + weapons[n]);
-				go(c, 0.5, -60, 1.5, 0, 6);
-				mobs(c, m -> {
-					m.setHealth(m.getMaxHealth());
-					m.requestTeleport(0.5, -60, 6.5);
-					m.act(DealerMove.STAGGER.ordinal());
-				});
-			});
-			r.at(at - 2, c -> {
-				if (n == 0) {
-					shot(c, "00_open");
-				}
-			});
-			r.at(at, c -> {
-				c.getToastManager().clear();
-				server(c, () -> com.trick_casino.finish.Finisher.start(serverPlayer(c)));
-				r.record(70, String.format("1%d_finish", n));
-			});
-		}
-		// 맨얼굴
-		r.at(720, c -> {
+			System.out.println("LIFECYCLE " + c.getServer().getSaveProperties().getLifecycle() + " " + c.getServer().getWorld(com.trick_casino.dungeon.Dungeons.UNDERGROUND));
 			c.getToastManager().clear();
-			go(c, 0.5, -60, 0.5, 0, 0);
-			mobs(c, m -> {
-				m.requestTeleport(0.5, -60, 7.5);
-				m.act(0);
-				m.setHealth(m.getMaxHealth() * 0.6f);
-			});
+			command(c, "gamemode survival");
+			command(c, "item replace entity @s weapon.mainhand with magdrive_twist:magdrive_cube");
+			server(c, () -> com.trick_casino.dungeon.Dungeons.start(com.trick_casino.dungeon.Run.Kind.VIP, serverPlayer(c)));
 		});
-		r.at(790, c -> mobs(c, m -> m.setHealth(m.getMaxHealth() * 0.3f)));
-		r.at(862, c -> {
-			go(c, 0.5, -60, 1.5, 0, 0);
-			mobs(c, m -> {
-				m.requestTeleport(0.5, -60, 6.0);
-				m.act(0);
-				m.setHealth(3);
-				m.timeUntilRegen = 0;
-				m.damage(m.getWorld().getDamageSources().playerAttack(serverPlayer(c)), 60);
-			});
-			r.record(96, "20_unmask");
-		});
-		String[] names = {"21_hands", "22_table", "23_wire"};
-		DealerMove[] moves = {DealerMove.HANDS, DealerMove.TABLE, DealerMove.WIRE};
-		for (int i = 0; i < 3; i++) {
+		r.at(100, c -> shot(c, "00_lobby"));
+		for (int i = 0; i < 6; i++) {
+			int n = i, at = 110 + i * 66;
+			r.at(at, c -> server(c, () -> {
+				var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
+				Vec3d next = run.threshold(run.stage(), n % 2);
+				serverPlayer(c).networkHandler.requestTeleport(next.x, next.y, next.z, n % 2 == 0 ? -12 : 12, 4);
+			}));
+			if (n < 5) {
+				r.at(at + 34, c -> shot(c, String.format("1%d_room", n)));
+				r.at(at + 36, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).foes().forEach(net.minecraft.entity.LivingEntity::kill)));
+				for (int k = 40; k <= 58; k += 6) {
+					r.at(at + k, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).foes().forEach(net.minecraft.entity.LivingEntity::kill)));
+				}
+			}
+		}
+		// 위험한 방은 물결이 둘이라 조금 더 기다린다
+		r.at(455, c -> r.record(70, "20_keeper"));
+		int[] vault = {6, 7, 8, 9, 10, 11, 3};
+		for (int i = 0; i < vault.length; i++) {
 			int n = i;
-			r.at(965 + i * 140, c -> {
-				go(c, 0.5, -60, 0.5, 0, 8);
-				mobs(c, m -> {
-					if (m instanceof DealerEntity) {
-						m.requestTeleport(0.5, -60, 8.0);
-						m.act(moves[n].ordinal());
-					} else {
-						m.discard();
-					}
+			r.at(530 + i * 100, c -> {
+				server(c, () -> {
+					var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
+					run.foes().forEach(foe -> {
+						serverPlayer(c).networkHandler.requestTeleport(foe.getX(), foe.getY(), foe.getZ() - 6.5, 0, 0);
+						foe.setYaw(180);
+						((CasinoMob) foe).setTarget(serverPlayer(c));
+						((CasinoMob) foe).act(vault[n]);
+					});
 				});
-				r.record(moves[n].total + 4, names[n]);
+				r.record(94, "21_vault_" + n);
 			});
 		}
+		r.at(1240, c -> server(c, () -> {
+			var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
+			run.foes().forEach(net.minecraft.entity.LivingEntity::kill);
+		}));
+		r.at(1330, c -> shot(c, "30_reward"));
+		r.at(1340, c -> {
+			server(c, () -> com.trick_casino.dungeon.Dungeons.panel(serverPlayer(c)));
+			command(c, "time set 15000");
+		});
+		// 유령 열차
+		r.at(1370, c -> {
+			go(c, 0.5, -60, 0.5, 0, -4);
+			server(c, () -> com.trick_casino.entity.GhostTrainEntity.arrive(serverPlayer(c).getServerWorld(), serverPlayer(c)));
+		});
 		r.at(1390, c -> {
-			clean(c);
-			command(c, "gamemode survival");
-			for (int i = 0; i < 5; i++) {
-				command(c, "summon minecraft:husk " + (-2 + i) + " -60 " + (6 + i % 2) + " {NoAI:1b}");
+			go(c, 14, -60, -22, 40, -6);
+			r.record(170, "40_train");
+		});
+		r.at(1580, c -> {
+			go(c, 0.5, -60, -4, -20, -4);
+		});
+		r.at(1600, c -> shot(c, "41_train_stopped"));
+		r.at(1605, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.start(com.trick_casino.dungeon.Run.Kind.TRAIN, serverPlayer(c))));
+		r.at(1660, c -> r.record(20, "42_car1"));
+		for (int i = 0; i < 4; i++) {
+			int n = i, at = 1690 + i * 70;
+			r.at(at, c -> server(c, () -> {
+				var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
+				Vec3d next = run.threshold(run.stage(), 0);
+				serverPlayer(c).networkHandler.requestTeleport(next.x, next.y, next.z, 0, 2);
+			}));
+			if (n < 3) {
+				r.at(at + 34, c -> shot(c, String.format("5%d_car", n)));
+				for (int k = 36; k <= 64; k += 7) {
+					r.at(at + k, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).foes().forEach(net.minecraft.entity.LivingEntity::kill)));
+				}
 			}
-			command(c, "item replace entity @s weapon.mainhand with trick_casino:boss_card_hands");
-			go(c, 0.5, -60, 0.5, 0, 8);
-		});
-		r.at(1410, c -> {
-			server(c, () -> com.trick_casino.item.BossCardItem.play(serverPlayer(c), com.trick_casino.item.BossCardItem.Skill.HANDS));
-			r.record(44, "30_card_hands");
-		});
-		r.at(1460, c -> {
-			command(c, "item replace entity @s weapon.mainhand with trick_casino:golden_invitation");
-			command(c, "kill @e[type=husk]");
-		});
-		r.at(1464, c -> c.getToastManager().clear());
-		r.at(1466, c -> c.setScreen(new com.trick_casino.client.gui.StakeScreen(0b01010)));
-		r.at(1490, c -> shot(c, "40_stakes"));
-		r.at(1492, c -> {
-			c.setScreen(null);
-			server(c, () -> {
-				var player = serverPlayer(c);
-				GearInventory.of(player).setStack(0, CasinoItems.GLOVES.cursed(player.getRandom()));
-				GearInventory.of(player).setStack(2, new ItemStack(CasinoItems.TAROTS.get(5)));
-				for (int i = 0; i < 8; i++) {
-					player.getInventory().setStack(9 + i, new ItemStack(CasinoItems.TAROTS.get(i)));
-				}
-				for (int i = 0; i < 5; i++) {
-					player.getInventory().setStack(18 + i, new ItemStack(CasinoItems.BOSS_CARDS.get(i)));
-				}
-				CasinoPackets.openGear(player);
+		}
+		r.at(1935, c -> r.record(75, "60_conductor"));
+		int[] ghost = {6, 7, 8, 9, 11, 3};
+		for (int i = 0; i < ghost.length; i++) {
+			int n = i;
+			r.at(2015 + i * 100, c -> {
+				server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).foes().forEach(foe -> {
+					serverPlayer(c).networkHandler.requestTeleport(foe.getX(), foe.getY(), foe.getZ() - 6, 0, 0);
+					foe.setYaw(180);
+					((CasinoMob) foe).setTarget(serverPlayer(c));
+					((CasinoMob) foe).act(ghost[n]);
+				}));
+				r.record(94, "61_ghost_" + n);
 			});
-		});
-		r.at(1510, c -> shot(c, "41_gear"));
-		r.at(1512, c -> {
-			c.setScreen(null);
-			command(c, "item replace entity @s weapon.mainhand with trick_casino:tarot_death");
-		});
-		r.at(1530, c -> shot(c, "42_tarot_hand"));
-		r.at(1540, MinecraftClient::scheduleStop);
+		}
+		r.at(2625, MinecraftClient::scheduleStop);
 	}
 }

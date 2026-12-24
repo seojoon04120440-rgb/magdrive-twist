@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 FOLEY = ROOT / 'foley'
 ASSETS = ROOT.parent / 'src/main/resources/assets'
 PACK = dict(K='kitchen_knives', W='organic_wooshes', M='smol_mechanisms', R='rubiks_cube', B='books_paper_writing', T='toolbox', C='kenney_casino', I='kenney_impact',
-            G='kenney_rpg', P='cc0_rpg', S='cc0_sfx', N='cc0_wood_metal', L='cc0_slime', X='paper_cutter', D='karoryfer_drums', V='sgossner_percussion')
+            G='kenney_rpg', P='cc0_rpg', S='cc0_sfx', N='cc0_wood_metal', L='cc0_slime', X='paper_cutter', D='karoryfer_drums', V='sgossner_percussion', H='kenney_sax')
 USED = set()
 rng = np.random.default_rng(160)
 only = next((a for a in sys.argv[1:] if not a.startswith('-')), None)
@@ -36,7 +36,7 @@ def filt(x, kind, f): return sosfiltfilt(butter(2, f, kind, fs=SR, output='sos')
 
 def quiet(x, floor=-34):
     """녹음실 잡음을 눌러 준다: 기준보다 작은 부분만 더 작게"""
-    e = np.sqrt(uniform_filter1d(maximum_filter1d(x * x, 260), 500)); t = e.max() * 10 ** (floor / 20)
+    e = np.sqrt(np.maximum(0, uniform_filter1d(maximum_filter1d(x * x, 260), 500))); t = e.max() * 10 ** (floor / 20)
     return x * np.minimum(1, e / (t + 1e-12)) ** 1.6
 
 def clip(name, at=0., d=.2, rate=1., hp=70, lp=None, tail=.45, soft=0., gate=True):
@@ -62,6 +62,18 @@ def room(x, sec=.12, wet=.10):
     size = 1 << (m - 1).bit_length(); y[:m] += wet * np.fft.irfft(np.fft.rfft(x, size) * np.fft.rfft(ir, size), size)[:m]; return y
 
 def loudness(x): w = min(len(x), int(SR * .035)); return np.sqrt(uniform_filter1d(x * x, w).max())
+
+def hold(name, a, b, sec, rate):
+    """한 음의 고른 부분을 겹쳐 이어 길게 분다. 앞은 밀어 올리고 끝은 처진다 (기적 소리)"""
+    x = load(name)[int(a * SR):int(b * SR)]; x = x / np.abs(x).max(); n = len(x); f = n // 3; w = np.linspace(0, 1, f); y = x.copy()
+    while len(y) < sec * SR * rate * 1.1 + n: y[-f:] = y[-f:] * np.sqrt(1 - w) + x[:f] * np.sqrt(w); y = np.concatenate([y, x[f:]])
+    m = int(sec * SR); t = np.arange(m) / SR; v = rate * (1 - .10 * np.exp(-t / .07) - .13 * np.clip((t - sec + .28) / .28, 0, 1) ** 2 + .004 * np.sin(2 * np.pi * 5.5 * t)); y = np.interp(np.cumsum(v), np.arange(len(y)), y)
+    y *= np.clip(t / .05, 0, 1) * np.clip((sec - t) / .22, 0, 1) ** .7; return y
+
+def whistle():
+    def blow(sec): return mix((0, .8, hold('H:sax13', .16, .62, sec, 1.5)), (.01, .7, hold('H:sax13', .16, .62, sec, 1.79)), (.02, .6, hold('H:sax13', .16, .62, sec, 2.24)), (0, .35, clip('V:susCymb1-cresc-Long', 1.6, sec, 1., hp=1800, soft=.05, tail=.3, gate=False)))
+    x = mix((0, .9, blow(.42)), (.62, 1., blow(1.35))); n = int(SR * 1.1); far = rng.normal(0, 1, n) * np.exp(-np.arange(n) / (n * .24)); far = filt(filt(far, 'high', 300), 'low', 3800); far /= np.sqrt((far ** 2).sum())
+    y = np.concatenate([x, np.zeros(n)]); m = len(y) + n; return y + .45 * np.fft.irfft(np.fft.rfft(y, m) * np.fft.rfft(far, m), m)[:len(y)]
 
 rows = []
 def save(ns, name, x, loud=-13., peak=.93, loop=False):
@@ -96,7 +108,8 @@ def turns(x, count, lo=.06, hi=.2):
 
 def clean(ns):
     if only and only != ns: return False
-    for old in (ASSETS / ns / 'sounds').glob('*.ogg'): old.unlink()
+    for old in (ASSETS / ns / 'sounds').glob('*.ogg'):
+        if not old.name.startswith('music_'): old.unlink()
     return True
 
 def j(a, b): return rng.uniform(a, b)
@@ -344,6 +357,19 @@ if clean('trick_casino'):
     save(ns, 'unmask_wind', room(mix((0, 1., clip('W:Swish 5', 0, .7, .45, hp=60, soft=.2)), (.18, .8, clip('W:Twirl 2', .1, 1., .6, hp=80, soft=.2)), (.1, .5, clip('V:susCymb1-cresc-Long', 1.4, 1.6, .7, hp=200, soft=.5, tail=.05, gate=False))), .34, .2), -15.)
     save(ns, 'hand_slam', room(mix((0, 1.1, thud(1, .75, .4)), (0, .8, boom(.8)), (.01, .6, clip('G:cloth2', .04, .2, .7, hp=100)), (.03, .4, thud(2, 1.1, .2))), .2, .12), -12.)
     save(ns, 'void_rise', room(mix((0, .9, clip('W:Swish 5', 0, .5, .6, hp=80, soft=.05)), (0, .8, boom(1.)), (.04, .4, clip('V:susCymb1-cresc-Long', 2.2, .8, .9, hp=300, soft=.3, tail=.05, gate=False))), .26, .16), -15.5)
+    save(ns, 'lift', room(mix((0, .8, clip('V:Ratchet1-Crank', .02, 1.4, .7, hp=90, tail=.4)), (.1, .7, clip('W:Twirl 2', .1, 1.2, .5, hp=70, soft=.3)), (1.3, .9, thud(1, .8, .3)), (1.45, .6, clip('V:BellTree_Stroke1', 0, 1.6, .8, hp=500, tail=.6, gate=False))), .30, .18), -14.)
+    save(ns, 'gate', room(mix((0, .9, clip('V:Ratchet1-Fast', .02, .6, .9, hp=300, tail=.3)), *[(.05 * k, .4, handle(k, .08, 1.1)) for k in range(8)], (.45, .9, clip('I:impactPlate_heavy_000', 0, .3, 1., hp=120))), .24, .14), -15.)
+    save(ns, 'vault_open', room(mix((0, .8, clip('V:Ratchet1-Crank', .02, .7, .8, hp=120, tail=.4)), (.45, 1., clip('I:impactPlate_heavy_001', 0, .5, .6, hp=50)), (.5, .7, clip('W:Swish 5', 0, .6, .5, hp=70, soft=.1)), (.5, .5, ring(0, .5, .6))), .30, .18), -12.5)
+    save(ns, 'vault_suck', room(mix((0, 1., clip('V:susCymb1-cresc-Long', .6, 2.2, .6, hp=120, soft=.5, tail=.05, gate=False)), (0, .9, clip('W:Twirl 2', .1, 1.2, .45, hp=60, soft=.3)), (.7, .9, clip('W:Twirl 2', .1, 1.2, .55, hp=60, soft=.3)), *[(.2 + .22 * k, .25, chip(k % 5, 1.1)) for k in range(8)]), .24, .16), -13.)
+    save(ns, 'vault_shut', room(mix((0, 1.1, boom(.5)), (0, 1., clip('I:impactPlate_heavy_000', 0, .6, .5, hp=40)), (.01, .8, clip('V:gongHit_f', 0, 1.8, .8, hp=60, tail=.5, gate=False)), (.10, .5, clip('V:Ratchet1-Fast', .02, .3, 1.1, hp=300, tail=.3))), .30, .18), -10.5)
+    for k in range(3): save(ns, f'vault_hurt_{k + 1}', room(mix((0, 1., clip('I:impactPlate_heavy_00%d' % (k % 2), 0, .3, .9 + .08 * k, hp=100)), (.01, .5, ring(k % 3, .2, .8))), .14, .10), -15.)
+    save(ns, 'bar_throw', room(mix((0, .8, clip('W:Swish 5', 0, .4, .9, hp=160, soft=.05)), (.06, .6, ring(0, .15, 1.2)), (.12, .5, ring(1, .15, 1.3))), .14, .10), -15.)
+    for k in range(3): save(ns, f'bar_fall_{k + 1}', room(mix((0, 1., clip('I:impactPlate_heavy_00%d' % (k % 2), 0, .25, 1.3 + .1 * k, hp=140)), (.04, .6, ring(k % 3, .25, 1.1)), (.11, .4, ring((k + 1) % 3, .2, 1.25)), (0, .5, thud(k % 3, 1.1, .2))), .16, .11), -14.)
+    save(ns, 'train_roll', room(mix(*[(.30 * k + d, .9 - .03 * k, clip('I:impactPlate_heavy_00%d' % (k % 2), 0, .18, .55 + .03 * (k % 3), hp=50)) for k in range(9) for d in (0, .10)], *[(.30 * k, .6, clip('W:Swish 5', 0, .3, .6 + .02 * k, hp=120, soft=.05)) for k in range(9)]), .28, .2), -13.)
+    save(ns, 'train_brake', room(mix((0, .9, clip('V:susCymb1-cresc-Long', 1.2, 1.8, 1.6, hp=900, soft=.3, tail=.1, gate=False)), (.2, .7, clip('V:Ratchet1-Crank', .02, 1.4, 1.2, hp=300, tail=.4)), (1.5, 1., boom(.7)), (1.5, .8, clip('I:impactPlate_heavy_001', 0, .5, .6, hp=60)), (1.7, .7, clip('W:Swish 5', 0, .9, .4, hp=200, soft=.1))), .28, .2), -13.)
+    save(ns, 'lantern', room(mix((0, .9, clip('W:Swish 5', 0, .5, .7, hp=100, soft=.05)), (.08, .4, ring(1, .2, 1.4)), (.2, .3, ring(2, .2, 1.5))), .20, .13), -15.)
+    for k in range(3): save(ns, f'ghost_hurt_{k + 1}', room(mix((0, .9, clip('G:cloth2', .04, .25, .8 + .06 * k, hp=140)), (.0, .5, clip('W:Swish 5', 0, .3, 1.2 + .1 * k, hp=300, soft=.02)), (.02, .4, glass(k, 1.4, .15))), .24, .16), -15.5)
+    save(ns, 'train_whistle', whistle(), -13.)
     save(ns, 'lacquer', room(mix((0, .8, grains(clip('W:Slash', .02, .3, 1.5, hp=2500, tail=.05), .75, .06) * np.hanning(int(.75 * SR)) ** .4), (0, .4, tick(1, 1.1)), (.72, .4, tick(2, 1.))), .1, .07), -18.)
 
 for ns, name, sec, loud, peak in rows: print(f'{ns[:12]:12} {name:22} {sec:5.2f}s {loud:6.1f}dB peak {peak:.2f}')

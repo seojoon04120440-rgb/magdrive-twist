@@ -47,6 +47,20 @@
     "trick_casino:gold_pile",
     "trick_casino:gears",
     "trick_casino:fallen_chandelier",
-    "trick_casino:rubble"
+    "trick_casino:rubble",
+    "trick_casino:noir_damask",
+    "trick_casino:malachite",
+    "trick_casino:gold_tile",
+    "trick_casino:train_lacquer",
+    "trick_casino:lattice",
+    "trick_casino:sign_safe",
+    "trick_casino:sign_risk",
+    "trick_casino:fish_tank",
+    "trick_casino:lift_panel",
+    "trick_casino:train_seat",
+    "trick_casino:train_window",
+    "trick_casino:luggage",
+    "trick_casino:coal_pile",
+    "trick_casino:ghost_lamp"
   ]
 }

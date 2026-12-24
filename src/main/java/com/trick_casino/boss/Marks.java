@@ -94,6 +94,9 @@ public final class Marks {
 			case SLAM -> CasinoSounds.GOLEM_SLAM;
 			case HAND -> CasinoSounds.HAND_SLAM;
 			case VOID -> CasinoSounds.VOID_RISE;
+			case GOLD -> CasinoSounds.BAR_FALL;
+			case LUGGAGE -> CasinoSounds.CHIP_CRASH;
+			case TRAIN -> CasinoSounds.TRAIN_ROLL;
 			default -> CasinoSounds.DICE_BLAST;
 		};
 		live.world.playSound(null, m.at().x, m.at().y, m.at().z, sound, m.mine() ? SoundCategory.PLAYERS : SoundCategory.HOSTILE, 1.1f, 0.94f + live.world.random.nextFloat() * 0.12f);

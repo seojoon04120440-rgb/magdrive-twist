@@ -4,6 +4,7 @@ import com.magdrive_twist.MagDriveTwistMod;
 import com.magdrive_twist.TwistConfig;
 import com.magdrive_twist.momentum.MomentumCore;
 import com.magdrive_twist.network.ModPackets;
+import com.trick_casino.entity.CasinoBoss;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.entity.JackpotMimicEntity;
 import com.trick_casino.finish.Finisher;
@@ -76,7 +77,7 @@ public final class Magnetics {
 	}
 
 	public static boolean isBoss(LivingEntity target) {
-		return target instanceof EnderDragonEntity || target instanceof WitherEntity || target instanceof WardenEntity || target instanceof DealerEntity || target instanceof JackpotMimicEntity;
+		return target instanceof EnderDragonEntity || target instanceof WitherEntity || target instanceof WardenEntity || target instanceof DealerEntity || target instanceof JackpotMimicEntity || target instanceof CasinoBoss;
 	}
 
 	/** @return 고정되었으면 true. 보스와 플레이어는 고정되지 않고, 보스를 상대할 때는 대신 저항을 받는다. */

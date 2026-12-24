@@ -7,12 +7,17 @@ import com.trick_casino.block.DealerTableEntity;
 import com.trick_casino.block.DecorBlock;
 import com.trick_casino.block.LandmarkBlock;
 import com.trick_casino.block.SlotMachineEntity;
+import com.trick_casino.boss.ConductorMove;
 import com.trick_casino.boss.DealerMove;
+import com.trick_casino.boss.VaultMove;
 import com.trick_casino.entity.CardSoldierEntity;
 import com.trick_casino.entity.CasinoMob;
 import com.trick_casino.entity.CasinoShot;
 import com.trick_casino.entity.ChipGolemEntity;
+import com.trick_casino.entity.ConductorEntity;
 import com.trick_casino.entity.DealerEntity;
+import com.trick_casino.entity.GhostTrainEntity;
+import com.trick_casino.entity.VaultKeeperEntity;
 import com.trick_casino.entity.DiceBombEntity;
 import com.trick_casino.entity.JackpotMimicEntity;
 import com.trick_casino.gear.GearData;
@@ -59,7 +64,7 @@ public final class CasinoRenderers {
 				float pace = Math.min(1f, mob.limbAnimator.getSpeed(delta)), walk = mob.limbAnimator.getPos(delta) * 0.75f;
 				Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).rotateY((float) Math.toRadians(180 - body));
 				boolean fine = mob.squaredDistanceTo(dispatcher.camera.getPos()) < 100;
-				draw(mob, new GamePainter(consumers, light, OverlayTexture.packUv(0, OverlayTexture.getV(mob.hurtTime > (com.trick_casino.finish.FinishPlan.held(mob.action(), mob instanceof JackpotMimicEntity) ? 7 : 0) && mob.deathTime == 0)), null), m, walk, pace, look, nod, delta, fine);
+				draw(mob, new GamePainter(consumers, light, OverlayTexture.packUv(0, OverlayTexture.getV(mob.hurtTime > (com.trick_casino.finish.FinishPlan.held(mob.action(), mob instanceof JackpotMimicEntity ? 10 : mob instanceof com.trick_casino.entity.CasinoBoss ? com.trick_casino.entity.CasinoBoss.CAUGHT : mob instanceof DealerEntity ? DealerMove.CAUGHT.ordinal() : -1) ? 7 : 0) && mob.deathTime == 0)), null), m, walk, pace, look, nod, delta, fine);
 			}
 			super.render(mob, yaw, delta, matrices, consumers, light);
 		}
@@ -174,6 +179,91 @@ public final class CasinoRenderers {
 		}
 	}
 
+	public static final class Keeper extends MobRenderer<VaultKeeperEntity> {
+		public Keeper(EntityRendererFactory.Context context) {
+			super(context, 1.1f);
+		}
+
+		@Override
+		void draw(VaultKeeperEntity mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine) {
+			int action = mob.isAlive() ? mob.action() : VaultMove.FALL.ordinal();
+			float time = mob.isAlive() ? mob.actionTime(delta) : mob.deathTime + delta, age = mob.age + delta;
+			VaultDrawer.draw(painter, m, VaultDrawer.pose(walk * 0.8f, pace, action, time, age), action, time, action == 0 ? look : look * 0.4f, nod, age, action == VaultMove.STAGGER.ordinal() || !mob.isAlive() ? 0.15f : 1f, fine);
+		}
+	}
+
+	public static final class Conductor extends MobRenderer<ConductorEntity> {
+		public Conductor(EntityRendererFactory.Context context) {
+			super(context, 0.5f);
+		}
+
+		@Override
+		void draw(ConductorEntity mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine) {
+			int action = mob.isAlive() ? mob.action() : ConductorMove.FALL.ordinal();
+			float time = mob.isAlive() ? mob.actionTime(delta) : mob.deathTime + delta, age = mob.age + delta;
+			if (action == ConductorMove.DIVE.ordinal() && Math.abs(time - 8) < 1.6f) {
+				return; // 흩어진 순간
+			}
+			ConductorDrawer.draw(painter, m, ConductorDrawer.pose(walk, pace, action, time, age), action == 0 ? look : look * 0.4f, nod, age, 1f, fine);
+		}
+
+		@Override
+		protected int getBlockLight(ConductorEntity mob, net.minecraft.util.math.BlockPos pos) {
+			return Math.max(12, super.getBlockLight(mob, pos)); // 제 등불에 비친다
+		}
+	}
+
+	/** 유령 열차. 하늘에서 내려와 서고, 다시 하늘로 떠난다. 바퀴 밑에는 빛으로 된 레일이 깔린다. */
+	public static final class Train extends EntityRenderer<GhostTrainEntity> {
+		public Train(EntityRendererFactory.Context context) {
+			super(context);
+		}
+
+		@Override
+		public void render(GhostTrainEntity train, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+			float t = train.shown + delta;
+			float[] at = GhostTrainEntity.offset(t), next = GhostTrainEntity.offset(t + 1);
+			float speed = next[0] - at[0], slope = speed < 0.01f ? 0 : (float) Math.atan2(next[1] - at[1], speed), sway = Math.min(1, speed) * 0.012f * (float) Math.sin(t * 0.6f);
+			Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).rotateY((float) Math.toRadians(180 - train.getYaw())).translate(0, at[1] + 0.03f * (float) Math.sin(t * 0.05f), -at[0]).rotateX(slope).rotateZ(sway);
+			float fade = Math.min(1, Math.min(t / 30f, (GhostTrainEntity.ARRIVE + GhostTrainEntity.WAIT + GhostTrainEntity.LEAVE - t) / 30f));
+			if (fade <= 0.02f) {
+				return;
+			}
+			TrainDrawer.draw(new GamePainter(consumers, 0xF000F0, OverlayTexture.DEFAULT_UV, null), m, at[0], 0.8f + 0.2f * (float) Math.sin(t * 0.2f), true, true);
+			for (int pass = 0; pass < 2; pass++) {
+				com.magdrive_twist.client.fx.Glow g = new com.magdrive_twist.client.fx.Glow(consumers.getBuffer(pass == 0 ? com.magdrive_twist.client.fx.FxLayers.COLOR : com.magdrive_twist.client.fx.FxLayers.GLOW), m, pass == 0);
+				for (int k = -1; k <= 1; k += 2) {
+					for (int i = -9; i < 9; i++) {
+						float a = 1 - Math.abs(i + 0.5f) / 9f;
+						org.joml.Vector3f p = new org.joml.Vector3f(k * 0.95f - 0.09f, 0.02f, i * 3f), q = new org.joml.Vector3f(k * 0.95f + 0.09f, 0.02f, i * 3f), p2 = new org.joml.Vector3f(k * 0.95f - 0.09f, 0.02f, i * 3f + 3), q2 = new org.joml.Vector3f(k * 0.95f + 0.09f, 0.02f, i * 3f + 3);
+						g.quad(p, q, q2, p2, TrainDrawer.LIGHT, 0.8f * a * fade, 0.8f * a * fade, 0.8f * a * fade, 0.8f * a * fade);
+					}
+				}
+				for (int i = -26; i <= 26; i += 2) {
+					float a = (1 - Math.abs(i) / 27f) * 0.35f * fade;
+					g.quad(new org.joml.Vector3f(-1.5f, 0, i - 0.15f), new org.joml.Vector3f(1.5f, 0, i - 0.15f), new org.joml.Vector3f(1.5f, 0, i + 0.15f), new org.joml.Vector3f(-1.5f, 0, i + 0.15f), 0x3FC8C0, a, a, a, a);
+				}
+				if (t >= GhostTrainEntity.ARRIVE && t < GhostTrainEntity.ARRIVE + GhostTrainEntity.WAIT) {
+					// 열린 문에서 새어 나오는 빛이 땅에 깔린다
+					float beat = 0.45f + 0.15f * (float) Math.sin(t * 0.15f);
+					for (int k = -1; k <= 1; k += 2) {
+						g.quad(new org.joml.Vector3f(k * 1.5f, 0.12f, -0.6f), new org.joml.Vector3f(k * 1.5f, 0.12f, 0.6f), new org.joml.Vector3f(k * 5f, 0.0f, 1.8f), new org.joml.Vector3f(k * 5f, 0.0f, -1.8f), TrainDrawer.LIGHT, beat, beat, 0, 0);
+					}
+				}
+			}
+		}
+
+		@Override
+		public boolean shouldRender(GhostTrainEntity train, net.minecraft.client.render.Frustum frustum, double x, double y, double z) {
+			return true;
+		}
+
+		@Override
+		public Identifier getTexture(GhostTrainEntity entity) {
+			return GamePainter.CASINO;
+		}
+	}
+
 	/** 크게 그리는 상징물. */
 	public static final class Landmarks implements BlockEntityRenderer<LandmarkBlock.Landmark> {
 		@Override
@@ -225,7 +315,24 @@ public final class CasinoRenderers {
 		}
 	}
 
-	/** 던진 카드, 칩, 굴러가는 큰 칩. */
+	private static Sculpt gold, bag;
+
+	/** 금괴 하나. 가운데가 원점, 길이 0.5. */
+	public static void bar(GamePainter painter, Matrix4f m) {
+		if (gold == null) {
+			gold = new Sculpt().loft(Sculpt.GOLD, 4, 9f, new float[] {-0.075f, 0, 0}, new float[] {-0.075f, 0.25f, 0.115f}, new float[] {-0.055f, 0.26f, 0.125f}, new float[] {0.060f, 0.225f, 0.090f}, new float[] {0.075f, 0.21f, 0.078f}, new float[] {0.075f, 0, 0}).done();
+		}
+		gold.draw(painter, m, true, 0xFFFFFF, 0, 0);
+	}
+
+	public static void bag(GamePainter painter, Matrix4f m) {
+		if (bag == null) {
+			bag = Decor.build("luggage").done();
+		}
+		bag.draw(painter, m, true, 0xFFFFFF, 0, 0);
+	}
+
+	/** 던진 카드, 칩, 금괴, 굴러가는 큰 칩. */
 	public static final class Shot extends EntityRenderer<CasinoShot> {
 		private static final CardMesh CARDS = new CardMesh();
 
@@ -239,7 +346,9 @@ public final class CasinoRenderers {
 			float heading = (float) Math.atan2(v.x, v.z), age = shot.age + delta;
 			Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix());
 			GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
-			if (shot.kind() == CasinoShot.CARD) {
+			if (shot.kind() == CasinoShot.BAR) {
+				bar(painter, m.translate(0, 0.2f, 0).rotateY(heading).rotateX(age * 0.7f).rotateZ(shot.look() * 0.8f));
+			} else if (shot.kind() == CasinoShot.CARD) {
 				Matrix4f base = new Matrix4f(m);
 				CARDS.reset();
 				for (int ghost = 0; ghost < 3; ghost++) {

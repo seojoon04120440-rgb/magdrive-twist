@@ -56,7 +56,9 @@ public final class CasinoPackets {
 		/** 타로가 세게 터졌다. a = 카드, b = 배율 */
 		TAROT,
 		/** 맨얼굴이 드러난다. a = 0 금이 감, 1 깨짐 */
-		UNMASK;
+		UNMASK,
+		/** 유령이 나타나거나 사라짐. */
+		GHOST;
 
 		private static final Fx[] ALL = values();
 

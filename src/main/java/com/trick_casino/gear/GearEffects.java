@@ -101,6 +101,9 @@ public final class GearEffects {
 		for (DealerEntity dealer : player.getWorld().getEntitiesByClass(DealerEntity.class, player.getBoundingBox().expand(12), LivingEntity::isAlive)) {
 			dealer.shaken(22f);
 		}
+		for (com.trick_casino.entity.CasinoBoss boss : player.getWorld().getEntitiesByClass(com.trick_casino.entity.CasinoBoss.class, player.getBoundingBox().expand(12), LivingEntity::isAlive)) {
+			boss.shaken(22f);
+		}
 	}
 
 	public static float gain(ServerPlayerEntity player, float amount) {

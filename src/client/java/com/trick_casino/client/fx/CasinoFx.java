@@ -133,6 +133,13 @@ public final class CasinoFx {
 				ChipFx.sparks(at, 12, 0.36f, color);
 				world.playSound(at.x, at.y, at.z, CasinoSounds.CRIT, SoundCategory.PLAYERS, 0.8f, 0.8f, false);
 			}
+			case GHOST -> {
+				ChipFx.sparks(at, 18, 0.26f, 0x6FF0DC);
+				ChipFx.flash(at, 0x5AE8DC, 1.1f);
+				for (int i = 0; i < 8; i++) {
+					world.addParticle(ParticleTypes.SOUL, at.x + RANDOM.nextGaussian() * 0.4, at.y + RANDOM.nextGaussian() * 0.5, at.z + RANDOM.nextGaussian() * 0.4, 0, 0.05, 0);
+				}
+			}
 			case UNMASK -> {
 				if (a < 0.5f) {
 					ChipFx.sparks(at, 14, 0.24f, 0xE0C8FF);
@@ -245,6 +252,15 @@ public final class CasinoFx {
 				ChipFx.sparks(at.add(0, 0.3, 0), 22, 0.55f, VIOLET);
 				ScreenShake.add(1.2f * near(at, 14));
 			}
+			case GOLD, LUGGAGE -> {
+				dust(world, at, m.size(), 14);
+				ChipFx.sparks(at.add(0, 0.3, 0), 14, 0.45f, GOLD);
+				ScreenShake.add(0.5f * near(at, 10));
+			}
+			case TRAIN -> {
+				rise(m);
+				ScreenShake.add(1.2f * near(at.add(Vec3d.fromPolar(0, m.yaw()).multiply(m.size() / 2)), 20));
+			}
 			case VOID -> {
 				rise(m);
 				ScreenShake.add(0.4f * near(at, 14));
@@ -336,6 +352,8 @@ public final class CasinoFx {
 		float in = Math.min(1f, age / 4f), fill = t * t * (3 - 2 * t), beat = 0.85f + 0.15f * (float) Math.sin(age * (0.5f + t));
 		int color = m.mine() && m.look() != Mark.Look.CUBE ? MINE : switch (m.look()) {
 			case HAND, VOID -> VIOLET;
+			case TRAIN -> 0x3FE0D0;
+			case GOLD, LUGGAGE -> GOLD;
 			case CHIP -> GOLD;
 			case SLAM -> 0xFF7A2A;
 			case CUBE -> STICKERS[Math.floorMod(live.id / 2, 5)];
@@ -416,17 +434,45 @@ public final class CasinoFx {
 		}
 	}
 
+	/** 유령 기관차가 줄을 따라 순식간에 지나간다. */
+	private static void rush(VertexConsumerProvider consumers, Live live, Matrix4f view, Vec3d camera, float late) {
+		Mark m = live.mark;
+		float k = (late + 7) / 14f;
+		if (k <= 0 || k >= 1) {
+			return;
+		}
+		Vec3d at = m.at().add(Vec3d.fromPolar(0, m.yaw()).multiply(-7 + (m.size() + 14) * k));
+		float scale = m.wide() * 0.62f * Math.min(1, Math.min(k, 1 - k) * 8);
+		com.trick_casino.client.render.TrainDrawer.draw(new GamePainter(consumers, 0xF000F0, OverlayTexture.DEFAULT_UV, null), new Matrix4f(view).translate(ChipFx.relative(at.add(0, 0.05, 0), camera)).rotateY((float) Math.toRadians(180 - m.yaw())).scale(scale), k * 40, 1f, false, true);
+	}
+
 	/** 예고 끝에 떨어지는 큰 카드와 칩. late = 닿은 뒤 지난 틱 (음수면 떨어지는 중) */
 	private static void falling(VertexConsumerProvider consumers, ClientWorld world, Live live, Matrix4f view, Vec3d camera, float late) {
 		Mark m = live.mark;
-		boolean card = m.look() == Mark.Look.CARD, chip = m.look() == Mark.Look.CHIP, hand = m.look() == Mark.Look.HAND;
+		boolean card = m.look() == Mark.Look.CARD, chip = m.look() == Mark.Look.CHIP, hand = m.look() == Mark.Look.HAND, bars = m.look() == Mark.Look.GOLD, bags = m.look() == Mark.Look.LUGGAGE;
+		if (m.look() == Mark.Look.TRAIN) {
+			rush(consumers, live, view, camera, late);
+			return;
+		}
 		float lead = card ? 6f : hand ? 11f : 9f;
-		if (!card && !chip && !hand || late < -lead || late > STAY) {
+		if (!card && !chip && !hand && !bars && !bags || late < -lead || late > STAY) {
 			return;
 		}
 		float t = Math.min(0f, late) / lead, out = late > STAY - 5 ? (STAY - late) / 5f : 1f;
 		int light = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(m.at().add(0, 1, 0)));
 		GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
+		if (bars || bags) {
+			for (int i = 0; i < (bars ? 7 : 1); i++) {
+				float a = live.id * 1.3f + i * 2.4f, r = i == 0 ? 0 : m.size() * 0.5f, own = Math.min(0, t + 0.05f * (i % 3)), spin = own < 0 ? own * (4 + i) : 0;
+				Matrix4f base = new Matrix4f(view).translate(ChipFx.relative(m.at().add(Math.cos(a) * r, bars ? 0.12 - 11 * own : -11 * own, Math.sin(a) * r), camera)).rotateY(a * 2).rotateX(spin).rotateZ(spin * 0.7f + (bars ? 0.2f * (i % 3 - 1) : 0)).scale((bars ? 1.9f : 1.7f) * out);
+				if (bars) {
+					com.trick_casino.client.render.CasinoRenderers.bar(painter, base);
+				} else {
+					com.trick_casino.client.render.CasinoRenderers.bag(painter, base);
+				}
+			}
+			return;
+		}
 		if (hand) {
 			// 허공에서 손바닥을 펴고 멈칫했다가 주먹으로 내리꽂는다
 			float k = Math.min(1f, 1 + t), drop = k < 0.45f ? 0 : (k - 0.45f) / 0.55f, y = 5.2f * (1 - drop * drop * drop), grow = Math.min(1f, k * 3) * out;

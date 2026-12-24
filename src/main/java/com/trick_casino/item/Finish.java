@@ -10,7 +10,11 @@ public enum Finish {
 	/** 짙은 붉은색에 장밋빛 금. 버려진 카지노의 상자에서 나온다. */
 	ROULETTE(0x84222E, 0xFF6A52, 1.3f, 0.75f),
 	/** 도자기 흰색에 보랏빛. 맨얼굴의 딜러에게서만 나온다. */
-	HOUSE(0xF2ECF8, 0xB05CFF, 1.4f, 0.65f);
+	HOUSE(0xF2ECF8, 0xB05CFF, 1.4f, 0.65f),
+	/** 통째로 순금. 금고지기에게서. */
+	BULLION(0xE8B23A, 0xFFD870, 1.5f, 1.0f),
+	/** 비치는 듯한 청록빛. 유령 열차의 차장에게서. */
+	GHOST(0x8FE0DA, 0x5AF0E0, 1.3f, 0.8f);
 
 	private static final String KEY = "Finish";
 	public final int tint, sheen;

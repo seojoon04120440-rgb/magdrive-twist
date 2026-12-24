@@ -22,7 +22,7 @@ import net.minecraft.world.World;
 
 /** 카지노 몹이 던지는 것: 카드, 칩, 바닥을 굴러가는 큰 칩. 다른 몹은 맞지 않는다. */
 public class CasinoShot extends ProjectileEntity {
-	public static final int CARD = 0, CHIP = 1, ROLLER = 2;
+	public static final int CARD = 0, CHIP = 1, ROLLER = 2, BAR = 3;
 	private static final TrackedData<Integer> KIND = DataTracker.registerData(CasinoShot.class, TrackedDataHandlerRegistry.INTEGER);
 	private final Set<Integer> struck = new HashSet<>();
 	private float damage = 4;
@@ -80,6 +80,9 @@ public class CasinoShot extends ProjectileEntity {
 				onEntityHit(new EntityHitResult(near));
 			}
 		}
+		if (kind() == BAR) {
+			setVelocity(getVelocity().add(0, -0.012, 0)); // 무거워서 처진다
+		}
 		Vec3d v = getVelocity();
 		setPosition(getX() + v.x, getY() + v.y, getZ() + v.z);
 		if (!getWorld().isClient && age > life) {
@@ -112,7 +115,7 @@ public class CasinoShot extends ProjectileEntity {
 	protected void onBlockHit(BlockHitResult hit) {
 		super.onBlockHit(hit);
 		if (kind() != ROLLER || hit.getSide().getAxis().isHorizontal()) {
-			getWorld().playSound(null, getBlockPos(), kind() == CARD ? CasinoSounds.CARD_LAND : CasinoSounds.CHIP_LAND, getSoundCategory(), 0.6f, 0.9f + random.nextFloat() * 0.2f);
+			getWorld().playSound(null, getBlockPos(), kind() == CARD ? CasinoSounds.CARD_LAND : kind() == BAR ? CasinoSounds.BAR_FALL : CasinoSounds.CHIP_LAND, getSoundCategory(), 0.6f, 0.9f + random.nextFloat() * 0.2f);
 			discard();
 		}
 	}

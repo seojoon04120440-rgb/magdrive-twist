@@ -34,7 +34,13 @@ public record Mark(Shape shape, Look look, Vec3d at, float yaw, float size, floa
 		/** 맨얼굴 딜러의 큰 손이 내리친다. */
 		HAND,
 		/** 보랏빛 기운이 솟는다. 룰렛 바닥과 줄. */
-		VOID
+		VOID,
+		/** 금괴가 쏟아진다. */
+		GOLD,
+		/** 여행 가방이 떨어진다. */
+		LUGGAGE,
+		/** 유령 기관차가 지나간다. */
+		TRAIN
 	}
 
 	public Mark(Shape shape, Look look, Vec3d at, float yaw, float size, float wide, int ticks) {

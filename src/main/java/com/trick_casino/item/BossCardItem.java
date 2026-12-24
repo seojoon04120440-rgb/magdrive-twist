@@ -1,5 +1,6 @@
 package com.trick_casino.item;
 
+import com.magdrive_twist.combat.Magnetics;
 import com.magdrive_twist.momentum.MomentumCore;
 import com.trick_casino.boss.Mark;
 import com.trick_casino.boss.Marks;
@@ -9,6 +10,7 @@ import com.trick_casino.registry.CasinoSounds;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.item.TooltipContext;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -39,7 +41,11 @@ public class BossCardItem extends Item {
 		/** 맨얼굴의 손. */
 		HANDS(300),
 		/** 잭팟: 무엇이 나올지 모른다. */
-		JACKPOT(220);
+		JACKPOT(220),
+		/** 금고지기의 금괴 비와 빨아들이기. */
+		VAULT(300),
+		/** 유령 기관차를 달리게 한다. */
+		TRAIN(280);
 
 		public final int rest;
 
@@ -117,6 +123,23 @@ public class BossCardItem extends Item {
 					Marks.place(player, Mark.circle(Mark.Look.HAND, floor(player, here.add(dir.multiply(3 + i * 3))), 2.5f, 14 + i * 6).byPlayer(), 14, 0.6f);
 				}
 				world.playSound(null, player.getBlockPos(), CasinoSounds.UNMASK_WIND, SoundCategory.PLAYERS, 0.9f, 1.2f);
+			}
+			case VAULT -> {
+				for (LivingEntity foe : Magnetics.around(player, at, 9, 4, false)) {
+					if (!Magnetics.isBoss(foe)) {
+						Magnetics.pull(foe, at, 1.4, 0.2);
+						Magnetics.lock(player, foe, 24);
+					}
+				}
+				for (int i = 0; i < 8; i++) {
+					double a = random.nextDouble() * Math.PI * 2, r = i == 0 ? 0 : random.nextDouble() * 3.2;
+					Marks.place(player, Mark.circle(Mark.Look.GOLD, floor(player, at.add(Math.cos(a) * r, 0, Math.sin(a) * r)), 1.9f, 14 + i * 3).byPlayer(), 10, 0.2f);
+				}
+				world.playSound(null, at.x, at.y, at.z, CasinoSounds.VAULT_SUCK, SoundCategory.PLAYERS, 1f, 1.2f);
+			}
+			case TRAIN -> {
+				Marks.place(player, Mark.line(Mark.Look.TRAIN, floor(player, here.subtract(Vec3d.fromPolar(0, player.getYaw()).multiply(3))), player.getYaw(), 26, 2.0f, 18).byPlayer(), 24, 1.1f);
+				world.playSound(null, player.getBlockPos(), CasinoSounds.TRAIN_WHISTLE, SoundCategory.PLAYERS, 1.1f, 1.2f);
 			}
 			case JACKPOT -> {
 				world.playSound(null, player.getBlockPos(), CasinoSounds.SLOT_STOP, SoundCategory.PLAYERS, 1f, 1f);

@@ -26,8 +26,8 @@ public final class ModItemGroups {
 	public static List<Item> order() {
 		return List.of(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE, ModItems.CARDISTRY_DECK, com.trick_chip.registry.ModItems.TRICK_CHIP, com.trick_yoyo.registry.ModItems.TRICK_YOYO,
 				com.flipping_balisong.registry.ModItems.FLIPPING_BALISONG, com.trick_pen.registry.ModItems.TRICK_PEN,
-				CasinoItems.INVITATION_PIECE, CasinoItems.INVITATION, CasinoItems.GOLDEN_INVITATION, CasinoItems.FLYER, CasinoItems.DEALER_TABLE, CasinoItems.ALL_IN_LACQUER, CasinoItems.ROULETTE_LACQUER, CasinoItems.HOUSE_LACQUER,
-				CasinoItems.SOLDIER_EGG, CasinoItems.GOLEM_EGG, CasinoItems.DICE_EGG, CasinoItems.MIMIC_EGG);
+				CasinoItems.INVITATION_PIECE, CasinoItems.INVITATION, CasinoItems.GOLDEN_INVITATION, CasinoItems.FLYER, CasinoItems.DEALER_TABLE, CasinoItems.ALL_IN_LACQUER, CasinoItems.ROULETTE_LACQUER, CasinoItems.HOUSE_LACQUER, CasinoItems.BULLION_LACQUER, CasinoItems.GHOST_LACQUER, CasinoItems.VIP_CARD, CasinoItems.TRAIN_TICKET,
+				CasinoItems.SOLDIER_EGG, CasinoItems.GOLEM_EGG, CasinoItems.DICE_EGG, CasinoItems.MIMIC_EGG, CasinoItems.KEEPER_EGG, CasinoItems.CONDUCTOR_EGG);
 	}
 
 	public static void register() {

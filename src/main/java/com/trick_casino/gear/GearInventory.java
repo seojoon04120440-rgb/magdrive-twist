@@ -22,6 +22,8 @@ public final class GearInventory extends SimpleInventory {
 	private final java.util.EnumSet<Curse> curses = java.util.EnumSet.noneOf(Curse.class);
 	private Tarot tarot;
 	private boolean loading;
+	/** 지하나 유령 열차에 들어오기 전의 자리. 밖에 있으면 null. */
+	public NbtCompound home;
 
 	public GearInventory(PlayerEntity owner) {
 		super(SLOTS);
@@ -126,10 +128,14 @@ public final class GearInventory extends SimpleInventory {
 			}
 		}
 		nbt.put("TrickCasinoGear", out);
+		if (home != null) {
+			nbt.put("TrickCasinoHome", home);
+		}
 	}
 
 	public void read(NbtCompound nbt) {
 		NbtCompound in = nbt.getCompound("TrickCasinoGear");
+		home = nbt.contains("TrickCasinoHome") ? nbt.getCompound("TrickCasinoHome") : null;
 		loading = true;
 		for (int slot = 0; slot < SLOTS; slot++) {
 			ItemStack stack = ItemStack.fromNbt(in.getCompound(NAMES[slot]));

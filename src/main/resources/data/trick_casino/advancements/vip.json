@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:vip_card"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.vip"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.vip.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "trick_casino:underground"
+      }
+    }
+  },
+  "parent": "trick_casino:beat_dealer"
+}

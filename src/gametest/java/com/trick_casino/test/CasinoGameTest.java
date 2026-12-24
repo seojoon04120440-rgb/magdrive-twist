@@ -15,6 +15,11 @@ import com.trick_casino.entity.ChipGolemEntity;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.entity.DiceBombEntity;
 import com.trick_casino.entity.JackpotMimicEntity;
+import com.trick_casino.dungeon.Dungeons;
+import com.trick_casino.dungeon.Run;
+import com.trick_casino.entity.CasinoBoss;
+import com.trick_casino.entity.ConductorEntity;
+import com.trick_casino.entity.VaultKeeperEntity;
 import com.trick_casino.finish.FinishPlan;
 import com.trick_casino.finish.Finisher;
 import com.trick_casino.gear.Affix;
@@ -448,6 +453,110 @@ public class CasinoGameTest implements FabricGameTest {
 			check(context, player, player.getHealth() == player.getMaxHealth(), "but not me");
 			finish(context, player);
 		});
+	}
+
+	/** 방마다 몹을 치우고 문을 골라 끝까지 간다. */
+	private static void explore(TestContext context, Run.Kind kind, int side, java.util.function.BiConsumer<ServerPlayerEntity, Run> end) {
+		ServerPlayerEntity player = player(context, 4, 4);
+		Vec3d home = player.getPos();
+		BlockPos base = context.getAbsolutePos(new BlockPos(0, 0, 0)).add(3000, 60, kind == Run.Kind.VIP ? 3000 : 6000);
+		Run run = Dungeons.start(kind, List.of(player), context.getWorld(), base);
+		check(context, player, run.has(player) && player.getPos().distanceTo(home) > 1000 && run.stage() == 0, "the player should be taken inside");
+		int[] seen = {0};
+		boolean[] over = {false};
+		context.runAtEveryTick(() -> {
+			if (over[0]) {
+				return;
+			}
+			if (run.finished()) {
+				over[0] = true;
+				end.accept(player, run);
+				Dungeons.panel(player);
+				check(context, player, !run.has(player) && player.getPos().distanceTo(home) < 2, "the panel should lead home");
+				Dungeons.end(run);
+				finish(context, player);
+				return;
+			}
+			if (!run.foes().isEmpty()) {
+				seen[0] += (int) run.foes().stream().filter(LivingEntity::isAlive).count();
+				run.foes().forEach(foe -> {
+					check(context, player, foe.getY() >= base.getY(), foe.getType() + " fell out of the room");
+					foe.kill();
+				});
+				return;
+			}
+			if (run.open()) {
+				Vec3d next = run.threshold(run.stage(), side);
+				player.refreshPositionAndAngles(next.x, next.y, next.z, 0, 0);
+			}
+		});
+		context.runAtTick(1990, () -> check(context, player, false, "stuck in room " + run.stage() + "/" + run.stages() + " after " + seen[0] + " foes"));
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "vip", tickLimit = 2000)
+	public void vipFloorCanBeCleared(TestContext context) {
+		explore(context, Run.Kind.VIP, 1, (player, run) -> {
+			check(context, player, run.stages() == 7 && run.stage() == 6 && run.risk() == 6, "every red door should count: " + run.risk() + " in room " + run.stage());
+			long chests = java.util.stream.StreamSupport.stream(BlockPos.iterate(run.at.add(-6, 1, 0), run.at.add(27, 1, 190)).spliterator(), false).filter(pos -> run.world.getBlockState(pos).isOf(Blocks.CHEST)).count();
+			check(context, player, chests >= 8, "five rooms and a boss should leave chests, got " + chests);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "train", tickLimit = 2000)
+	public void ghostTrainCanBeCleared(TestContext context) {
+		explore(context, Run.Kind.TRAIN, 0, (player, run) -> check(context, player, run.stages() == 5 && run.stage() == 4 && run.risk() == 0, "five cars expected"));
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "thrown", tickLimit = 60)
+	public void fallingInsideOnlyThrowsYouOut(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 4);
+		player.changeGameMode(GameMode.SURVIVAL);
+		player.getInventory().setStack(3, new ItemStack(CasinoItems.VIP_CARD, 2));
+		Vec3d home = player.getPos();
+		Run run = Dungeons.start(Run.Kind.TRAIN, List.of(player), context.getWorld(), context.getAbsolutePos(new BlockPos(0, 0, 0)).add(3000, 60, 9000));
+		context.runAtTick(30, () -> {
+			player.timeUntilRegen = 0;
+			player.damage(context.getWorld().getDamageSources().genericKill(), 9999);
+			check(context, player, player.isAlive() && !run.has(player) && player.getPos().distanceTo(home) < 2 && player.getInventory().count(CasinoItems.VIP_CARD) == 2, "they should be thrown out alive with their things");
+			Dungeons.end(run);
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "bossmoves", tickLimit = 1500)
+	public void newBossesUseEveryMove(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 1);
+		List<CasinoBoss> bosses = List.of(new VaultKeeperEntity(CasinoEntities.VAULT_KEEPER, context.getWorld()), new ConductorEntity(CasinoEntities.CONDUCTOR, context.getWorld()));
+		int at = 5;
+		for (int b = 0; b < 2; b++) {
+			CasinoBoss boss = bosses.get(b);
+			context.runAtTick(at, () -> CasinoBoss.summon(boss, context.getAbsolute(new Vec3d(4, 1, 5)), 180, 2));
+			at += 75;
+			for (int id = CasinoBoss.FALL + 1; id < (b == 0 ? com.trick_casino.boss.VaultMove.values().length : com.trick_casino.boss.ConductorMove.values().length); id++) {
+				int move = id, strike = b == 0 ? com.trick_casino.boss.VaultMove.byId(id).strike : com.trick_casino.boss.ConductorMove.byId(id).strike, total = b == 0 ? com.trick_casino.boss.VaultMove.byId(id).total : com.trick_casino.boss.ConductorMove.byId(id).total;
+				context.runAtTick(at, () -> {
+					player.changeGameMode(GameMode.SURVIVAL);
+					player.setHealth(player.getMaxHealth());
+					Vec3d spot = context.getAbsolute(new Vec3d(4, 1, 1)), home = context.getAbsolute(new Vec3d(4, 1, 5));
+					player.refreshPositionAndAngles(spot.x, spot.y, spot.z, 0, 0);
+					boss.requestTeleport(home.x, home.y, home.z);
+					boss.setTarget(player);
+					boss.act(move);
+				});
+				context.runAtTick(at + strike - 1, () -> check(context, player, boss.isAlive() && boss.action() == move, boss.getType() + " should be in move " + move + " but is in " + boss.action()));
+				at += total + 4;
+			}
+			int done = at;
+			context.runAtTick(done, () -> {
+				for (int i = 0; i < 40; i++) {
+					boss.shaken(10);
+				}
+				check(context, player, boss.kneeling() && Marks.count(boss) == 0 && Magnetics.isBoss(boss), "it should kneel, is in " + boss.action());
+				boss.discard();
+			});
+			at += 6;
+		}
+		context.runAtTick(at + 4, () -> finish(context, player));
 	}
 
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "marks")

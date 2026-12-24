@@ -1,6 +1,8 @@
 package com.trick_casino.block;
 
 import com.trick_casino.boss.Stake;
+import com.trick_casino.dungeon.Dungeons;
+import com.trick_casino.dungeon.Run;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.gear.Affix;
 import com.trick_casino.gear.GearData;
@@ -90,6 +92,17 @@ public class DealerTableBlock extends BlockWithEntity {
 				world.addSyncedBlockEvent(pos, state.getBlock(), DealerTableEntity.CALL, 0);
 				world.playSound(null, pos, CasinoSounds.TABLE_SPIN, SoundCategory.BLOCKS, 1.3f, 1f);
 				CasinoPackets.fx((ServerWorld) world, CasinoPackets.Fx.INVITE, Vec3d.ofBottomCenter(pos).add(0, 1, 0), 0, 0);
+			}
+			return ActionResult.SUCCESS;
+		}
+		if (stack.isOf(CasinoItems.VIP_CARD) && player instanceof net.minecraft.server.network.ServerPlayerEntity leader) {
+			// 바닥이 내려앉으며 지하로
+			if (world.getDifficulty() == Difficulty.PEACEFUL) {
+				player.sendMessage(Text.translatable("message.trick_casino.peaceful"), true);
+			} else if (Dungeons.start(Run.Kind.VIP, leader) == null) {
+				player.sendMessage(Text.translatable("message.trick_casino.no_underground"), true);
+			} else if (!player.getAbilities().creativeMode) {
+				stack.decrement(1);
 			}
 			return ActionResult.SUCCESS;
 		}

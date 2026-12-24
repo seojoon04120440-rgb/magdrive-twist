@@ -4,6 +4,7 @@ import com.trick_casino.CasinoMod;
 import com.trick_casino.block.DealerTableBlock;
 import com.trick_casino.block.DealerTableEntity;
 import com.trick_casino.block.DecorBlock;
+import com.trick_casino.block.LiftPanelBlock;
 import com.trick_casino.block.LandmarkBlock;
 import com.trick_casino.block.PatternBlock;
 import com.trick_casino.block.SlotMachineBlock;
@@ -81,6 +82,21 @@ public final class CasinoBlocks {
 		decor("gears", 0, metal, new double[] {0, 0, 13, 16, 16, 16});
 		decor("fallen_chandelier", 5, glass);
 		decor("rubble", 0, BlockSoundGroup.CALCITE);
+		// 지하 VIP층과 유령 열차
+		cube("noir_damask", 0, wool);
+		cube("malachite", 0, BlockSoundGroup.DEEPSLATE_TILES);
+		cube("gold_tile", 0, metal);
+		cube("train_lacquer", 0, wood);
+		decor("lattice", 6, metal, new double[] {0, 0, 6, 16, 16, 10});
+		decor("sign_safe", 13, glass);
+		decor("sign_risk", 13, glass);
+		decor("fish_tank", 13, glass, new double[] {0, 0, 2, 16, 32, 16});
+		DECOR.put("lift_panel", register("lift_panel", new LiftPanelBlock(settings(metal, 9))));
+		decor("train_seat", 0, wool, new double[] {0, 0, 2, 16, 8, 15}, new double[] {0, 8, 12, 16, 22, 15});
+		decor("train_window", 0, wood, new double[] {0, 0, 13, 16, 16, 16});
+		decor("luggage", 0, wood, new double[] {1, 0, 3, 15, 13, 13});
+		decor("coal_pile", 0, BlockSoundGroup.TUFF, new double[] {0, 0, 0, 16, 9, 16});
+		decor("ghost_lamp", 14, glass);
 	}
 
 	public static final Block SLOT_MACHINE = DECOR.get("slot_machine");

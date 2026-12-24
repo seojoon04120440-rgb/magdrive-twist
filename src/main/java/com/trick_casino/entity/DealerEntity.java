@@ -669,6 +669,9 @@ public class DealerEntity extends CasinoMob implements Finishable {
 		if (random.nextInt(100) < (hard() ? 65 : 45) + count * 8) {
 			dropTarot();
 		}
+		if (random.nextInt(100) < (hard() || truth ? 100 : 45) + count * 10) {
+			dropStack(new ItemStack(CasinoItems.VIP_CARD));
+		}
 		if (truth) {
 			// 맨얼굴을 이긴 사람만의 몫
 			dropStack(new ItemStack(CasinoItems.HOUSE_LACQUER));

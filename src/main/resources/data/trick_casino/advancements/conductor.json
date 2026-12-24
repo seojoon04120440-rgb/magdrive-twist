@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:train_ticket"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.conductor"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.conductor.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:conductor"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "trick_casino:vip"
+}

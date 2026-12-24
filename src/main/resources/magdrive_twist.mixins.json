@@ -4,6 +4,7 @@
 	"package": "com.magdrive_twist.mixin",
 	"compatibilityLevel": "JAVA_17",
 	"mixins": [
+		"DimensionLifecycleMixin",
 		"MobEntityMixin",
 		"PlayerGearMixin",
 		"LivingGuardMixin"

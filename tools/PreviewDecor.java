@@ -5,7 +5,7 @@ import org.joml.Matrix4f;
 
 public class PreviewDecor {
 	public static void main(String[] a) throws Exception {
-		int cols = 8, rows = 4, w = 300, h = 300;
+		int cols = 8, rows = (Decor.NAMES.length + 7) / 8, w = 300, h = 300;
 		java.awt.image.BufferedImage out = new java.awt.image.BufferedImage(cols * w, rows * h, 1);
 		int total = 0;
 		for (int i = 0; i < Decor.NAMES.length; i++) {

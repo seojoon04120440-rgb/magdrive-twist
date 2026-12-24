@@ -3,6 +3,10 @@ package com.trick_casino.registry;
 import com.trick_casino.CasinoMod;
 import com.trick_casino.entity.CardSoldierEntity;
 import com.trick_casino.entity.CasinoMob;
+import com.trick_casino.entity.CasinoBoss;
+import com.trick_casino.entity.VaultKeeperEntity;
+import com.trick_casino.entity.ConductorEntity;
+import com.trick_casino.entity.GhostTrainEntity;
 import com.trick_casino.entity.CasinoShot;
 import com.trick_casino.entity.ChipGolemEntity;
 import com.trick_casino.entity.DealerEntity;
@@ -28,6 +32,9 @@ public final class CasinoEntities {
 	public static final EntityType<DiceBombEntity> DICE_BOMB = register("dice_bomb", FabricEntityTypeBuilder.<DiceBombEntity>create(SpawnGroup.MONSTER, DiceBombEntity::new).dimensions(EntityDimensions.fixed(0.8f, 0.85f)).trackRangeChunks(8).build());
 	public static final EntityType<DealerEntity> DEALER = register("dealer", FabricEntityTypeBuilder.<DealerEntity>create(SpawnGroup.MONSTER, DealerEntity::new).dimensions(EntityDimensions.fixed(0.8f, 2.6f)).trackRangeChunks(10).fireImmune().build());
 	public static final EntityType<JackpotMimicEntity> JACKPOT_MIMIC = register("jackpot_mimic", FabricEntityTypeBuilder.<JackpotMimicEntity>create(SpawnGroup.MONSTER, JackpotMimicEntity::new).dimensions(EntityDimensions.fixed(1.0f, 2.1f)).trackRangeChunks(8).fireImmune().build());
+	public static final EntityType<VaultKeeperEntity> VAULT_KEEPER = register("vault_keeper", FabricEntityTypeBuilder.<VaultKeeperEntity>create(SpawnGroup.MONSTER, VaultKeeperEntity::new).dimensions(EntityDimensions.fixed(1.9f, 3.3f)).trackRangeChunks(10).fireImmune().build());
+	public static final EntityType<ConductorEntity> CONDUCTOR = register("conductor", FabricEntityTypeBuilder.<ConductorEntity>create(SpawnGroup.MONSTER, ConductorEntity::new).dimensions(EntityDimensions.fixed(0.8f, 2.7f)).trackRangeChunks(10).fireImmune().build());
+	public static final EntityType<GhostTrainEntity> GHOST_TRAIN = register("ghost_train", FabricEntityTypeBuilder.<GhostTrainEntity>create(SpawnGroup.MISC, GhostTrainEntity::new).dimensions(EntityDimensions.fixed(3.6f, 3.6f)).trackRangeChunks(14).trackedUpdateRate(20).fireImmune().build());
 	public static final EntityType<CasinoShot> SHOT = register("shot", FabricEntityTypeBuilder.<CasinoShot>create(SpawnGroup.MISC, CasinoShot::new).dimensions(EntityDimensions.fixed(0.4f, 0.4f)).trackRangeChunks(6).trackedUpdateRate(10).disableSaving().disableSummon().fireImmune().build());
 
 	private CasinoEntities() {
@@ -42,6 +49,8 @@ public final class CasinoEntities {
 		FabricDefaultAttributeRegistry.register(CHIP_GOLEM, ChipGolemEntity.attributes());
 		FabricDefaultAttributeRegistry.register(DICE_BOMB, DiceBombEntity.attributes());
 		FabricDefaultAttributeRegistry.register(DEALER, DealerEntity.attributes());
+		FabricDefaultAttributeRegistry.register(VAULT_KEEPER, CasinoBoss.stats(VaultKeeperEntity.HEALTH, 0.24));
+		FabricDefaultAttributeRegistry.register(CONDUCTOR, CasinoBoss.stats(ConductorEntity.HEALTH, 0.27));
 		FabricDefaultAttributeRegistry.register(JACKPOT_MIMIC, JackpotMimicEntity.attributes());
 		SpawnRestriction.register(CARD_SOLDIER, SpawnRestriction.Location.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, CasinoMob::canAppear);
 		SpawnRestriction.register(CHIP_GOLEM, SpawnRestriction.Location.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, CasinoMob::canAppear);

@@ -54,6 +54,9 @@ public class CasinoClient implements ClientModInitializer {
 		EntityRendererRegistry.register(CasinoEntities.DICE_BOMB, CasinoRenderers.Dice::new);
 		EntityRendererRegistry.register(CasinoEntities.DEALER, CasinoRenderers.Dealer::new);
 		EntityRendererRegistry.register(CasinoEntities.SHOT, CasinoRenderers.Shot::new);
+		EntityRendererRegistry.register(CasinoEntities.VAULT_KEEPER, CasinoRenderers.Keeper::new);
+		EntityRendererRegistry.register(CasinoEntities.CONDUCTOR, CasinoRenderers.Conductor::new);
+		EntityRendererRegistry.register(CasinoEntities.GHOST_TRAIN, CasinoRenderers.Train::new);
 		EntityRendererRegistry.register(CasinoEntities.JACKPOT_MIMIC, CasinoRenderers.Mimic::new);
 		BlockEntityRendererFactories.register(CasinoBlocks.TABLE_ENTITY, context -> new CasinoRenderers.Table());
 		BlockEntityRendererFactories.register(CasinoBlocks.SLOT_ENTITY, context -> new CasinoRenderers.Slot());
