@@ -66,6 +66,8 @@ def build(seed, create=False):
     for k in range(12):
         a = math.radians(k * 30 + 15); x, z = round(rx + 12.3 * math.cos(a)), round(rz + 12.3 * math.sin(a)); col(x, z, 1, 12)
         a = math.radians(k * 30); x, z = round(rx + 10.6 * math.cos(a)), round(rz + 10.6 * math.sin(a)); d(x, 12, z, 'ceiling_lamp')
+    for k in range(12):   # 기둥 안쪽의 벽등
+        a = math.radians(k * 30 + 15); x, z = round(rx + 12.3 * math.cos(a)), round(rz + 12.3 * math.sin(a)); ix, iz = (x - (1 if x > rx else -1), z) if abs(x - rx) > abs(z - rz) else (x, z - (1 if z > rz else -1)); d(ix, 4, iz, 'sconce', ('west' if x > rx else 'east') if ix != x else ('north' if z > rz else 'south'))
     mark(rx + 1, 1, rz + 1, FLOOR); put(rx, 1, rz, 'dealer_table', {'id': 'trick_casino:dealer_table'})
     for x in range(16, 29):   # 뒤쪽 무대 휘장
         for y in range(1, 11):
@@ -187,6 +189,9 @@ def build(seed, create=False):
     for a, b in ((3, 0), (-3, 0), (0, 3), (0, -3)): d(cx + a, 1, 33 + b, 'planter')
     for x in (17, 27):
         for z in (20, 45): d(x, TOP - 1, z, 'chandelier')
+    for z in (18, 23, 28, 38, 43, 48):   # 기둥마다 벽등, 천장등
+        for x, f in ((14, 'east'), (30, 'west')): d(x, 4, z, 'sconce', f)
+        d(cx, TOP - 1, z, 'ceiling_lamp') if abs(z - 33) > 9 else None
     # 뒷벽: 보스 방 문과 톱니벽
     box(cx - 3, 1, HALL1 + 1, cx + 3, 6, HALL1 + 3, 'air'); d(cx, 7, HALL1, 'sunburst')
     for z in range(HALL1 + 1, HALL1 + 4):
@@ -279,7 +284,7 @@ def build(seed, create=False):
         if b.endswith('casino_carpet') and R.random() < .05: put(x, y, z, 'dark_marble')
         if b != 'minecraft:air' or z < 8 or z > 76: continue
         near = sum(solid(*a) for a in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y, z + 1), (x, y, z - 1)))
-        if y in (4, 5, 8, 11) and near >= 2 and R.random() < .045: put(x, y, z, 'cobweb')
+        if y in (4, 5, 8, 11) and near >= 2 and R.random() < .014: put(x, y, z, 'cobweb')
         elif y in (1, 7) and near >= 1 and z < 50 and R.random() < .008: d(x, y, z, 'rubble', R.choice(['north', 'east', 'south', 'west']))
     for p in R.sample(slots, 2): nbt[p] = {'id': 'trick_casino:slot_machine', 'Haunted': True}   # 둘은 미믹이다
     # ======== 사는 것들 ========

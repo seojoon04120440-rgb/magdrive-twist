@@ -181,6 +181,17 @@ public final class CasinoRenderers {
 			boolean near = entity.getPos().getSquaredDistance(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 1600;
 			float time = entity.getWorld() == null ? 0 : (entity.getWorld().getTime() % 240000L) + delta;
 			LandmarkDrawer.draw(new GamePainter(consumers, light, overlay, null), m, kind, time, near);
+			if (kind == LandmarkDrawer.NEON) {
+				// 네온이 벽에 번지는 빛
+				com.magdrive_twist.client.fx.Glow glow = new com.magdrive_twist.client.fx.Glow(consumers.getBuffer(com.magdrive_twist.client.fx.FxLayers.GLOW), m, false);
+				float y = 1.25f, z = -0.42f;
+				for (int side = -1; side <= 1; side += 2) {
+					org.joml.Vector3f a = new org.joml.Vector3f(-5.5f, y, z), b = new org.joml.Vector3f(5.5f, y, z), c = new org.joml.Vector3f(6.5f, y + side * 2.6f, z), d = new org.joml.Vector3f(-6.5f, y + side * 2.6f, z);
+					glow.quad(a, b, c, d, 0xFF3A28, 0.42f, 0.42f, 0f, 0f);
+					glow.quad(new org.joml.Vector3f(side * 5.5f, y, z), new org.joml.Vector3f(side * 8.6f, y, z), new org.joml.Vector3f(side * 8.4f, y + 2.2f, z), new org.joml.Vector3f(side * 6.5f, y + 2.6f, z), 0xFF3A28, 0.42f, 0f, 0f, 0f);
+					glow.quad(new org.joml.Vector3f(side * 5.5f, y, z), new org.joml.Vector3f(side * 8.6f, y, z), new org.joml.Vector3f(side * 8.4f, y - 2.2f, z), new org.joml.Vector3f(side * 6.5f, y - 2.6f, z), 0xFF3A28, 0.42f, 0f, 0f, 0f);
+				}
+			}
 		}
 
 		@Override

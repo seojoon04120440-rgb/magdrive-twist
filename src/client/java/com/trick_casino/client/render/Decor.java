@@ -38,11 +38,11 @@ public final class Decor {
 			case "column" -> fluted(s, 0, 1, .40f, MARBLE, 14);
 			case "column_top" -> {
 				fluted(s, 0, .34f, .40f, MARBLE, 14);
-				s.loft(BRASS, 28, 2f, r(.30f, .40f), r(.31f, .435f), r(.35f, .435f), r(.36f, .41f));
+				s.loft(BRASS, 20, 2f, r(.30f, .40f), r(.31f, .435f), r(.35f, .435f), r(.36f, .41f));
 				// 부채꼴로 벌어지는 금 기둥머리
-				s.loft(LACQUER, 28, 3f, r(.36f, .38f), r(.60f, .42f), r(.86f, .485f));
+				s.loft(LACQUER, 20, 3f, r(.36f, .38f), r(.60f, .42f), r(.86f, .485f));
 				for (int i = 0; i < 12; i++) {
-					s.reset().turn(0, i * 30, 0).move(0, .36f, -.39f).turn(14, 0, 0).tube(BRASS, 6, .030f, .012f, false, new float[] {0, 0, 0}, new float[] {0, .22f, -.01f}, new float[] {0, .46f, -.05f});
+					s.reset().turn(0, i * 30, 0).move(0, .36f, -.40f).turn(14, 0, 0).tube(BRASS, 4, .030f, .012f, false, new float[] {0, 0, 0}, new float[] {0, .22f, -.01f}, new float[] {0, .46f, -.05f});
 				}
 				s.reset().move(0, .93f, 0).box(BRASS, .50f, .07f, .50f, .02f);
 			}
@@ -287,8 +287,8 @@ public final class Decor {
 	}
 
 	private static void frame2(Sculpt s, float x, float y, float z, float w, float h) {
-		s.reset().tube(BRASS, 6, .015f, .015f, false, new float[] {x - w, y - h, z}, new float[] {x - w * .3f, y - h * .2f, z}, new float[] {x - w, y + h * .5f, z}, new float[] {x, y + h, z});
-		s.reset().tube(BRASS, 6, .015f, .015f, false, new float[] {x + w, y - h, z}, new float[] {x + w * .3f, y - h * .2f, z}, new float[] {x + w, y + h * .5f, z}, new float[] {x, y + h, z});
+		s.reset().tube(BRASS, 4, .017f, .017f, false, new float[] {x - w, y - h, z}, new float[] {x - w * .3f, y - h * .2f, z}, new float[] {x - w, y + h * .5f, z}, new float[] {x, y + h, z});
+		s.reset().tube(BRASS, 4, .017f, .017f, false, new float[] {x + w, y - h, z}, new float[] {x + w * .3f, y - h * .2f, z}, new float[] {x + w, y + h * .5f, z}, new float[] {x, y + h, z});
 	}
 
 	private static void arc(Sculpt s, float radius, float thick, float deep, int cell) {
@@ -384,13 +384,24 @@ public final class Decor {
 	}
 
 	private static void vault(Sculpt s) {
-		// 둥근 금고문: 지름 3, 활짝 열린 문짝이 왼쪽으로 젖혀져 있다
-		ring(s.reset().move(0, 1.5f, .1f), 1.45f, 1.22f, .28f, CHROME, 40);
-		ring(s.reset().move(0, 1.5f, -.10f), 1.50f, 1.38f, .06f, BRASS, 40);
-		for (int i = 0; i < 16; i++) {
-			s.reset().move(0, 1.5f, -.19f).turn(0, 0, i * 22.5f).move(0, 1.30f, 0).turn(-90, 0, 0).loft(BRASS, 8, 2f, r(0, .045f), r(.03f, .045f), r(.045f, .02f), r(.046f, 0));
+		// 둥근 금고문: 지름 3, 활짝 열린 문짝이 왼쪽으로 젖혀져 있다. 뒤의 네모난 구멍은 네 귀의 판이 가린다
+		for (int i = 0; i < 4; i++) {
+			float[][] corner = new float[9][];
+			corner[0] = new float[] {1.62f, 1.62f};
+			corner[1] = new float[] {.0f, 1.62f};
+			for (int k = 0; k <= 5; k++) {
+				double a = Math.PI / 2 * (1 - k / 5.0);
+				corner[k + 2] = new float[] {1.30f * (float) Math.cos(a), 1.30f * (float) Math.sin(a)};
+			}
+			corner[8] = new float[] {1.62f, .0f};
+			s.reset().move(0, 1.5f, .44f).turn(0, 0, i * 90).plate(STEEL, corner, 1f, .05f);
 		}
-		s.reset().move(-1.42f, 1.5f, -.25f).turn(0, 72, 0).move(1.22f, 0, 0);
+		ring(s.reset().move(0, 1.5f, .22f), 1.45f, 1.22f, .28f, CHROME, 40);
+		ring(s.reset().move(0, 1.5f, .02f), 1.50f, 1.38f, .06f, BRASS, 40);
+		for (int i = 0; i < 16; i++) {
+			s.reset().move(0, 1.5f, -.07f).turn(0, 0, i * 22.5f).move(0, 1.30f, 0).turn(-90, 0, 0).loft(BRASS, 8, 2f, r(0, .045f), r(.03f, .045f), r(.045f, .02f), r(.046f, 0));
+		}
+		s.reset().move(-1.42f, 1.5f, -.13f).turn(0, 72, 0).move(1.22f, 0, 0);
 		s.plate(CHROME, circle(40), 1.20f, .20f).move(0, 0, -.02f).plate(STEEL, circle(36), 1.02f, .22f).plate(BRASS, circle(30), .55f, .235f).plate(CHROME, circle(26), .42f, .25f);
 		for (int i = 0; i < 5; i++) {
 			s.turn(0, 0, 72).move(0, 0, -.30f).tube(BRASS, 8, .030f, .024f, false, new float[] {0, 0, 0}, new float[] {0, .20f, -.03f}, new float[] {0, .42f, 0}).move(0, .45f, 0).ball(BRASS, .055f, .055f, .055f, 10, false).move(0, -.45f, .30f);

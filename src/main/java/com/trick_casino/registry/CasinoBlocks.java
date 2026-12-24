@@ -40,11 +40,11 @@ public final class CasinoBlocks {
 		cube("walnut", 0, BlockSoundGroup.WOOD);
 		cube("walnut_panel", 0, BlockSoundGroup.WOOD);
 		cube("gold_frieze", 0, BlockSoundGroup.COPPER);
-		cube("coffer", 0, BlockSoundGroup.CALCITE);
+		cube("coffer", 8, BlockSoundGroup.CALCITE);
 		cube("facade_stone", 0, BlockSoundGroup.CALCITE);
 		cube("facade_flute", 0, BlockSoundGroup.CALCITE);
 		cube("copper_scale", 0, BlockSoundGroup.COPPER);
-		cube("stained_window", 9, BlockSoundGroup.GLASS);
+		cube("stained_window", 13, BlockSoundGroup.GLASS);
 		add("marble_stairs", new StairsBlock(DECOR.get("dark_marble").getDefaultState(), stone(BlockSoundGroup.DEEPSLATE_TILES)) {
 		});
 		add("marble_slab", new SlabBlock(stone(BlockSoundGroup.DEEPSLATE_TILES)));

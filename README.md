@@ -53,6 +53,8 @@
 - 몹: `entity/` — 공통 몸체 `CasinoMob` 은 번호 붙은 동작 하나씩을 하고, 자석에 잡히면 그 동작을 놓친다. 보스 `DealerEntity` 의 시간표는 `boss/DealerMove` 하나이고 서버 판정과 화면 동작이 함께 쓴다
 - 바닥 예고: `boss/Mark`, `boss/Marks`(서버), `client/fx/CasinoFx`(화면)
 - 모델: `client/render/Sculpt` 로 빚은 `SoldierDrawer`, `GolemDrawer`, `DiceDrawer`, `DealerDrawer`, `TableDrawer`, `GearDrawer`. 재질은 `tools/gen_casino.py`
+- 건축 블록과 가구: 모양은 `client/render/Decor`, 청크에 굽는 일은 `DecorModel`, 크게 그리는 간판과 돔은 `LandmarkDrawer`. 게임 밖 미리보기는 `tools/PreviewDecor`, 건물 전체는 `tools/PreviewCasinoHall`
+- Create 가 있으면 `resourcepacks/create_casino` 의 건물이 대신 쓰인다
 - 건물과 월드젠은 `tools/gen_casino_world.py`, 전리품·이름·아이콘은 `tools/gen_casino_data.py`, 음악은 `tools/gen_music.py`
 
 ## 화면 표시

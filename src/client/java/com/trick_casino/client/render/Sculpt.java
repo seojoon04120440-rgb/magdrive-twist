@@ -184,7 +184,7 @@ public final class Sculpt {
 
 	/** 굽은 관. 점들을 부드럽게 지나고 굵기는 r0 에서 r1 로 변한다. */
 	public Sculpt tube(int cell, int sides, float r0, float r1, boolean lit, float[]... points) {
-		int steps = (points.length - 1) * 5;
+		int steps = (points.length - 1) * (lean ? 3 : 5);
 		Vector3f[][] p = new Vector3f[sides + 1][steps + 1];
 		Vector3f last = null;
 		for (int j = 0; j <= steps; j++) {

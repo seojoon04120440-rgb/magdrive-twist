@@ -388,9 +388,10 @@ public class CasinoGameTest implements FabricGameTest {
 			context.assertTrue(tables == 1 && table.getY() == ground, "one table should stand on the ground: " + tables + " at " + table + ", ground " + ground);
 			context.assertTrue(mobs == 17, "seventeen mobs should live inside, got " + mobs);
 			context.assertTrue(world.getBlockEntity(table) instanceof DealerTableEntity, "the table should work");
-			int slots = 0, haunted = 0, marks = 0;
+			int slots = 0, haunted = 0, marks = 0, create = 0;
 			for (BlockPos pos : BlockPos.iterate(far.getX() - 85, ground - 1, far.getZ() - 85, far.getX() + 85, ground + 24, far.getZ() + 85)) {
 				var entity = world.getBlockEntity(pos);
+				create += net.minecraft.registry.Registries.BLOCK.getId(world.getBlockState(pos).getBlock()).getNamespace().equals("create") ? 1 : 0;
 				if (entity instanceof SlotMachineEntity slot) {
 					slots++;
 					haunted += slot.haunted ? 1 : 0;
@@ -399,6 +400,8 @@ public class CasinoGameTest implements FabricGameTest {
 				}
 			}
 			context.assertTrue(slots > 20 && haunted == 2 && marks == 8, "slots " + slots + ", mimics " + haunted + ", landmarks " + marks);
+			boolean loaded = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("create");
+			context.assertTrue(loaded ? create > 20 : create == 0, "create " + loaded + " but " + create + " create blocks");
 			world.getEntitiesByClass(CasinoMob.class, area, e -> true).forEach(LivingEntity::discard);
 			context.complete();
 		});
