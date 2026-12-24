@@ -19,7 +19,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 
-/** 네 무기가 함께 쓰는 모멘텀(0~100)과 무기 스왑 버퍼. 피해가 최대 20% 오르고, 100이면 트릭 칩의 올인을 쓸 수 있다. */
+/** 다섯 무기가 함께 쓰는 모멘텀(0~100)과 무기 스왑 버퍼. 피해가 최대 20% 오르고, 100이면 트릭 칩의 올인을 쓸 수 있다. */
 public final class MomentumCore {
 	/** S2C. 모멘텀은 본인에게만, 크로스오버는 주변 모두에게. */
 	public static final Identifier SYNC = MagDriveTwistMod.id("momentum"), CROSS = MagDriveTwistMod.id("crossover");
@@ -44,7 +44,7 @@ public final class MomentumCore {
 		float hitGain;
 		Vec3d at, velocity = Vec3d.ZERO;
 		final int[] crossCooldown = new int[Crossover.values().length];
-		String sent = "";
+		int sent = -1;
 	}
 
 	public static void register() {
@@ -103,6 +103,11 @@ public final class MomentumCore {
 		return s.swapBufferTicks > 0 && s.lastWeapon != Weapon.NONE && s.lastWeapon != weapon ? s.nextStep : -1;
 	}
 
+	/** 스왑 버퍼를 다시 채운다. 이어서 또 다른 무기로 넘어갈 시간을 번다. */
+	public static void refreshSwap(ServerPlayerEntity player) {
+		state(player).swapBufferTicks = SWAP_BUFFER;
+	}
+
 	public static void pulsed(ServerPlayerEntity player) {
 		state(player).pulseTicks = PULSE_WINDOW;
 	}
@@ -138,7 +143,7 @@ public final class MomentumCore {
 		if (player.networkHandler != null) {
 			ServerPlayNetworking.send(player, CROSS, buf);
 		}
-		SoundGate.play(player.getServerWorld(), at, ModSounds.CROSSOVER, SoundCategory.PLAYERS, 0.9f, 0.94f + 0.05f * kind.ordinal());
+		SoundGate.play(player.getServerWorld(), at, ModSounds.CROSSOVER, SoundCategory.PLAYERS, 0.9f, 0.94f + 0.04f * kind.ordinal());
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -169,15 +174,11 @@ public final class MomentumCore {
 			if (++s.idle > DECAY_DELAY) {
 				s.momentum = Math.max(0f, s.momentum - DECAY);
 			}
-			String key = Math.round(s.momentum) + "|" + s.lastWeapon + "|" + s.nextStep + "|" + (s.swapBufferTicks > 0) + "|" + (s.pulseTicks > 0);
-			if (!key.equals(s.sent) && player.networkHandler != null) {
-				s.sent = key;
+			int value = Math.round(s.momentum);
+			if (value != s.sent && player.networkHandler != null) {
+				s.sent = value;
 				PacketByteBuf buf = PacketByteBufs.create();
-				buf.writeByte(Math.round(s.momentum));
-				buf.writeByte(s.lastWeapon.ordinal());
-				buf.writeByte(s.nextStep);
-				buf.writeByte(s.swapBufferTicks);
-				buf.writeByte(s.pulseTicks);
+				buf.writeByte(value);
 				ServerPlayNetworking.send(player, SYNC, buf);
 			}
 		}

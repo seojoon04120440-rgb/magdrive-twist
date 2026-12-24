@@ -1,0 +1,37 @@
+{
+  "type": "create:mechanical_crafting",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "create"
+      ]
+    }
+  ],
+  "acceptMirrored": false,
+  "pattern": [
+    " I ",
+    " I ",
+    "SMS",
+    "B B",
+    "B B"
+  ],
+  "key": {
+    "I": {
+      "item": "create:iron_sheet"
+    },
+    "S": {
+      "item": "create:shaft"
+    },
+    "M": {
+      "item": "create:precision_mechanism"
+    },
+    "B": {
+      "item": "create:brass_sheet"
+    }
+  },
+  "result": {
+    "item": "flipping_balisong:flipping_balisong",
+    "count": 1
+  }
+}

@@ -2,7 +2,6 @@ package com.cardistry_deck.client.fx;
 
 import com.cardistry_deck.DeckConfig;
 import com.cardistry_deck.client.ClientDeck;
-import com.cardistry_deck.client.hud.DeckHud;
 import com.cardistry_deck.client.render.CardMesh;
 import com.cardistry_deck.client.render.DeckDrawer;
 import com.cardistry_deck.combat.AnacondaRelease;
@@ -191,9 +190,6 @@ public final class CardFx {
 			case READY -> {
 				if (owner != null) {
 					ready(ownerId, skin);
-				}
-				if (self) {
-					DeckHud.ready();
 				}
 			}
 		}

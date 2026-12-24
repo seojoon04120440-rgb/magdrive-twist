@@ -4,6 +4,6 @@
 	"version": "1.0.0",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["com.magdrive_twist.test.TwistGameTest", "com.cardistry_deck.test.DeckGameTest", "com.trick_chip.test.ChipGameTest", "com.trick_yoyo.test.YoyoGameTest"]
+		"fabric-gametest": ["com.magdrive_twist.test.TwistGameTest", "com.cardistry_deck.test.DeckGameTest", "com.trick_chip.test.ChipGameTest", "com.trick_yoyo.test.YoyoGameTest", "com.flipping_balisong.test.BalisongGameTest"]
 	}
 }

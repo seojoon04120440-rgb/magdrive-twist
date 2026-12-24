@@ -2,6 +2,7 @@ package com.trick_yoyo.client.render;
 
 import com.cardistry_deck.client.anim.CardPose;
 import com.magdrive_twist.client.ClientCube;
+import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.client.render.GamePainter;
 import com.trick_yoyo.client.ClientYoyo;
 import com.trick_yoyo.item.TrickYoyoItem;
@@ -43,7 +44,7 @@ public final class YoyoFeature extends FeatureRenderer<AbstractClientPlayerEntit
 		}
 		model.mul(yoyo.solver.scene);
 		CardPose pose = yoyo.body();
-		yoyo.scene.look.glow = 0.5f * pose.get(CardPose.GLOW);
+		yoyo.scene.look.glow = Math.max(0.5f * pose.get(CardPose.GLOW), WeaponSense.rim(player, yoyo.rpm()));
 		boolean fine = player.squaredDistanceTo(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 12;
 		YoyoHands.yoyo(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), model, pose, yoyo.scene, yoyo.lead(), yoyo.solver.unit, fine);
 	}

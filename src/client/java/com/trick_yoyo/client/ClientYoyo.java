@@ -138,10 +138,6 @@ public final class ClientYoyo {
 
 	// ---- 조회 ---------------------------------------------------------------
 
-	public boolean starring() {
-		return move == YoyoCombat.STAR;
-	}
-
 	public boolean busy() {
 		return move == YoyoCombat.STAR || move == YoyoCombat.LOOP || move == YoyoCombat.RELAY;
 	}

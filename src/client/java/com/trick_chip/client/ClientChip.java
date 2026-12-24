@@ -3,6 +3,7 @@ package com.trick_chip.client;
 import com.cardistry_deck.client.anim.CardMotion;
 import com.cardistry_deck.client.anim.CardPose;
 import com.magdrive_twist.client.ClientCube;
+import com.magdrive_twist.client.WeaponSense;
 import com.trick_chip.ChipConfig;
 import com.trick_chip.client.anim.ChipMotions;
 import com.trick_chip.client.anim.ChipPose;
@@ -219,6 +220,9 @@ public final class ClientChip {
 			float drop = 1f - smooth(equip);
 			h.add(CardPose.LY, -0.4f * drop).add(CardPose.RY, -0.4f * drop);
 		}
+		float sense = WeaponSense.glow(player);
+		h.set(CardPose.GLOW, Math.max(h.get(CardPose.GLOW), sense));
+		b.set(CardPose.GLOW, Math.max(b.get(CardPose.GLOW), sense));
 		hands = h;
 		body = b;
 		solver.solve(body, player.isInSneakingPose() ? 1f : 0f, (float) Math.toRadians(player.getPitch(MinecraftClient.getInstance().getTickDelta())));

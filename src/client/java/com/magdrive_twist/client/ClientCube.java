@@ -50,7 +50,6 @@ public final class ClientCube {
 	private float elapsed, speed = 1f, speedAfter = 1f;
 	private int swing = -1;
 	private float frozen;
-	private boolean lookAhead;
 	private float inspecting, moving, equip;
 	private boolean wasHeld;
 	private Pose pose = Pose.home(), fromPose = Pose.home();
@@ -117,10 +116,9 @@ public final class ClientCube {
 		}
 	}
 
-	public void solve(boolean withLookAhead) {
+	public void solve() {
 		start(Motions.CFOP, 1f, 1.5f);
 		swing = -1;
-		lookAhead = withLookAhead;
 		shown = 0f;
 	}
 
@@ -165,14 +163,6 @@ public final class ClientCube {
 
 	public boolean solvingNow() {
 		return solving() && elapsed < CfopTimeline.TOTAL;
-	}
-
-	public float solveTicks() {
-		return elapsed;
-	}
-
-	public boolean hasLookAhead() {
-		return lookAhead;
 	}
 
 	public float inspecting() {
@@ -236,7 +226,6 @@ public final class ClientCube {
 			if (elapsed >= motion.ticks) {
 				motion = null;
 				swing = -1;
-				lookAhead = false;
 				pose.set(Pose.SPIN, 0f).set(Pose.CUBE_YAW, pose.get(Pose.CUBE_YAW) % 360f);
 			}
 		}
@@ -279,6 +268,13 @@ public final class ClientCube {
 			float w = smooth(blend);
 			next = fromPose.copy().mix(next, w);
 			nextHands = fromHands.copy().mix(nextHands, w);
+		}
+		if (held && !solving()) {
+			// 찰수록 조각 틈이 벌어지며 코어의 빛이 새어 나온다
+			float sense = WeaponSense.glow(player), gap = 0.055f * sense;
+			next.set(Pose.GLOW, Math.max(next.get(Pose.GLOW), sense)).set(Pose.EXPLODE, Math.max(next.get(Pose.EXPLODE), gap));
+			nextHands.v[HandPose.GLOW] = Math.max(nextHands.v[HandPose.GLOW], sense);
+			nextHands.v[HandPose.EXPLODE] = Math.max(nextHands.v[HandPose.EXPLODE], gap);
 		}
 		if (equip < 1f) {
 			float drop = 1f - smooth(equip);

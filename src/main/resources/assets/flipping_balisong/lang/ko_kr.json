@@ -1,0 +1,22 @@
+{
+  "item.flipping_balisong.flipping_balisong": "플리핑 발리송",
+  "balisong.flipping_balisong.finish.0": "새틴 스틸",
+  "balisong.flipping_balisong.finish.1": "옵시디언",
+  "balisong.flipping_balisong.finish.2": "길디드 엣지",
+  "balisong.flipping_balisong.finish.3": "홀로",
+  "tooltip.flipping_balisong.keys1": "좌클릭 플립 슬래시 3단 · 우클릭 패링 (받아 내면 다음 일격이 1.6배)",
+  "tooltip.flipping_balisong.keys2": "Shift+우클릭 스냅 윕 · V 마감 바꾸기",
+  "tooltip.flipping_balisong.keys3": "R 블레이드 스톰 (모멘텀이 가득 차 칼날이 맥박칠 때)",
+  "advancement.flipping_balisong.first_balisong": "손끝의 나비",
+  "advancement.flipping_balisong.first_balisong.desc": "플리핑 발리송을 손에 넣자",
+  "death.attack.flipping_balisong": "%1$s이(가) 칼날에 베였습니다",
+  "death.attack.flipping_balisong.player": "%1$s이(가) %2$s의 플립에 베였습니다",
+  "death.attack.flipping_balisong.item": "%1$s이(가) %2$s의 %3$s에 베였습니다",
+  "subtitles.flipping_balisong.balisong_flip": "핸들이 넘어감",
+  "subtitles.flipping_balisong.balisong_open_snap": "칼이 잠김",
+  "subtitles.flipping_balisong.balisong_parry": "칼로 받아 냄",
+  "subtitles.flipping_balisong.balisong_whip": "칼바람이 날아감",
+  "subtitles.flipping_balisong.balisong_slash": "칼이 바람을 가름",
+  "subtitles.flipping_balisong.balisong_hit": "칼에 베임",
+  "subtitles.flipping_balisong.balisong_stab": "칼이 꽂힘"
+}

@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "flipping_balisong:flipping_balisong"
+    },
+    "title": {
+      "translate": "advancement.flipping_balisong.first_balisong"
+    },
+    "description": {
+      "translate": "advancement.flipping_balisong.first_balisong.desc"
+    },
+    "background": "minecraft:textures/block/polished_deepslate.png",
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_balisong": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "flipping_balisong:flipping_balisong"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

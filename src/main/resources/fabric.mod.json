@@ -2,9 +2,9 @@
 	"schemaVersion": 1,
 	"id": "magdrive_twist",
 	"version": "${version}",
-	"provides": ["cardistry_deck", "trick_chip", "trick_yoyo"],
-	"name": "MagDrive Twist + Cardistry Deck + Trick Chip + Gravity Yoyo",
-	"description": "A speedcube you fight with. Every twist really turns the cube, a 72-gear dial tunes how it hits, and a full charge solves it Cross → F2L → OLL → PLL in 1.2 seconds. Also includes a premium playing-card deck: fan cuts, a card spring barrage, an anaconda release and the five-packet Sybil cut. The third weapon is a casino chip you toss into the air and shoot for ricochets; the fourth is a bimetal yoyo on a real string that sleeps, walks the dog, loops and binds. Swapping between the four keeps the combo going. Fan-made, not affiliated with any cube, card or yoyo manufacturer.",
+	"provides": ["cardistry_deck", "trick_chip", "trick_yoyo", "flipping_balisong"],
+	"name": "MagDrive Twist + Cardistry Deck + Trick Chip + Gravity Yoyo + Flipping Balisong",
+	"description": "A speedcube you fight with. Every twist really turns the cube, a 72-gear dial tunes how it hits, and a full charge solves it Cross → F2L → OLL → PLL in 1.2 seconds. Also includes a premium playing-card deck: fan cuts, a card spring barrage, an anaconda release and the five-packet Sybil cut. The third weapon is a casino chip you toss into the air and shoot for ricochets; the fourth is a bimetal yoyo on a real string that sleeps, walks the dog, loops and binds. The fifth is a latchless balisong whose two handles really fold at the pivots while it flips, slashes and parries. There is no on-screen gauge: every weapon shows its charge through light, motion and sound. Swapping between the five keeps the combo going. Fan-made, not affiliated with any cube, card, yoyo or knife manufacturer.",
 	"authors": ["magdrive_twist"],
 	"contact": {
 		"sources": "https://github.com/seojoon04120440-rgb/magdrive-twist"
@@ -13,8 +13,8 @@
 	"icon": "assets/magdrive_twist/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["com.magdrive_twist.MagDriveTwistMod", "com.cardistry_deck.CardistryDeckMod", "com.trick_chip.TrickChipMod", "com.trick_yoyo.TrickYoyoMod"],
-		"client": ["com.magdrive_twist.client.MagDriveTwistClient", "com.cardistry_deck.client.CardistryDeckClient", "com.trick_chip.client.TrickChipClient", "com.trick_yoyo.client.TrickYoyoClient"]
+		"main": ["com.magdrive_twist.MagDriveTwistMod", "com.cardistry_deck.CardistryDeckMod", "com.trick_chip.TrickChipMod", "com.trick_yoyo.TrickYoyoMod", "com.flipping_balisong.BalisongMod"],
+		"client": ["com.magdrive_twist.client.MagDriveTwistClient", "com.cardistry_deck.client.CardistryDeckClient", "com.trick_chip.client.TrickChipClient", "com.trick_yoyo.client.TrickYoyoClient", "com.flipping_balisong.client.BalisongClient"]
 	},
 	"mixins": [
 		"magdrive_twist.mixins.json",

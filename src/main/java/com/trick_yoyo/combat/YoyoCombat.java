@@ -2,6 +2,7 @@ package com.trick_yoyo.combat;
 
 import com.cardistry_deck.DeckConfig;
 import com.cardistry_deck.combat.FlourishHandler;
+import com.flipping_balisong.BalisongConfig;
 import com.cardistry_deck.entity.PlayingCardEntity;
 import com.magdrive_twist.combat.Magnetics;
 import com.magdrive_twist.momentum.Crossover;
@@ -60,6 +61,8 @@ public final class YoyoCombat {
 	}
 
 	private static final class Runtime {
+		/** 바인드로 끌어온 적과 그 시각. */
+		final Map<LivingEntity, Long> pulled = new HashMap<>();
 		int move = NONE, cooldown, finish, bearing, loopRest;
 		/** 동작을 시작한 뒤의 틱. 반응형 베어링에서는 조금 빨리 흐른다. */
 		float clock, speed = 1f;
@@ -276,6 +279,7 @@ public final class YoyoCombat {
 			List<LivingEntity> targets = Magnetics.around(player, at, radius, 2.5, false);
 			for (LivingEntity target : targets) {
 				hurt(player, rt, target, damage, Magnetics.away(at, target, Magnetics.flatLook(player)).multiply(-0.18).add(0, 0.30, 0), 2);
+				rt.pulled.put(target, player.getWorld().getTime());
 			}
 			if (rt.absorbed > 0) {
 				MomentumCore.crossover(player, Crossover.CARD_YOYO, at.add(0, 0.4, 0));
@@ -499,6 +503,13 @@ public final class YoyoCombat {
 		}
 	}
 
+	/** 바인드에 걸려 끌려온 지 얼마 안 된 적인가. 발리송의 아이스픽이 쓴다. */
+	public static boolean pulled(ServerPlayerEntity player, LivingEntity target) {
+		Runtime rt = RUNTIMES.get(player.getUuid());
+		Long at = rt == null ? null : rt.pulled.get(target);
+		return at != null && player.getWorld().getTime() - at <= BalisongConfig.PULLED_TICKS;
+	}
+
 	private static void binding(ServerPlayerEntity player, Runtime rt, Vec3d before) {
 		float t = rt.clock / YoyoConfig.BIND_TICKS;
 		Vec3d hand = hand(player);
@@ -510,12 +521,14 @@ public final class YoyoCombat {
 			boolean small = target.getWidth() < 1.1f && target.getMaxHealth() <= 60f;
 			Vec3d pull = Magnetics.away(player.getPos(), target, Magnetics.flatLook(player)).multiply(-YoyoConfig.BIND_PULL * MathHelper.clamp((Magnetics.flatDistance(player.getPos(), target) - 2.6) / 2.0, 0, 1)).add(0, 0.12, 0);
 			hurt(player, rt, target, YoyoConfig.BIND_DAMAGE, small ? pull : null, 0);
+			rt.pulled.put(target, player.getWorld().getTime());
 		}
 		if (!targets.isEmpty()) {
 			fx(player, rt, Fx.HIT, rt.pos, BIND, 0, Magnetics.centers(targets), true);
 			sound(player, rt.pos, ModSounds.YOYO_HIT, 0.7f, 1.12f);
 		}
 		if (t >= 1f) {
+			rt.pulled.keySet().removeIf(target -> target.isRemoved() || !target.isAlive());
 			finish(player, rt);
 		}
 	}

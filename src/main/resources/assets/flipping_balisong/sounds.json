@@ -1,0 +1,63 @@
+{
+  "balisong_flip": {
+    "subtitle": "subtitles.flipping_balisong.balisong_flip",
+    "sounds": [
+      "flipping_balisong:balisong_flip_1",
+      "flipping_balisong:balisong_flip_2",
+      "flipping_balisong:balisong_flip_3",
+      "flipping_balisong:balisong_flip_4",
+      "flipping_balisong:balisong_flip_5"
+    ]
+  },
+  "balisong_open_snap": {
+    "subtitle": "subtitles.flipping_balisong.balisong_open_snap",
+    "sounds": [
+      "flipping_balisong:balisong_open_snap_1",
+      "flipping_balisong:balisong_open_snap_2",
+      "flipping_balisong:balisong_open_snap_3"
+    ]
+  },
+  "balisong_parry": {
+    "subtitle": "subtitles.flipping_balisong.balisong_parry",
+    "sounds": [
+      "flipping_balisong:balisong_parry_1",
+      "flipping_balisong:balisong_parry_2",
+      "flipping_balisong:balisong_parry_3",
+      "flipping_balisong:balisong_parry_4"
+    ]
+  },
+  "balisong_whip": {
+    "subtitle": "subtitles.flipping_balisong.balisong_whip",
+    "sounds": [
+      "flipping_balisong:balisong_whip_1",
+      "flipping_balisong:balisong_whip_2",
+      "flipping_balisong:balisong_whip_3"
+    ]
+  },
+  "balisong_slash": {
+    "subtitle": "subtitles.flipping_balisong.balisong_slash",
+    "sounds": [
+      "flipping_balisong:balisong_slash_1",
+      "flipping_balisong:balisong_slash_2",
+      "flipping_balisong:balisong_slash_3",
+      "flipping_balisong:balisong_slash_4"
+    ]
+  },
+  "balisong_hit": {
+    "subtitle": "subtitles.flipping_balisong.balisong_hit",
+    "sounds": [
+      "flipping_balisong:balisong_hit_1",
+      "flipping_balisong:balisong_hit_2",
+      "flipping_balisong:balisong_hit_3",
+      "flipping_balisong:balisong_hit_4"
+    ]
+  },
+  "balisong_stab": {
+    "subtitle": "subtitles.flipping_balisong.balisong_stab",
+    "sounds": [
+      "flipping_balisong:balisong_stab_1",
+      "flipping_balisong:balisong_stab_2",
+      "flipping_balisong:balisong_stab_3"
+    ]
+  }
+}

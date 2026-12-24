@@ -9,6 +9,7 @@ import com.cardistry_deck.item.CardistryDeckItem;
 import com.cardistry_deck.item.DeckData;
 import com.cardistry_deck.registry.ModSounds;
 import com.magdrive_twist.client.ClientCube;
+import com.magdrive_twist.client.WeaponSense;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.MinecraftClient;
@@ -282,6 +283,10 @@ public final class ClientDeck {
 			float drop = 1f - smooth(equip);
 			h.add(CardPose.LY, -0.5f * drop).add(CardPose.RY, -0.5f * drop).add(CardPose.LROLL, 40f * drop).add(CardPose.RROLL, 40f * drop);
 		}
+		// 찰수록 카드 옆면과 무늬가 빛을 머금는다
+		float sense = WeaponSense.glow(player);
+		h.set(CardPose.GLOW, Math.max(h.get(CardPose.GLOW), sense));
+		b.set(CardPose.GLOW, Math.max(b.get(CardPose.GLOW), sense));
 		hands = h;
 		body = b;
 		solver.rig.flow = flow;

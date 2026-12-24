@@ -1,0 +1,22 @@
+{
+  "item.flipping_balisong.flipping_balisong": "Flipping Balisong",
+  "balisong.flipping_balisong.finish.0": "Satin Steel",
+  "balisong.flipping_balisong.finish.1": "Obsidian",
+  "balisong.flipping_balisong.finish.2": "Gilded Edge",
+  "balisong.flipping_balisong.finish.3": "Holo",
+  "tooltip.flipping_balisong.keys1": "Left click: 3-step flip slash · Right click: parry (a clean parry makes the next strike 1.6x)",
+  "tooltip.flipping_balisong.keys2": "Shift+right click: snap whip · V: change finish",
+  "tooltip.flipping_balisong.keys3": "R: blade storm (when momentum is full and the edge pulses)",
+  "advancement.flipping_balisong.first_balisong": "Butterfly at Your Fingertips",
+  "advancement.flipping_balisong.first_balisong.desc": "Get a flipping balisong",
+  "death.attack.flipping_balisong": "%1$s was cut down",
+  "death.attack.flipping_balisong.player": "%1$s was cut down by %2$s's flip",
+  "death.attack.flipping_balisong.item": "%1$s was cut down by %2$s using %3$s",
+  "subtitles.flipping_balisong.balisong_flip": "Handle flips",
+  "subtitles.flipping_balisong.balisong_open_snap": "Balisong locks open",
+  "subtitles.flipping_balisong.balisong_parry": "Blade parries",
+  "subtitles.flipping_balisong.balisong_whip": "Blade wave flies",
+  "subtitles.flipping_balisong.balisong_slash": "Blade cuts the air",
+  "subtitles.flipping_balisong.balisong_hit": "Blade cuts",
+  "subtitles.flipping_balisong.balisong_stab": "Blade stabs"
+}

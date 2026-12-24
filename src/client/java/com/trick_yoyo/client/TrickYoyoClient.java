@@ -3,13 +3,13 @@ package com.trick_yoyo.client;
 import com.magdrive_twist.client.ClientCube;
 import com.magdrive_twist.client.ClientMomentum;
 import com.magdrive_twist.client.MagDriveTwistClient;
+import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.momentum.Weapon;
 import com.trick_yoyo.TrickYoyoMod;
 import com.trick_yoyo.YoyoConfig;
 import com.trick_yoyo.client.anim.YoyoAnimation;
 import com.trick_yoyo.client.fx.YoyoFx;
 import com.trick_yoyo.client.gui.YoyoTuneScreen;
-import com.trick_yoyo.client.hud.YoyoHud;
 import com.trick_yoyo.client.render.TrickYoyoRenderer;
 import com.trick_yoyo.client.render.YoyoFeature;
 import com.trick_yoyo.client.render.YoyoItemRenderer;
@@ -33,7 +33,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
@@ -61,7 +60,6 @@ public class TrickYoyoClient implements ClientModInitializer {
 			}
 		});
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(TrickYoyoMod.id("yoyoer"), 1203, YoyoAnimation::new);
-		HudRenderCallback.EVENT.register(YoyoHud::render);
 		WorldRenderEvents.AFTER_ENTITIES.register(TrickYoyoRenderer::world);
 
 		TrickYoyoItem.requestSleep = TrickYoyoClient::requestSleep;
@@ -177,7 +175,6 @@ public class TrickYoyoClient implements ClientModInitializer {
 		ClientYoyo.prune(client);
 		ClientYoyo.of(player).tick(player);
 		YoyoFx.tick(client);
-		YoyoHud.tick();
 		sounds(client);
 		boolean held = TrickYoyoItem.isHeld(player) && !player.isSpectator();
 		if (sleepHeld && (!client.options.useKey.isPressed() || client.currentScreen != null || !held)) {
@@ -198,7 +195,7 @@ public class TrickYoyoClient implements ClientModInitializer {
 					ClientPlayNetworking.send(ModPackets.STAR, PacketByteBufs.empty());
 					combo = 0;
 				} else {
-					YoyoHud.denied();
+					WeaponSense.denied(player);
 				}
 			}
 		}

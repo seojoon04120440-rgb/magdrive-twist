@@ -5,7 +5,6 @@ import com.cardistry_deck.DeckConfig;
 import com.cardistry_deck.client.anim.CardistryAnimation;
 import com.cardistry_deck.client.fx.CardFx;
 import com.cardistry_deck.client.gui.DeckCustomScreen;
-import com.cardistry_deck.client.hud.DeckHud;
 import com.cardistry_deck.client.render.CardTrapRenderer;
 import com.cardistry_deck.client.render.DeckFeature;
 import com.cardistry_deck.client.render.DeckItemRenderer;
@@ -23,6 +22,7 @@ import com.cardistry_deck.registry.ModSounds;
 import com.magdrive_twist.client.ClientCube;
 import com.magdrive_twist.client.ClientMomentum;
 import com.magdrive_twist.client.MagDriveTwistClient;
+import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.momentum.Weapon;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import java.util.ArrayList;
@@ -35,7 +35,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
@@ -65,7 +64,6 @@ public class CardistryDeckClient implements ClientModInitializer {
 			}
 		});
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(CardistryDeckMod.id("cardist"), 1201, CardistryAnimation::new);
-		HudRenderCallback.EVENT.register(DeckHud::render);
 		WorldRenderEvents.AFTER_ENTITIES.register(CardFx::render);
 
 		CardistryDeckItem.openCustomizer = () -> openCustomizer(MinecraftClient.getInstance());
@@ -162,7 +160,6 @@ public class CardistryDeckClient implements ClientModInitializer {
 		ClientPlayerEntity player = client.player;
 		ClientDeck.prune(client);
 		CardFx.tick(client.world);
-		DeckHud.tick(player);
 		sounds(client);
 
 		if (springHeld && (!client.options.useKey.isPressed() || client.currentScreen != null || !CardistryDeckItem.isHeld(player))) {
@@ -179,7 +176,7 @@ public class CardistryDeckClient implements ClientModInitializer {
 					ClientPlayNetworking.send(ModPackets.SYBIL, PacketByteBufs.empty());
 					combo = 0;
 				} else {
-					DeckHud.denied();
+					WeaponSense.denied(player);
 				}
 			}
 		}
@@ -216,10 +213,6 @@ public class CardistryDeckClient implements ClientModInitializer {
 		return MagDriveTwistClient.isTuneKey(key, scan);
 	}
 
-	public static String ultimateKeyText() {
-		return MagDriveTwistClient.cfopKeyText();
-	}
-
 	public static void sendSettings(DeckData data) {
 		PacketByteBuf buf = PacketByteBufs.create();
 		data.writeSettings(buf);
@@ -229,7 +222,6 @@ public class CardistryDeckClient implements ClientModInitializer {
 	private static void reset() {
 		ClientDeck.clear();
 		CardFx.clear();
-		DeckHud.clear();
 		SPRING_SOUNDS.clear();
 		combo = 0;
 		nextSwing = 0;

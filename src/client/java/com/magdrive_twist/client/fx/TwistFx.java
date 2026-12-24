@@ -2,7 +2,6 @@ package com.magdrive_twist.client.fx;
 
 import com.magdrive_twist.TwistConfig;
 import com.magdrive_twist.client.ClientCube;
-import com.magdrive_twist.client.hud.CubeHud;
 import com.magdrive_twist.client.render.CubeLook;
 import com.magdrive_twist.client.render.CubeMesh;
 import com.magdrive_twist.client.render.GamePainter;
@@ -168,10 +167,9 @@ public final class TwistFx {
 				}
 			}
 			case CFOP_START -> {
-				cube.solve(a > 0.5f);
+				cube.solve();
 				arena(ownerId, pos, yaw, a > 0.5f);
 				if (self) {
-					CubeHud.solveStarted();
 					ScreenShake.add(0.35f);
 				}
 			}
@@ -209,21 +207,13 @@ public final class TwistFx {
 					lock(point, 1.7f);
 					sparks(point, 14, 0.55f, HOT);
 				}
-				if (self) {
-					CubeHud.solveFinished();
-				}
 				shakeNear(client, pos, 1.35f);
 			}
 			case ANCHOR -> {
 				anchors(pos, points, a, b);
 				shakeNear(client, pos, 0.4f);
 			}
-			case CFOP_CANCEL -> {
-				cube.cancelSolve();
-				if (self) {
-					CubeHud.solveCancelled();
-				}
-			}
+			case CFOP_CANCEL -> cube.cancelSolve();
 		}
 	}
 

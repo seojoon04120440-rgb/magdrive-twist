@@ -15,6 +15,8 @@ public interface Painter {
 		CHIP, CHIP_FAR,
 		/** 요요와 줄. */
 		YOYO, YOYO_FAR,
+		/** 발리송. */
+		BALISONG, BALISONG_FAR,
 		/** 홀로그램 무지개. 보는 각도와 표면의 자리에 따라 색이 흐른다. 빛으로 더해진다. */
 		HOLO
 	}

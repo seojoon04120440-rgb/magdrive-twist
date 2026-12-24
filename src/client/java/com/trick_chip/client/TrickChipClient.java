@@ -3,7 +3,7 @@ package com.trick_chip.client;
 import com.magdrive_twist.client.ClientCube;
 import com.magdrive_twist.client.ClientMomentum;
 import com.magdrive_twist.client.MagDriveTwistClient;
-import com.magdrive_twist.client.hud.MomentumHud;
+import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.momentum.Crossover;
 import com.magdrive_twist.momentum.MomentumCore;
 import com.magdrive_twist.momentum.Weapon;
@@ -11,7 +11,6 @@ import com.trick_chip.ChipConfig;
 import com.trick_chip.TrickChipMod;
 import com.trick_chip.client.anim.ChipAnimation;
 import com.trick_chip.client.fx.ChipFx;
-import com.trick_chip.client.hud.ChipHud;
 import com.trick_chip.client.render.ChipFeature;
 import com.trick_chip.client.render.ChipItemRenderer;
 import com.trick_chip.client.render.TrickChipRenderer;
@@ -33,7 +32,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
@@ -46,8 +44,8 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
 public class TrickChipClient implements ClientModInitializer {
-	/** 연계 고리의 색: 큐브, 카드, 칩, 요요. */
-	private static final int[] CROSS = {0xFFFFFF, 0x35C8FF, 0xFF5A48, ChipFx.GOLD, 0x7CF5D0};
+	/** 연계 고리의 색: 큐브, 카드, 칩, 요요, 발리송. */
+	private static final int[] CROSS = {0xFFFFFF, 0x35C8FF, 0xFF5A48, ChipFx.GOLD, 0x7CF5D0, 0x9FD8FF};
 	private static boolean ultimateHeld;
 	private static float nextSnap, lastSnap = -1000f, nextToss;
 	private static int combo;
@@ -62,8 +60,6 @@ public class TrickChipClient implements ClientModInitializer {
 			}
 		});
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(TrickChipMod.id("chipper"), 1202, ChipAnimation::new);
-		HudRenderCallback.EVENT.register(ChipHud::render);
-		HudRenderCallback.EVENT.register(MomentumHud::render);
 		WorldRenderEvents.AFTER_ENTITIES.register(ChipFx::render);
 
 		TrickChipItem.tossed = TrickChipClient::tossed;
@@ -90,11 +86,7 @@ public class TrickChipClient implements ClientModInitializer {
 		});
 		ClientPlayNetworking.registerGlobalReceiver(MomentumCore.SYNC, (client, handler, buf, sender) -> {
 			int value = buf.readByte();
-			buf.readByte();
-			buf.readByte();
-			buf.readByte();
-			int pulse = buf.readByte();
-			client.execute(() -> ClientMomentum.sync(value, pulse));
+			client.execute(() -> ClientMomentum.sync(value));
 		});
 		ClientPlayNetworking.registerGlobalReceiver(MomentumCore.CROSS, (client, handler, buf, sender) -> {
 			Crossover kind = Crossover.values()[Math.floorMod(buf.readByte(), Crossover.values().length)];
@@ -137,7 +129,7 @@ public class TrickChipClient implements ClientModInitializer {
 		return true;
 	}
 
-	/** 던지는 동작. 던질 칩이 없으면 표시만 붉게 깜박인다. 누르고 있으면 바닐라가 4틱마다 다시 부른다. */
+	/** 던지는 동작. 던질 칩이 없으면 손만 움찔한다. 누르고 있으면 바닐라가 4틱마다 다시 부른다. */
 	private static void tossed(Hand hand) {
 		MinecraftClient client = MinecraftClient.getInstance();
 		ClientPlayerEntity player = client.player;
@@ -147,7 +139,7 @@ public class TrickChipClient implements ClientModInitializer {
 		}
 		int out = client.world.getEntitiesByClass(TrickChipEntity.class, player.getBoundingBox().expand(48), e -> e.ownerId() == player.getId()).size();
 		if (out >= ChipConfig.MAX_CHIPS) {
-			ChipHud.denied();
+			WeaponSense.denied(player);
 			return;
 		}
 		nextToss = now + ChipConfig.TOSS_COOLDOWN - 0.5f;
@@ -176,14 +168,13 @@ public class TrickChipClient implements ClientModInitializer {
 		ClientMomentum.tick(player);
 		ClientChip.prune(client);
 		ChipFx.tick();
-		ChipHud.tick();
 		boolean ultimate = MagDriveTwistClient.pressed(client, MagDriveTwistClient.ultimateKey());
 		if (client.currentScreen == null && ultimate && !ultimateHeld && TrickChipItem.isHeld(player) && !player.isSpectator() && !ClientChip.of(player).goingAllIn()) {
 			if (ClientMomentum.momentum >= 100) {
 				ClientPlayNetworking.send(ModPackets.ALL_IN, PacketByteBufs.empty());
 				combo = 0;
 			} else {
-				ChipHud.denied();
+				WeaponSense.denied(player);
 			}
 		}
 		ultimateHeld = ultimate;

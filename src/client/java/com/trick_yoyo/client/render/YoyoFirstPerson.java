@@ -2,6 +2,7 @@ package com.trick_yoyo.client.render;
 
 import com.cardistry_deck.client.anim.CardPose;
 import com.magdrive_twist.client.ClientCube;
+import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.client.render.GamePainter;
 import com.trick_yoyo.client.ClientYoyo;
 import com.trick_yoyo.client.anim.YoyoPose;
@@ -48,7 +49,7 @@ public final class YoyoFirstPerson {
 			return false;
 		}
 		CardPose pose = yoyo.hands();
-		yoyo.scene.look.glow = 0.5f * pose.get(CardPose.GLOW);
+		yoyo.scene.look.glow = Math.max(0.5f * pose.get(CardPose.GLOW), WeaponSense.rim(player, yoyo.rpm()));
 		YoyoHands.draw(painter, view, pose, yoyo.scene, yoyo.lead(), slim, visible, -1);
 		yoyo.handView.set(view);
 		yoyo.fingerInHand = true;

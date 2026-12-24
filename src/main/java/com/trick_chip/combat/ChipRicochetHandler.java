@@ -25,7 +25,7 @@ import net.minecraft.world.RaycastContext;
  * 고르는 순서: 시야 안의 적 → 체력이 많은 강한 적 → 여럿이 모인 곳. 적이 없으면 벽에 세 번까지 튕기고 마지막에 충격파를 낸다.
  */
 public final class ChipRicochetHandler {
-	public static final int NORMAL = 0, SWEET = 1, CARD = 2;
+	public static final int NORMAL = 0, SWEET = 1, CARD = 2, BLADE = 3;
 	private static final List<Shard> SHARDS = new ArrayList<>();
 	private static final List<Pending> PENDING = new ArrayList<>();
 
@@ -197,7 +197,8 @@ public final class ChipRicochetHandler {
 			if (Magnetics.canHurt(s.player, target)) {
 				s.at = Magnetics.center(target);
 				Vec3d push = Magnetics.away(s.player.getPos(), target, Magnetics.flatLook(s.player)).multiply(0.10).add(0, 0.08, 0);
-				ChipCombat.hurt(s.player, target, s.damage * (s.done.contains(target) ? 0.5f : 1f), s.skin, push, s.kind == SWEET ? 2 : s.kind == CARD ? 1 : 0);
+				float crit = s.kind == BLADE && s.player.getRandom().nextFloat() < ChipConfig.BLADE_CRIT ? ChipConfig.BLADE_CRIT_POWER : 1f;
+				ChipCombat.hurt(s.player, target, s.damage * crit * (s.done.contains(target) ? 0.5f : 1f), s.skin, push, s.kind == SWEET || crit > 1f ? 2 : s.kind == CARD ? 1 : 0);
 				ChipCombat.fx(s.player, Fx.HOP_HIT, s.skin, s.at, ChipConfig.SPLIT[s.kind], 0, List.of(s.at), true);
 				SoundGate.play(s.player.getServerWorld(), s.at, ModSounds.CHIP_RICOCHET, SoundCategory.PLAYERS, 0.8f, 0.95f + 0.09f * (ChipConfig.HOPS[s.kind] - s.hops));
 				s.player.heal(DeckConfig.HEAL_CARD * 2);

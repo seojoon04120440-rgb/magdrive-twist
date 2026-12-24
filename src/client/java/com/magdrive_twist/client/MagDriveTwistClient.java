@@ -6,7 +6,6 @@ import com.magdrive_twist.client.anim.CuberAnimation;
 import com.magdrive_twist.client.fx.ScreenShake;
 import com.magdrive_twist.client.fx.TwistFx;
 import com.magdrive_twist.client.gui.TensionDialScreen;
-import com.magdrive_twist.client.hud.CubeHud;
 import com.magdrive_twist.client.render.CubeFeature;
 import com.magdrive_twist.client.render.CubeItemRenderer;
 import com.magdrive_twist.combat.TwistCombat;
@@ -27,7 +26,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
@@ -61,7 +59,6 @@ public class MagDriveTwistClient implements ClientModInitializer {
 			}
 		});
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(MagDriveTwistMod.id("cuber"), 1200, CuberAnimation::new);
-		HudRenderCallback.EVENT.register(CubeHud::render);
 		WorldRenderEvents.START.register(context -> ClientCube.beginFrame(context.tickDelta()));
 		WorldRenderEvents.AFTER_ENTITIES.register(TwistFx::render);
 
@@ -153,7 +150,6 @@ public class MagDriveTwistClient implements ClientModInitializer {
 		ClientCube.tickAll(client);
 		ScreenShake.tick();
 		TwistFx.tick(client.world);
-		CubeHud.tick(player);
 
 		boolean tune = pressed(client, tuneKey), cfop = pressed(client, cfopKey);
 		// 화면이 열려 있을 때도 키가 눌린 상태는 기억해야, V 로 닫는 순간 다시 열리지 않는다
@@ -166,7 +162,7 @@ public class MagDriveTwistClient implements ClientModInitializer {
 					ClientPlayNetworking.send(ModPackets.CFOP, PacketByteBufs.empty());
 					combo = 0;
 				} else {
-					CubeHud.denied();
+					WeaponSense.denied(player);
 				}
 			}
 		}
@@ -199,10 +195,6 @@ public class MagDriveTwistClient implements ClientModInitializer {
 		return tuneKey.matchesKey(key, scan);
 	}
 
-	public static String cfopKeyText() {
-		return cfopKey.getBoundKeyLocalizedText().getString().toUpperCase();
-	}
-
 	private static void openTuning(MinecraftClient client) {
 		if (client.player != null && client.currentScreen == null && MagDriveCubeItem.isHeld(client.player) && !ClientCube.of(client.player).solvingNow()) {
 			client.setScreen(new TensionDialScreen(CubeData.read(client.player.getMainHandStack())));
@@ -223,7 +215,6 @@ public class MagDriveTwistClient implements ClientModInitializer {
 	private static void reset() {
 		ClientCube.clear();
 		TwistFx.clear();
-		CubeHud.clear();
 		combo = 0;
 		nextTwist = 0;
 		lastTwist = -1000f;

@@ -37,7 +37,7 @@ public class ShotRunner implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		// SHOTS=cube 면 큐브, deck 이면 카드 덱, chip 이면 트릭 칩과 연계, 아니면 요요를 찍는다
+		// SHOTS=cube 면 큐브, deck 이면 카드 덱, chip 이면 트릭 칩과 연계, yoyo 면 요요, 아니면 발리송을 찍는다
 		String what = System.getenv("SHOTS");
 		if ("cube".equals(what)) {
 			write();
@@ -45,8 +45,10 @@ public class ShotRunner implements ClientModInitializer {
 			DeckShots.write(this);
 		} else if ("chip".equals(what)) {
 			ChipShots.write(this);
-		} else {
+		} else if ("yoyo".equals(what)) {
 			YoyoShots.write(this);
+		} else {
+			BalisongShots.write(this);
 		}
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}

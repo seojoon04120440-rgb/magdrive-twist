@@ -1,6 +1,7 @@
 package com.magdrive_twist.client.render;
 
 import com.cardistry_deck.CardistryDeckMod;
+import com.flipping_balisong.BalisongMod;
 import com.magdrive_twist.MagDriveTwistMod;
 import com.trick_chip.TrickChipMod;
 import com.trick_yoyo.TrickYoyoMod;
@@ -19,6 +20,7 @@ public final class GamePainter implements Painter {
 	private static final Identifier CHIP_FAR = TrickChipMod.id("textures/entity/chips_far.png"), HOLO = TrickChipMod.id("textures/entity/holo.png");
 	public static final Identifier YOYO = TrickYoyoMod.id("textures/entity/yoyo.png");
 	private static final Identifier YOYO_FAR = TrickYoyoMod.id("textures/entity/yoyo_far.png");
+	private static final Identifier BALISONG = BalisongMod.id("textures/entity/balisong.png"), BALISONG_FAR = BalisongMod.id("textures/entity/balisong_far.png");
 	private final VertexConsumerProvider consumers;
 	private final int light, overlay;
 	private final Identifier skin;
@@ -59,6 +61,8 @@ public final class GamePainter implements Painter {
 			case CHIP_FAR -> RenderLayer.getEntityCutout(CHIP_FAR);
 			case YOYO -> RenderLayer.getEntityCutout(YOYO);
 			case YOYO_FAR -> RenderLayer.getEntityCutout(YOYO_FAR);
+			case BALISONG -> RenderLayer.getEntityCutout(BALISONG);
+			case BALISONG_FAR -> RenderLayer.getEntityCutout(BALISONG_FAR);
 			case HOLO -> RenderLayer.getEyes(HOLO);
 		};
 	}
