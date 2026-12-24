@@ -135,7 +135,7 @@ public final class ShowFx {
 	}
 
 	/** 내가 하는 중에 움직이려 하면 그만둔다. */
-	static boolean restless(ClientPlayerEntity player) {
+	public static boolean restless(ClientPlayerEntity player) {
 		Run run = of(player);
 		return run != null && run.time() > 8 && (player.input.movementForward != 0 || player.input.movementSideways != 0 || player.input.jumping);
 	}
