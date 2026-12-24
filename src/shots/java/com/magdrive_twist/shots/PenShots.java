@@ -213,7 +213,7 @@ final class PenShots {
 	}
 
 	/** 크리에이티브 화면을 우리 탭으로 넘긴다. */
-	private static void tab(MinecraftClient c) {
+	static void tab(MinecraftClient c) {
 		ItemGroup group = Registries.ITEM_GROUP.get(ModItemGroups.MAIN);
 		if (c.currentScreen instanceof CreativeInventoryScreen screen) {
 			try {

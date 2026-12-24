@@ -139,6 +139,12 @@ public final class GamePainter implements Painter {
 				power = Math.min(1.1f, power * finish.gloss + 0.05f);
 			} else {
 				tint = multiply(tint, finish.tint);
+				if (texture != Texture.HOLO) {
+					// 무늬 위로 금속빛 한 겹
+					put(mesh, m, texture, tint, power);
+					put(mesh, m, Texture.GLOSS, finish.sheen, finish.metal);
+					return;
+				}
 			}
 		}
 		put(mesh, m, texture, tint, power);

@@ -1,6 +1,6 @@
 # MagDrive Twist (Fabric 1.20.1)
 
-스피드큐브, 플레잉 카드, 카지노 칩, 요요, 발리송, 펜으로 싸우는 무기 모드. 무기 여섯 개가 jar 하나에 들어 있다. 받는 곳: [Releases](https://github.com/seojoon04120440-rgb/magdrive-twist/releases)
+스피드큐브, 플레잉 카드, 카지노 칩, 요요, 발리송, 펜으로 싸우고 버려진 카지노의 보스를 잡는 모드. 전부 jar 하나에 들어 있다. 받는 곳: [Releases](https://github.com/seojoon04120440-rgb/magdrive-twist/releases)
 
 - 조작과 조합법: `RELEASE_NOTES.md`
 - 밸런스 숫자: `src/main/java/com/magdrive_twist/TwistConfig.java`, 튜닝 → 수치 식: `item/TuningStats.java`
@@ -47,6 +47,13 @@
 - 숫자는 전부 `PenConfig`, 서버 진행은 `combat/PenSpinCombatHandler`(회전수·연타·캐치 & 윕·블링크·연계)
 - 손가락 대본은 `client/anim/Spin`(엔진)과 `Spins`(동작), 팔과 몸은 `PenMotions`, 모델은 `client/render/PenMesh`(인치 단위 선반 깎기)
 - 미리보기: `tools/preview.sh PreviewPen out.png`, `PreviewPenHands out.png [attack]`, `PreviewPenBody`, 그림 생성: `tools/gen_pen.py`
+
+## 버려진 카지노 (`com.trick_casino`)
+- 장비: `gear/` — `Affix`(옵션과 범위), `GearRarity`(등급별 옵션 수와 확률), `GearInventory`(플레이어에 붙은 두 칸), `GearEffects`(`Magnetics.strike` 와 `MomentumCore` 가 부른다)
+- 몹: `entity/` — 공통 몸체 `CasinoMob` 은 번호 붙은 동작 하나씩을 하고, 자석에 잡히면 그 동작을 놓친다. 보스 `DealerEntity` 의 시간표는 `boss/DealerMove` 하나이고 서버 판정과 화면 동작이 함께 쓴다
+- 바닥 예고: `boss/Mark`, `boss/Marks`(서버), `client/fx/CasinoFx`(화면)
+- 모델: `client/render/Sculpt` 로 빚은 `SoldierDrawer`, `GolemDrawer`, `DiceDrawer`, `DealerDrawer`, `TableDrawer`, `GearDrawer`. 재질은 `tools/gen_casino.py`
+- 건물과 월드젠은 `tools/gen_casino_world.py`, 전리품·이름·아이콘은 `tools/gen_casino_data.py`, 음악은 `tools/gen_music.py`
 
 ## 화면 표시
 - HUD 는 없다. 충전과 준비 완료는 `com.magdrive_twist.client.WeaponSense` 가 빛, 소리, 손떨림으로 알린다

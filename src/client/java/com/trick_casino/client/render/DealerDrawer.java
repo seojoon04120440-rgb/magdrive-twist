@@ -135,7 +135,7 @@ public final class DealerDrawer {
 				.loft(GOLD, 36, 2.1f, r(.138f, .160f, .180f, .003f, 0), r(.139f, .1645f, .1845f, .003f, 0), r(.149f, .1635f, .1835f, .004f, 0), r(.150f, .158f, .178f, .004f, 0))
 				.loft(VISOR, 36, 2f, -86, 86, false, r(.132f, .155f, .172f, .0f, 0), r(.112f, .205f, .275f, -.006f, 0), r(.090f, .228f, .325f, -.010f, 0), r(.087f, .231f, .331f, -.010f, 0), r(.092f, .231f, .331f, -.010f, 0), r(.118f, .205f, .275f, -.006f, 0), r(.140f, .155f, .172f, .0f, 0))
 				// 뒤로 묶은 머리와 붉은 리본
-				.tube(HAIR, 12, .040f, .008f, false, new float[] {0, .02f, .16f}, new float[] {0, -.03f, .215f}, new float[] {0, -.16f, .225f}, new float[] {.01f, -.30f, .19f}, new float[] {.02f, -.40f, .205f}).reset().move(0, .0f, .19f).ball(VELVET, .045f, .022f, .030f, 14, false)
+				.tube(HAIR, 12, .040f, .008f, false, new float[] {0, .02f, .16f}, new float[] {0, -.03f, .215f}, new float[] {0, -.13f, .245f}, new float[] {.01f, -.22f, .250f}, new float[] {.02f, -.29f, .285f}).reset().move(0, .0f, .19f).ball(VELVET, .045f, .022f, .030f, 14, false)
 				.reset().move(-.0535f, .0405f, -.1755f).turn(0, -18, 0).plateLit(suit(0), .0135f, .003f).reset().move(.0535f, .0405f, -.1755f).turn(0, 18, 0).plateLit(suit(2), .0125f, .003f).done();
 
 		upper = new Sculpt().loft(SHIRT, 22, 2f, r(-ARM - .02f, .052f, .052f, 0, 0), r(-ARM + .05f, .062f, .062f, 0, 0), r(-.26f, .066f, .066f, 0, 0), r(-.12f, .080f, .080f, 0, 0), r(-.02f, .086f, .084f, 0, 0), r(.05f, .062f, .062f, 0, 0), r(.075f, 0, 0, 0, 0))
@@ -195,7 +195,7 @@ public final class DealerDrawer {
 		Matrix4f neck = new Matrix4f(body).translate(0, .93f + .15f, -.012f).rotateY(rad(p[TWIST] * .85f - look - p[YAW])).rotateX(rad(-nod - p[NOD] + p[LEAN] * .45f)).rotateZ(rad(p[TILT]));
 		head.draw(painter, neck, fine, tint, eyes, power);
 		float sway = 6 * (float) Math.sin(time * .08f);
-		Matrix4f skirt = new Matrix4f(body).translate(0, .10f, .142f).rotateX(rad(p[LEAN] * .72f - 7 - Math.abs(p[TWIST]) * .10f + sway * .3f)).rotateZ(rad(p[TWIST] * .10f + sway * .4f));
+		Matrix4f skirt = new Matrix4f(body).translate(0, .10f, .142f + .0011f * Math.max(0, p[LEAN])).rotateX(rad(p[LEAN] * .72f - 7 - Math.abs(p[TWIST]) * .10f + sway * .3f)).rotateZ(rad(p[TWIST] * .10f + sway * .4f));
 		tail.draw(painter, skirt, fine, tint, 0, 0);
 		Matrix4f back = new Matrix4f(base).invert().mul(body);
 		for (int side = 0; side < 2; side++) {

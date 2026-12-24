@@ -122,8 +122,10 @@ public final class CasinoRenderers {
 			float fuse = mob.action() == DiceBombEntity.FUSE ? mob.actionTime(delta) / DiceBombEntity.FUSE_TICKS : 0f;
 			// 끝이 다가올수록 빠르게 깜빡이며 부푼다
 			float beat = fuse <= 0 ? 0 : 0.5f - 0.5f * (float) Math.cos(fuse * fuse * 34), swell = 1f + 0.16f * fuse * fuse + 0.05f * beat;
-			m.translate(0, DiceDrawer.HALF * swell, 0).scale(swell).rotate(new org.joml.Quaternionf(mob.lastRoll).slerp(mob.roll, delta));
-			DiceDrawer.draw(painter, m, fuse, fuse * (0.35f + 0.65f * beat), fine, 0xFFFFFF);
+			m.translate(0, DiceDrawer.HALF * swell, 0).scale(swell);
+			Matrix4f up = new Matrix4f(m);
+			m.rotate(new org.joml.Quaternionf(mob.lastRoll).slerp(mob.roll, delta));
+			DiceDrawer.draw(painter, m, up, fuse, fuse * (0.35f + 0.65f * beat), fine, 0xFFFFFF);
 		}
 	}
 

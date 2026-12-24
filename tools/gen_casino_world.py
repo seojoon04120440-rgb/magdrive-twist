@@ -145,6 +145,8 @@ def build(seed):
             b = 'polished_blackstone' if d > 11.4 else 'waxed_cut_copper' if d > 10.4 else ('red_concrete' if int(a / 15) % 2 else 'black_concrete') if d > 5.6 else 'waxed_exposed_cut_copper' if d > 4.6 else 'dark_oak_planks' if d > 1.5 else 'chiseled_polished_blackstone'
             if 5.6 < d <= 10.4 and a < 15: b = 'green_concrete'
             put(x, 0, z, b)
+    for k in range(12):   # 원판 둘레의 전구
+        a = math.radians(k * 30 + 15); put(round(mx + 12.3 * math.cos(a)), 0, round(mz + 11.0 * math.sin(a)) if abs(11.0 * math.sin(a)) < 10.6 else mz + int(math.copysign(10, math.sin(a))), 'ochre_froglight', axis='y')
     put(mx, 1, mz, 'trick_casino:dealer_table', {'id': 'trick_casino:dealer_table'})
     for x, z in ((3, 41), (33, 41), (3, 58), (33, 58)):
         box(x, 1, z, x, 6, z, 'quartz_pillar', axis='y'); put(x, 7, z, 'pearlescent_froglight', axis='y')
@@ -155,7 +157,7 @@ def build(seed):
         put(x, 9, D - 2, trim())
     for x in range(9, 28): put(x, 1, D - 3, 'dark_oak_slab', type='bottom', waterlogged='false')
     chest(10, 1, D - 4, 'casino_vault', 'north'); chest(26, 1, D - 4, 'casino_vault', 'north')
-    for x, z in ((8, 45), (28, 45), (8, 55), (28, 55), (18, 42), (18, 58)):
+    for x, z in ((8, 45), (28, 45), (8, 55), (28, 55), (18, 42), (18, 58), (13, 50), (23, 50), (13, 43), (23, 43), (13, 57), (23, 57)):
         box(x, 9, z, x, TOP + 2, z, 'chain', axis='y', waterlogged='false'); put(x, 8, z, 'lantern', hanging='true', waterlogged='false')
     # ---- 세월: 무너진 지붕, 거미줄, 덩굴, 이끼
     for _ in range(4):

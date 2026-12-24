@@ -53,7 +53,7 @@ public final class GolemDrawer {
 		if (eyes == null) {
 			float[][] slant = {{-.9f, .55f}, {.9f, .15f}, {.75f, -.55f}, {-.55f, -.5f}}, mirror = {{.9f, .55f}, {-.9f, .15f}, {-.75f, -.55f}, {.55f, -.5f}};
 			eyes = new Sculpt();
-			eyes.move(.125f, .04f, 0).plateLit(mirror, .085f, .02f).reset().move(-.125f, .04f, 0).plateLit(slant, .085f, .02f).done();
+			eyes.move(.125f, .04f, 0).plateLit(mirror, .095f, .026f).reset().move(-.125f, .04f, 0).plateLit(slant, .095f, .026f).done();
 		}
 		float hip = .62f, chest = 1.52f, wob = .012f + .035f * crack;
 		Matrix4f body = new Matrix4f(base).translate(0, p[Y], p[Z]).translate(0, hip, 0).rotateY(rad(-p[TWIST])).rotateX(rad(-p[LEAN])).rotateZ(rad(p[ROLL])).translate(0, -hip, 0);
@@ -71,7 +71,7 @@ public final class GolemDrawer {
 		// 머리: 세워 끼운 칩 하나에 빛나는 눈
 		Matrix4f head = new Matrix4f(body).translate(0, y + .24f, -.10f).rotateY(rad(p[TWIST] * .8f - look)).rotateX(rad(-nod - p[NOD]));
 		ChipDrawer.draw(painter, new Matrix4f(head).rotateY((float) Math.PI).scale(.31f, .31f, .62f), Math.floorMod(seed, 6), fine, eyeGlow * .2f);
-		eyes.draw(painter, new Matrix4f(head).translate(0, 0, -.078f), fine, 0xFFFFFF, 0xFFD24A, Math.max(.2f, eyeGlow));
+		eyes.draw(painter, new Matrix4f(head).translate(0, 0, -.078f), fine, 0xFFFFFF, Math.floorMod(seed, 6) == 1 ? 0xFFD24A : 0xFF4A24, Math.max(.2f, eyeGlow));
 		Matrix4f back = new Matrix4f(base).invert().mul(body);
 		for (int side = 0; side < 2; side++) {
 			float sx = side == 0 ? 1 : -1;

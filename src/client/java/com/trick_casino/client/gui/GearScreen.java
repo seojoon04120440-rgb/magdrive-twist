@@ -51,7 +51,10 @@ public class GearScreen extends HandledScreen<GearScreenHandler> {
 			if (gear) {
 				Shapes2D.panel(context, x + slot.x - 3, y + slot.y - 3, 22, 22, 5, GOLD, 0xFF9A7430);
 			}
-			Shapes2D.panel(context, x + slot.x - 1, y + slot.y - 1, 18, 18, 3, 0xFF082016, 0xFF0E3524);
+			if (!gear) {
+				Shapes2D.panel(context, x + slot.x - 0.5f, y + slot.y - 0.5f, 17, 17, 3, 0xFF2F8A60, 0xFF3FA474);
+			}
+			Shapes2D.panel(context, x + slot.x, y + slot.y, 16, 16, 2.5f, 0xFF06180F, 0xFF0B2A1B);
 		}
 		Shapes2D.end();
 		if (client != null && client.player != null) {

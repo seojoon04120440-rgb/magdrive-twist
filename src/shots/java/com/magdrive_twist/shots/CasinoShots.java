@@ -14,13 +14,11 @@ import com.trick_casino.gear.GearInventory;
 import com.trick_casino.gear.GearRarity;
 import com.trick_casino.network.CasinoPackets;
 import com.trick_casino.registry.CasinoItems;
-import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
 import net.minecraft.util.math.Vec3d;
 
 /** 카지노를 찍는 순서: 몹 세 종, 딜러의 기술, 장비, 건물. */
@@ -74,7 +72,7 @@ final class CasinoShots {
 
 	static void write(ShotRunner r) {
 		r.at(20, c -> {
-			for (String s : new String[] {"time set 3000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "gamerule doMobLoot false", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true"}) {
+			for (String s : new String[] {"time set 3000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "advancement grant @s everything", "gamerule doMobLoot false", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true"}) {
 				command(c, s);
 			}
 			go(c, 0.5, -60, 0.5, 0, 6);
@@ -179,7 +177,7 @@ final class CasinoShots {
 		});
 		r.at(1376, c -> shot(c, "22_screen"));
 		r.at(1380, c -> c.setScreen(new CreativeInventoryScreen(c.player, c.player.networkHandler.getEnabledFeatures(), true)));
-		r.at(1390, CasinoShots::tab);
+		r.at(1390, PenShots::tab);
 		r.at(1402, c -> shot(c, "23_tab"));
 		r.at(1406, c -> c.setScreen(null));
 		// 테이블과 떨어진 물건
@@ -192,8 +190,21 @@ final class CasinoShots {
 			}
 		});
 		r.at(1440, c -> shot(c, "24_table"));
+		// 덧칠한 무기 다섯
+		r.at(1441, c -> {
+			command(c, "kill @e[type=item]");
+			command(c, "setblock 0 -60 3 air");
+			String[] items = {"magdrive_twist:magdrive_cube", "cardistry_deck:cardistry_deck", "trick_chip:trick_chip", "trick_yoyo:trick_yoyo", "flipping_balisong:flipping_balisong", "trick_pen:trick_pen"};
+			command(c, "item replace entity @s weapon.mainhand with air");
+			for (int i = 0; i < items.length; i++) {
+				for (int f = 1; f <= 2; f++) {
+					command(c, "summon item " + (-1.5 + i * 0.8) + " -59.6 " + (2.4 + f * 0.9) + " {Item:{id:\"" + items[i] + "\",Count:1b,tag:{Finish:" + f + "}},PickupDelay:32767}");
+				}
+			}
+		});
+		r.at(1466, c -> shot(c, "24b_finishes"));
 		// 건물
-		r.at(1450, c -> {
+		r.at(1470, c -> {
 			command(c, "setblock 0 -60 3 air");
 			command(c, "kill @e[type=item]");
 			command(c, "forceload add 90 90 140 170");
@@ -228,21 +239,5 @@ final class CasinoShots {
 			c.options.hudHidden = false;
 		});
 		r.at(1800, MinecraftClient::scheduleStop);
-	}
-
-	private static void tab(MinecraftClient c) {
-		try {
-			if (c.currentScreen instanceof CreativeInventoryScreen screen) {
-				for (int page = 0; page < 4; page++) {
-					var group = Registries.ITEM_GROUP.get(com.cardistry_deck.registry.ModItemGroups.MAIN);
-					var set = List.of(CreativeInventoryScreen.class.getDeclaredMethods()).stream().filter(m -> m.getParameterCount() == 1 && m.getParameterTypes()[0] == net.minecraft.item.ItemGroup.class && m.getReturnType() == void.class).findFirst().orElseThrow();
-					set.setAccessible(true);
-					set.invoke(screen, group);
-					break;
-				}
-			}
-		} catch (ReflectiveOperationException e) {
-			throw new RuntimeException(e);
-		}
 	}
 }

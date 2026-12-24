@@ -165,7 +165,7 @@ public class CasinoGameTest implements FabricGameTest {
 		});
 		// 찌르기 직전에 자석에 잡히면 헛손질이 된다
 		context.runAtTick(SETTLED + 8, () -> Magnetics.lock(player, soldier, 30));
-		context.runAtTick(SETTLED + 34, () -> check(context, player, player.getHealth() == player.getMaxHealth() && soldier.action() == 0, "a held soldier should not hurt"));
+		context.runAtTick(SETTLED + 34, () -> check(context, player, player.getHealth() == player.getMaxHealth() && soldier.action() == 0, "a held soldier should not hurt: health " + player.getHealth() + "/" + player.getMaxHealth() + " action " + soldier.action() + " locked " + Magnetics.isLocked(soldier) + " hurt by " + player.getRecentDamageSource()));
 		context.runAtTick(SETTLED + 130, () -> {
 			check(context, player, player.getHealth() < player.getMaxHealth(), "a free soldier should hurt");
 			finish(context, player);

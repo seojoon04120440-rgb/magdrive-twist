@@ -41,7 +41,9 @@ import net.minecraft.world.World;
 /** 보스 딜러. 카드 → 칩 → 올인(발리송과 큐브)의 세 판. 모든 기술은 바닥에 먼저 보인다. */
 public class DealerEntity extends CasinoMob {
 	private static final TrackedData<Byte> STATE = DataTracker.registerData(DealerEntity.class, TrackedDataHandlerRegistry.BYTE);
-	private static final float HEALTH = 420, HARD_HEALTH = 760, POISE = 95;
+	private static final float HEALTH = 600, HARD_HEALTH = 900, POISE = 160;
+	/** 여섯 무기는 연타가 빨라서, 한 판이 2분쯤 가도록 받는 피해를 줄인다. */
+	private static final float TAKEN = 0.6f, HARD_TAKEN = 0.55f;
 	private final ServerBossBar bar = new ServerBossBar(Text.translatable("entity.trick_casino.dealer"), BossBar.Color.BLUE, BossBar.Style.NOTCHED_6);
 	private DealerMove last = DealerMove.NONE;
 	private int chain, alone, steady;
@@ -133,6 +135,7 @@ public class DealerEntity extends CasinoMob {
 			if (move == DealerMove.BOW || move == DealerMove.SHIFT || !(source.getAttacker() instanceof PlayerEntity)) {
 				return false;
 			}
+			amount *= hard() ? HARD_TAKEN : TAKEN;
 			if (move == DealerMove.STAGGER) {
 				amount *= 1.4f;
 			}
@@ -142,7 +145,7 @@ public class DealerEntity extends CasinoMob {
 		}
 		boolean hurt = super.damage(source, amount);
 		if (hurt && isAlive()) {
-			shaken(Math.min(amount, 12f) * 0.55f);
+			shaken(Math.min(amount, 8f) * 0.9f);
 		}
 		return hurt;
 	}
