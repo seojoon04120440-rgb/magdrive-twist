@@ -1,5 +1,6 @@
 package com.trick_pen.client;
 
+import com.magdrive_twist.client.render.GamePainter;
 import com.magdrive_twist.client.ClientCube;
 import com.magdrive_twist.client.ClientMomentum;
 import com.magdrive_twist.client.MagDriveTwistClient;
@@ -46,7 +47,7 @@ public class PenClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.TRICK_PEN, new PenItemRenderer());
+		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.TRICK_PEN, GamePainter.finished(new PenItemRenderer()));
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof PlayerEntityRenderer player) {
 				helper.register(new PenFeature(player));

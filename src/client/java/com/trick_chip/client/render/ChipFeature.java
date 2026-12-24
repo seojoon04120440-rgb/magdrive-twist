@@ -39,7 +39,7 @@ public final class ChipFeature extends FeatureRenderer<AbstractClientPlayerEntit
 		base.mul(chip.solver.scene);
 		CardPose pose = chip.body();
 		boolean fine = player.squaredDistanceTo(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 6;
-		GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
+		GamePainter painter = GamePainter.held(player, consumers, light, OverlayTexture.DEFAULT_UV, null);
 		float glow = pose.get(CardPose.GLOW);
 		if (pose.get(CardPose.RIGHT_OUT) < 0.95f) {
 			ChipHands.chips(painter, new Matrix4f(base).mul(chip.solver.rightHand), pose, 0, chip.skin, chip.beat(), glow, fine);

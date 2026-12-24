@@ -107,7 +107,8 @@ public class PenGameTest implements FabricGameTest {
 		combat.updateEntries(display);
 		List<Item> shown = main.getDisplayStacks().stream().map(ItemStack::getItem).toList();
 		List<String> names = shown.stream().map(item -> Registries.ITEM.getId(item).getPath()).toList();
-		context.assertTrue(names.equals(List.of("magdrive_cube", "cardistry_deck", "trick_chip", "trick_yoyo", "flipping_balisong", "trick_pen")), "wrong order: " + names);
+		context.assertTrue(names.size() > 6 && names.subList(0, 6).equals(List.of("magdrive_cube", "cardistry_deck", "trick_chip", "trick_yoyo", "flipping_balisong", "trick_pen")), "wrong order: " + names);
+		context.assertTrue(shown.stream().skip(6).allMatch(item -> Registries.ITEM.getId(item).getNamespace().equals("trick_casino")), "only casino things should follow the six weapons: " + names);
 		context.assertTrue(combat.getDisplayStacks().stream().noneMatch(stack -> shown.contains(stack.getItem())), "nothing should be left in the combat tab");
 		context.assertTrue(Registries.ITEM_GROUP.stream().filter(group -> Registries.ITEM_GROUP.getId(group).getNamespace().matches("magdrive_twist|cardistry_deck|trick_.*|flipping_balisong")).count() == 1, "there should be only one tab");
 		context.complete();

@@ -1,0 +1,386 @@
+package com.trick_casino.client.fx;
+
+import com.cardistry_deck.client.fx.CardFx;
+import com.cardistry_deck.client.render.CardMesh;
+import com.cardistry_deck.client.render.DeckDrawer;
+import com.magdrive_twist.client.ClientCube;
+import com.magdrive_twist.client.fx.FxLayers;
+import com.magdrive_twist.client.fx.Glow;
+import com.magdrive_twist.client.fx.ScreenShake;
+import com.magdrive_twist.client.render.GamePainter;
+import com.trick_casino.boss.Mark;
+import com.trick_casino.client.render.GearDrawer;
+import com.trick_casino.network.CasinoPackets.Fx;
+import com.trick_casino.registry.CasinoSounds;
+import com.trick_chip.client.fx.ChipFx;
+import com.trick_chip.client.render.ChipDrawer;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.world.ClientWorld;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/** 바닥 예고와 그 끝에 떨어지는 것들. 예고는 부드럽게 번지는 색면이고, 안쪽에서 차오르다 가장자리에 닿는 순간 맞는다. */
+public final class CasinoFx {
+	private static final int RED = 0xE8303A, GOLD = 0xFFB52E;
+	private static final int[] STICKERS = {0xE02030, 0xFF8A1E, 0xFFD21E, 0x1FA14A, 0x1F62D8, 0xF4F4F4};
+	/** 떨어진 카드와 칩이 박혀 있는 시간. */
+	private static final float STAY = 16f;
+	private static final Random RANDOM = Random.create();
+	private static final List<Live> MARKS = new ArrayList<>();
+	private static final List<Chip> CHIPS = new ArrayList<>();
+	private static final CardMesh CARDS = new CardMesh();
+
+	private static final class Live {
+		int id;
+		Mark mark;
+		float born;
+		boolean landed;
+	}
+
+	private static final class Chip {
+		Vec3d pos, prev, velocity;
+		float turn, lastTurn, spin, size;
+		int skin, age, life;
+	}
+
+	private CasinoFx() {
+	}
+
+	public static void clear() {
+		MARKS.clear();
+		CHIPS.clear();
+	}
+
+	/** 크기 0 인 표시는 취소다. */
+	public static void mark(int id, Mark mark) {
+		if (mark.size() <= 0) {
+			MARKS.removeIf(live -> live.id == id && !live.landed);
+			return;
+		}
+		Live live = new Live();
+		live.id = id;
+		live.mark = mark;
+		live.born = ClientCube.now();
+		MARKS.add(live);
+	}
+
+	private static float near(Vec3d at, float range) {
+		MinecraftClient client = MinecraftClient.getInstance();
+		return client.player == null ? 0 : Math.max(0f, 1f - (float) client.player.getPos().distanceTo(at) / range);
+	}
+
+	public static void play(Fx fx, Vec3d at, float a, float b) {
+		ClientWorld world = MinecraftClient.getInstance().world;
+		if (world == null) {
+			return;
+		}
+		switch (fx) {
+			case CRIT -> {
+				ChipFx.impact(at, 0xFF4A3A, 1.3f);
+				ChipFx.sparks(at, 9, 0.34f, 0xFFD27A);
+				world.playSound(at.x, at.y, at.z, CasinoSounds.CRIT, SoundCategory.PLAYERS, 0.8f, 0.95f + RANDOM.nextFloat() * 0.1f, false);
+			}
+			case FAN -> CardFx.puff(at, 2, 6);
+			case CARDS -> CardFx.puff(at, MathHelper.clamp(Math.round(b), 0, 5), Math.round(a));
+			case CHIPS -> spill(at, Math.round(a));
+			case DICE -> {
+				world.addParticle(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 0, 0, 0);
+				for (int i = 0; i < 14; i++) {
+					world.addParticle(i % 2 == 0 ? ParticleTypes.LARGE_SMOKE : ParticleTypes.FLAME, at.x, at.y, at.z, RANDOM.nextGaussian() * 0.12, 0.05 + RANDOM.nextFloat() * 0.18, RANDOM.nextGaussian() * 0.12);
+				}
+				ChipFx.sparks(at, 26, 0.55f, 0xFF6A3A);
+				ChipFx.flash(at, 0xFF5A2A, 1.2f + 0.14f * a);
+				ScreenShake.add(1.0f * near(at, 12));
+			}
+			case PHASE -> {
+				int color = a >= 2.5f ? RED : GOLD;
+				CardFx.puff(at.add(0, 1.4, 0), 4, 60);
+				spill(at.add(0, 1.4, 0), a >= 1.5f ? 24 : 0);
+				ChipFx.sparks(at.add(0, 1.6, 0), 40, 0.7f, color);
+				bloom(at, 7.5f, color, 16f);
+				ScreenShake.add(1.4f * near(at, 26));
+			}
+			case BREAK -> {
+				ChipFx.sparks(at, 34, 0.5f, 0xFFF4E2);
+				ChipFx.flash(at, 0xFFF4E2, 1.8f);
+				CardFx.puff(at, 4, 18);
+				ScreenShake.add(0.9f * near(at, 18));
+			}
+			case INVITE -> {
+				CardFx.puff(at.add(0, 0.2, 0), 4, 22);
+				ChipFx.sparks(at.add(0, 0.2, 0), 16, 0.3f, GOLD);
+			}
+			case REROLL -> ChipFx.sparks(at, 22, 0.32f, GearDrawer.GLOW[MathHelper.clamp(Math.round(a), 0, 3)]);
+			case DASH -> streak(at, a, b);
+		}
+	}
+
+	/** 바닥에 번지는 빛. */
+	private static void bloom(Vec3d at, float radius, int color, float life) {
+		ChipFx.add(life, (g, camera, age) -> {
+			float t = age / life, r = radius * ChipFx.ease(t), fade = (1 - t) * (1 - t);
+			disc(g, ChipFx.relative(at.add(0, 0.07, 0), camera), 0, 360, 0, r, color, 0.55f * fade, 0f);
+		});
+	}
+
+	/** 돌진이 지나간 자리: 가는 칼빛 세 줄. */
+	private static void streak(Vec3d at, float yaw, float length) {
+		Vec3d dir = Vec3d.fromPolar(0, yaw), side = new Vec3d(-dir.z, 0, dir.x);
+		for (int i = -1; i <= 1; i++) {
+			Vec3d from = at.add(side.multiply(i * 0.55)).add(0, i * 0.35, 0), to = from.add(dir.multiply(length));
+			float late = Math.abs(i) * 1.5f;
+			ChipFx.add(10f, (g, camera, age) -> {
+				float t = (age - late) / 8f;
+				if (t < 0 || t > 1) {
+					return;
+				}
+				Vector3f a = ChipFx.relative(from.lerp(to, Math.max(0, t * 1.6f - 0.6f)), camera), b = ChipFx.relative(from.lerp(to, Math.min(1, t * 2.4f)), camera);
+				g.ribbon(a, b, 0.20f * (1 - t), RED, 0f, 0.9f * (1 - t));
+				g.ribbon(a, b, 0.06f * (1 - t), 0xFFF2E6, 0f, 1f - t);
+			});
+		}
+	}
+
+	private static void spill(Vec3d at, int count) {
+		for (int i = 0; i < count && CHIPS.size() < 160; i++) {
+			Chip c = new Chip();
+			c.pos = c.prev = at.add(RANDOM.nextGaussian() * 0.35, RANDOM.nextGaussian() * 0.5, RANDOM.nextGaussian() * 0.35);
+			c.velocity = new Vec3d(RANDOM.nextGaussian() * 0.13, 0.12 + RANDOM.nextFloat() * 0.22, RANDOM.nextGaussian() * 0.13);
+			c.turn = c.lastTurn = RANDOM.nextFloat() * 6;
+			c.spin = 0.3f + RANDOM.nextFloat() * 0.5f;
+			c.size = 0.13f + RANDOM.nextFloat() * 0.09f;
+			c.skin = RANDOM.nextInt(6);
+			c.life = 46 + RANDOM.nextInt(30);
+			CHIPS.add(c);
+		}
+	}
+
+	// ---- 진행 -------------------------------------------------------------------
+
+	public static void tick(ClientWorld world) {
+		float now = ClientCube.now();
+		MARKS.removeIf(live -> now - live.born > live.mark.ticks() + STAY + 6 || now < live.born - 50);
+		for (Live live : MARKS) {
+			if (!live.landed && now - live.born >= live.mark.ticks()) {
+				live.landed = true;
+				land(world, live.mark);
+			}
+		}
+		CHIPS.removeIf(c -> ++c.age > c.life);
+		for (Chip c : CHIPS) {
+			c.prev = c.pos;
+			c.lastTurn = c.turn;
+			c.velocity = c.velocity.multiply(0.98).add(0, -0.035, 0);
+			Vec3d next = c.pos.add(c.velocity);
+			BlockPos under = BlockPos.ofFloored(next);
+			var shape = world.getBlockState(under).getCollisionShape(world, under);
+			if (!shape.isEmpty() && next.y < under.getY() + shape.getMax(net.minecraft.util.math.Direction.Axis.Y) && c.velocity.y < 0) {
+				// 납작하게 튀다가 눕는다
+				c.velocity = new Vec3d(c.velocity.x * 0.6, Math.abs(c.velocity.y) < 0.09 ? 0 : -c.velocity.y * 0.38, c.velocity.z * 0.6);
+				c.spin *= 0.55f;
+				next = new Vec3d(next.x, under.getY() + shape.getMax(net.minecraft.util.math.Direction.Axis.Y) + 0.02, next.z);
+				if (c.spin < 0.06f) {
+					c.turn += MathHelper.wrapDegrees((float) Math.toDegrees(-c.turn) * 1f) * 0.004f;
+				}
+			}
+			c.pos = next;
+			c.turn += c.spin;
+		}
+	}
+
+	private static void land(ClientWorld world, Mark m) {
+		Vec3d at = m.at();
+		switch (m.look()) {
+			case CARD -> {
+				ChipFx.sparks(at.add(0, 0.2, 0), 10, 0.32f, 0xFFD27A);
+				ScreenShake.add(0.25f * near(at, 8));
+			}
+			case CHIP -> {
+				dust(world, at, m.size(), 26);
+				ChipFx.sparks(at.add(0, 0.3, 0), 24, 0.6f, GOLD);
+				bloom(at, m.size() * 1.35f, GOLD, 9f);
+				spill(at.add(0, 0.5, 0), 6);
+				ScreenShake.add(1.3f * near(at, 16));
+			}
+			case SLAM -> {
+				dust(world, at, m.size(), 22);
+				bloom(at, m.size() * 1.2f, 0xFF9A3A, 8f);
+				ScreenShake.add(0.9f * near(at, 12));
+			}
+			case CUBE -> ScreenShake.add(0.5f * near(at, 14));
+			case BLADE -> {
+				if (m.shape() == Mark.Shape.CONE) {
+					sweep(m);
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** 부채꼴을 훑는 칼빛. */
+	private static void sweep(Mark m) {
+		ChipFx.add(8f, (g, camera, age) -> {
+			float t = age / 8f, head = Math.min(1f, t * 2.2f), tail = Math.max(0f, t * 1.7f - 0.7f), fade = 1 - t;
+			Vector3f c = ChipFx.relative(m.at().add(0, 1.1, 0), camera), last = null;
+			for (int i = 0; i <= 16; i++) {
+				float k = tail + (head - tail) * i / 16f;
+				Vec3d dir = Vec3d.fromPolar(0, m.yaw() - m.wide() + 2 * m.wide() * k);
+				Vector3f p = new Vector3f(c).add((float) dir.x * m.size() * 0.82f, 0.35f * (k - 0.5f), (float) dir.z * m.size() * 0.82f);
+				if (last != null) {
+					g.ribbon(last, p, 0.30f * fade, RED, 0.7f * fade * (i - 1) / 16f, 0.7f * fade * i / 16f);
+					g.ribbon(last, p, 0.09f * fade, 0xFFF2E6, fade * (i - 1) / 16f, fade * i / 16f);
+				}
+				last = p;
+			}
+		});
+	}
+
+	private static void dust(ClientWorld world, Vec3d at, float radius, int count) {
+		for (int i = 0; i < count; i++) {
+			double a = Math.PI * 2 * i / count, r = radius * (0.5 + 0.5 * RANDOM.nextFloat());
+			world.addParticle(ParticleTypes.POOF, at.x + Math.cos(a) * r, at.y + 0.1, at.z + Math.sin(a) * r, Math.cos(a) * 0.12, 0.04, Math.sin(a) * 0.12);
+		}
+	}
+
+	// ---- 그리기 ------------------------------------------------------------------
+
+	/** 원판·부채꼴의 면. from~to = 각도(도, yaw 기준), 안쪽 r0 의 밝기 a0 에서 바깥 r1 의 a1 로 */
+	private static void disc(Glow g, Vector3f c, float from, float to, float r0, float r1, int color, float a0, float a1) {
+		int n = Math.max(6, Math.round((to - from) / 7.5f));
+		for (int i = 0; i < n; i++) {
+			Vector3f d0 = dir(from + (to - from) * i / n), d1 = dir(from + (to - from) * (i + 1) / n);
+			g.flat(new Vector3f(c).fma(r0, d0), new Vector3f(c).fma(r1, d0), new Vector3f(c).fma(r1, d1), new Vector3f(c).fma(r0, d1), color, a0, a1, a1, a0);
+		}
+	}
+
+	private static Vector3f dir(float yaw) {
+		float r = (float) Math.toRadians(yaw);
+		return new Vector3f(-(float) Math.sin(r), 0, (float) Math.cos(r));
+	}
+
+	private static void floor(Glow g, Live live, Vec3d camera, float age) {
+		Mark m = live.mark;
+		float t = age / m.ticks();
+		if (t < 0 || t > 1) {
+			return;
+		}
+		float in = Math.min(1f, age / 4f), fill = t * t * (3 - 2 * t), beat = 0.85f + 0.15f * (float) Math.sin(age * (0.5f + t));
+		int color = switch (m.look()) {
+			case CHIP -> GOLD;
+			case SLAM -> 0xFF7A2A;
+			case CUBE -> STICKERS[Math.floorMod(live.id / 2, 5)];
+			default -> RED;
+		};
+		float soft = (0.13f + 0.13f * t) * in * beat, hot = (0.30f + 0.28f * t) * in;
+		Vector3f c = ChipFx.relative(m.at().add(0, 0.055 + 0.004 * (live.id % 6), 0), camera);
+		if (m.shape() == Mark.Shape.LINE) {
+			Vector3f f = dir(m.yaw()), s = new Vector3f(f.z, 0, -f.x);
+			for (int side = -1; side <= 1; side += 2) {
+				Vector3f edge = new Vector3f(s).mul(m.wide() * side), out = new Vector3f(s).mul(m.wide() * 1.35f * side), end = new Vector3f(c).fma(m.size(), f), head = new Vector3f(c).fma(m.size() * fill, f);
+				g.flat(c, end, new Vector3f(end).add(edge), new Vector3f(c).add(edge), color, soft, soft * 0.7f, soft * 1.3f, soft * 1.3f);
+				g.flat(new Vector3f(c).add(edge), new Vector3f(end).add(edge), new Vector3f(end).add(out), new Vector3f(c).add(out), color, soft * 1.3f, soft * 1.3f, 0, 0);
+				// 앞으로 달려가는 빛
+				g.flat(c, head, new Vector3f(head).add(edge), new Vector3f(c).add(edge), color, hot * 0.15f, hot, hot * 0.8f, hot * 0.1f);
+			}
+			return;
+		}
+		float from = m.shape() == Mark.Shape.CONE ? m.yaw() - m.wide() : 0, to = m.shape() == Mark.Shape.CONE ? m.yaw() + m.wide() : 360;
+		disc(g, c, from, to, 0, m.size(), color, soft * 0.7f, soft * 1.5f);
+		disc(g, c, from, to, m.size(), m.size() * 1.10f, color, soft * 1.5f, 0);
+		float r = m.size() * fill;
+		disc(g, c, from, to, 0, r, color, hot * 0.25f, hot);
+		disc(g, c, from, to, r, Math.min(m.size() * 1.05f, r + 0.35f), color, hot, 0);
+	}
+
+	/** 큐브: 부채꼴 안의 바닥이 스티커 타일로 솟았다가 가라앉는다. */
+	private static void stickers(Glow g, Live live, Vec3d camera, float age) {
+		Mark m = live.mark;
+		float t = age / 9f;
+		if (t < 0 || t > 1) {
+			return;
+		}
+		float lift = (float) Math.sin(Math.PI * Math.min(1, t * 1.2f)) * 1.1f, fade = 1 - t * t;
+		int color = STICKERS[Math.floorMod(live.id / 2, 5)];
+		for (int i = 0; i < 5; i++) {
+			float r = 1.6f + i * 2.3f;
+			int n = 1 + i;
+			for (int k = 0; k < n; k++) {
+				float yaw = m.yaw() - m.wide() + 2 * m.wide() * (k + 0.5f) / n;
+				Vector3f f = dir(yaw), s = new Vector3f(f.z, 0, -f.x), c = ChipFx.relative(m.at().add(0, 0.1 + lift * (0.6 + 0.4 * ((i + k) % 2)), 0), camera).fma(r, f);
+				float tilt = lift * 0.5f * ((i + k) % 2 == 0 ? 1 : -1);
+				g.tile(c, new Vector3f(s).mul(0.95f), new Vector3f(f).mul(0.95f).add(0, tilt, 0), color, 0.9f * fade, 0.55f * fade);
+			}
+		}
+	}
+
+	public static void render(WorldRenderContext context) {
+		if (MARKS.isEmpty() && CHIPS.isEmpty() || context.world() == null) {
+			return;
+		}
+		VertexConsumerProvider.Immediate consumers = MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
+		Vec3d camera = context.camera().getPos();
+		Matrix4f view = context.matrixStack().peek().getPositionMatrix();
+		float now = ClientCube.now(), delta = context.tickDelta();
+		for (Live live : MARKS) {
+			falling(consumers, context.world(), live, view, camera, now - live.born - live.mark.ticks());
+		}
+		for (Chip c : CHIPS) {
+			Vec3d at = c.prev.lerp(c.pos, delta);
+			float life = c.life - c.age - delta, size = c.size * Math.min(1f, life / 8f);
+			if (size > 0.005f) {
+				int light = WorldRenderer.getLightmapCoordinates(context.world(), BlockPos.ofFloored(at.add(0, 0.2, 0)));
+				ChipDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), new Matrix4f(view).translate(ChipFx.relative(at, camera)).rotateY(c.skin * 1.7f + c.age * 0.02f).rotateX((float) Math.PI / 2 + (c.spin < 0.08f ? 0 : MathHelper.lerp(delta, c.lastTurn, c.turn))).scale(size), c.skin, false, 0.2f);
+			}
+		}
+		consumers.draw();
+		for (int pass = 0; pass < 2; pass++) {
+			Glow g = new Glow(consumers.getBuffer(pass == 0 ? FxLayers.COLOR : FxLayers.GLOW), view, pass == 0);
+			g.rich = true;
+			for (Live live : MARKS) {
+				floor(g, live, camera, now - live.born);
+				if (live.mark.look() == Mark.Look.CUBE) {
+					stickers(g, live, camera, now - live.born - live.mark.ticks());
+				}
+			}
+			consumers.draw(pass == 0 ? FxLayers.COLOR : FxLayers.GLOW);
+		}
+	}
+
+	/** 예고 끝에 떨어지는 큰 카드와 칩. late = 닿은 뒤 지난 틱 (음수면 떨어지는 중) */
+	private static void falling(VertexConsumerProvider consumers, ClientWorld world, Live live, Matrix4f view, Vec3d camera, float late) {
+		Mark m = live.mark;
+		boolean card = m.look() == Mark.Look.CARD, chip = m.look() == Mark.Look.CHIP;
+		float lead = card ? 6f : 9f;
+		if (!card && !chip || late < -lead || late > STAY) {
+			return;
+		}
+		float t = Math.min(0f, late) / lead, out = late > STAY - 5 ? (STAY - late) / 5f : 1f;
+		int light = WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(m.at().add(0, 1, 0)));
+		GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
+		if (card) {
+			// 모서리부터 비스듬히 꽂힌다. 꽂힌 뒤 잠깐 떤다
+			float shiver = late > 0 && late < 6 ? 0.10f * (float) Math.sin(late * 3.2f) * (1 - late / 6f) : 0;
+			Matrix4f base = new Matrix4f(view).translate(ChipFx.relative(m.at().add(0, 1.15 - 13 * t, 0), camera)).rotateY(live.id * 2.4f).rotateX(0.22f + shiver + t * 0.3f).rotateZ(0.20f).scale(0.62f * out);
+			CARDS.reset();
+			CARDS.card(new Matrix4f(), live.id * 7, 4, 0.03f, true, 1f);
+			DeckDrawer.flush(painter, base, CARDS, 4, false, 0.5f);
+		} else {
+			float r = m.size() * 0.80f, squash = late > 0 && late < 5 ? 1f - 0.14f * (1 - late / 5f) : 1f;
+			Matrix4f base = new Matrix4f(view).translate(ChipFx.relative(m.at().add(0, r * 0.11 - 16 * t, 0), camera)).rotateY(live.id + t * 5f).rotateX((float) Math.PI / 2 + t * 0.4f).scale(r * out, r * out, r * out * squash);
+			ChipDrawer.draw(painter, base, live.id % 6, true, 0.4f);
+		}
+	}
+}

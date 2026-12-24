@@ -38,7 +38,7 @@ public final class PenFeature extends FeatureRenderer<AbstractClientPlayerEntity
 		}
 		base.mul(pen.solver.scene).mul(hand);
 		boolean fine = player.squaredDistanceTo(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 12;
-		GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
+		GamePainter painter = GamePainter.held(player, consumers, light, OverlayTexture.DEFAULT_UV, null);
 		// 멀리서도 도는 것이 보이도록 3인칭에서는 조금 키운다
 		PenDrawer.draw(painter, base.mul(PenHands.pen(pen.pen(), right ? 1 : -1)).scale(1.3f), pen.mod, pen.body().get(CardPose.GLOW), fine);
 	}

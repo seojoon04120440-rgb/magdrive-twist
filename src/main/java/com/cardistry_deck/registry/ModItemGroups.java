@@ -1,6 +1,8 @@
 package com.cardistry_deck.registry;
 
 import com.cardistry_deck.CardistryDeckMod;
+import com.trick_casino.gear.GearRarity;
+import com.trick_casino.registry.CasinoItems;
 import java.util.List;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
@@ -12,21 +14,30 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 
-/** 여섯 무기가 함께 들어가는 단 하나의 크리에이티브 탭. 다른 탭에는 넣지 않는다. */
+/** 여섯 무기와 카지노 물건이 함께 들어가는 단 하나의 크리에이티브 탭. 다른 탭에는 넣지 않는다. */
 public final class ModItemGroups {
 	public static final RegistryKey<ItemGroup> MAIN = RegistryKey.of(RegistryKeys.ITEM_GROUP, CardistryDeckMod.id("main"));
 
 	private ModItemGroups() {
 	}
 
-	/** 탭에 놓이는 순서. 무기 하나에 한 칸씩이다. */
+	/** 탭에 놓이는 순서. 무기 여섯이 먼저다. */
 	public static List<Item> order() {
 		return List.of(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE, ModItems.CARDISTRY_DECK, com.trick_chip.registry.ModItems.TRICK_CHIP, com.trick_yoyo.registry.ModItems.TRICK_YOYO,
-				com.flipping_balisong.registry.ModItems.FLIPPING_BALISONG, com.trick_pen.registry.ModItems.TRICK_PEN);
+				com.flipping_balisong.registry.ModItems.FLIPPING_BALISONG, com.trick_pen.registry.ModItems.TRICK_PEN,
+				CasinoItems.INVITATION_PIECE, CasinoItems.INVITATION, CasinoItems.GOLDEN_INVITATION, CasinoItems.FLYER, CasinoItems.DEALER_TABLE, CasinoItems.ALL_IN_LACQUER, CasinoItems.ROULETTE_LACQUER,
+				CasinoItems.SOLDIER_EGG, CasinoItems.GOLEM_EGG, CasinoItems.DICE_EGG);
 	}
 
 	public static void register() {
 		Registry.register(Registries.ITEM_GROUP, MAIN, FabricItemGroup.builder().icon(() -> new ItemStack(ModItems.CARDISTRY_DECK)).displayName(Text.translatable("itemGroup.cardistry_deck.main"))
-				.entries((context, entries) -> order().forEach(entries::add)).build());
+				.entries((context, entries) -> {
+					order().forEach(entries::add);
+					// 등급마다 옵션을 새로 굴린 장비
+					for (GearRarity rarity : GearRarity.values()) {
+						entries.add(CasinoItems.GLOVES.sample(rarity));
+						entries.add(CasinoItems.BAND.sample(rarity));
+					}
+				}).build());
 	}
 }

@@ -1,0 +1,360 @@
+package com.trick_casino.test;
+
+import com.magdrive_twist.combat.Magnetics;
+import com.magdrive_twist.momentum.MomentumCore;
+import com.trick_casino.CasinoMod;
+import com.trick_casino.block.DealerTableEntity;
+import com.trick_casino.boss.DealerMove;
+import com.trick_casino.boss.Mark;
+import com.trick_casino.boss.Marks;
+import com.trick_casino.entity.CardSoldierEntity;
+import com.trick_casino.entity.CasinoMob;
+import com.trick_casino.entity.ChipGolemEntity;
+import com.trick_casino.entity.DealerEntity;
+import com.trick_casino.entity.DiceBombEntity;
+import com.trick_casino.gear.Affix;
+import com.trick_casino.gear.GearData;
+import com.trick_casino.gear.GearInventory;
+import com.trick_casino.gear.GearItem;
+import com.trick_casino.gear.GearRarity;
+import com.trick_casino.item.Finish;
+import com.trick_casino.registry.CasinoBlocks;
+import com.trick_casino.registry.CasinoEntities;
+import com.trick_casino.registry.CasinoItems;
+import java.util.HashSet;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.loot.context.LootContextParameterSet;
+import net.minecraft.loot.context.LootContextParameters;
+import net.minecraft.loot.context.LootContextTypes;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
+
+/** 버려진 카지노의 서버 자동 테스트. */
+public class CasinoGameTest implements FabricGameTest {
+	private static final int SETTLED = 66;
+
+	private static void floor(TestContext context) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				context.setBlockState(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
+	}
+
+	private static ServerPlayerEntity player(TestContext context, double x, double z) {
+		floor(context);
+		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
+		Vec3d at = context.getAbsolute(new Vec3d(x, 1, z));
+		player.refreshPositionAndAngles(at.x, at.y, at.z, 0f, 0f);
+		return player;
+	}
+
+	private static void check(TestContext context, ServerPlayerEntity player, boolean ok, String message) {
+		if (!ok) {
+			player.getServer().getPlayerManager().remove(player);
+		}
+		context.assertTrue(ok, message);
+	}
+
+	private static void finish(TestContext context, ServerPlayerEntity player) {
+		player.getServer().getPlayerManager().remove(player);
+		context.complete();
+	}
+
+	private static ItemStack gear(GearItem item, GearRarity rarity, GearData.Option... options) {
+		ItemStack stack = new ItemStack(item);
+		new GearData(rarity, List.of(options)).write(stack);
+		return stack;
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gearroll")
+	public void rollsStayInRange(TestContext context) {
+		var random = context.getWorld().random;
+		int[] seen = new int[4];
+		for (int i = 0; i < 2000; i++) {
+			GearRarity rarity = GearRarity.roll(random, i % 2 == 0 ? 0f : 1f);
+			seen[rarity.ordinal()]++;
+			ItemStack stack = CasinoItems.GLOVES.rolled(rarity, random);
+			GearData data = GearData.read(stack);
+			var kinds = new HashSet<Affix>();
+			for (GearData.Option option : data.options()) {
+				kinds.add(option.affix());
+				context.assertTrue(option.value() >= option.affix().min && option.value() <= option.affix().max, "out of range: " + option);
+			}
+			context.assertTrue(data.rarity() == rarity && data.options().size() == rarity.options && kinds.size() == rarity.options, "wrong options: " + data);
+		}
+		context.assertTrue(seen[0] > 0 && seen[1] > 0 && seen[2] > 0 && seen[3] > 0 && seen[0] > seen[3] / 2, "rarities look wrong");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gearwear", tickLimit = 40)
+	public void wearingChangesStats(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 2);
+		GearInventory gear = GearInventory.of(player);
+		player.setStackInHand(Hand.MAIN_HAND, gear(CasinoItems.GLOVES, GearRarity.EPIC, new GearData.Option(Affix.HEALTH, 8), new GearData.Option(Affix.LINK, 10), new GearData.Option(Affix.POWER, 15)));
+		player.getMainHandStack().use(player.getWorld(), player, Hand.MAIN_HAND);
+		check(context, player, gear.rarity(0) == 2 && gear.total(Affix.HEALTH) == 8 && player.getMaxHealth() == 28f, "gloves should add 8 health, got " + player.getMaxHealth());
+		player.setStackInHand(Hand.MAIN_HAND, gear(CasinoItems.BAND, GearRarity.COMMON, new GearData.Option(Affix.SPEED, 12)));
+		player.getMainHandStack().use(player.getWorld(), player, Hand.MAIN_HAND);
+		check(context, player, gear.total(Affix.SPEED) == 12 && gear.total(Affix.LINK) == 10, "both slots should add up");
+		// 저장과 불러오기
+		NbtCompound nbt = new NbtCompound();
+		player.writeCustomDataToNbt(nbt);
+		gear.setStack(0, ItemStack.EMPTY);
+		check(context, player, player.getMaxHealth() == 20f, "taking it off should remove the health");
+		gear.read(nbt);
+		check(context, player, gear.rarity(0) == 2 && player.getMaxHealth() == 28f, "gear should survive a save");
+		// 피해 15% 증가
+		MobEntity a = context.spawnMob(EntityType.HUSK, new Vec3d(3, 1, 5)), b = context.spawnMob(EntityType.HUSK, new Vec3d(5, 1, 5));
+		a.setAiDisabled(true);
+		b.setAiDisabled(true);
+		MomentumCore.spend(player);
+		Magnetics.strike(player, a, 8f, 1f, null, 0);
+		gear.setStack(0, ItemStack.EMPTY);
+		MomentumCore.spend(player);
+		Magnetics.strike(player, b, 8f, 1f, null, 0);
+		float strong = a.getMaxHealth() - a.getHealth(), plain = b.getMaxHealth() - b.getHealth();
+		check(context, player, strong > plain * 1.1f && strong < plain * 1.2f, "15% more damage expected: " + strong + " vs " + plain);
+		finish(context, player);
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "gearlegend", tickLimit = 60)
+	public void legendaryGlovesThrowCards(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 1.5);
+		GearInventory.of(player).setStack(0, gear(CasinoItems.GLOVES, GearRarity.LEGENDARY));
+		MobEntity husk = context.spawnMob(EntityType.HUSK, new Vec3d(4, 1, 5));
+		husk.setAiDisabled(true);
+		for (int i = 0; i < 10; i++) {
+			husk.setHealth(husk.getMaxHealth());
+			Magnetics.strike(player, husk, 1f, 0f, null, 0);
+		}
+		int cards = context.getWorld().getEntitiesByClass(com.cardistry_deck.entity.PlayingCardEntity.class, player.getBoundingBox().expand(8), e -> true).size();
+		check(context, player, cards == 7, "ten hits should throw seven cards, got " + cards);
+		finish(context, player);
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "soldier", tickLimit = 220)
+	public void soldierStabsButNotWhileHeld(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 2);
+		CardSoldierEntity soldier = new CardSoldierEntity(CasinoEntities.CARD_SOLDIER, context.getWorld());
+		Vec3d at = context.getAbsolute(new Vec3d(4, 1, 4));
+		soldier.refreshPositionAndAngles(at.x, at.y, at.z, 180, 0);
+		context.getWorld().spawnEntity(soldier);
+		context.runAtTick(SETTLED, () -> {
+			player.changeGameMode(GameMode.SURVIVAL);
+			soldier.setTarget(player);
+			soldier.act(CardSoldierEntity.THRUST);
+		});
+		// 찌르기 직전에 자석에 잡히면 헛손질이 된다
+		context.runAtTick(SETTLED + 8, () -> Magnetics.lock(player, soldier, 30));
+		context.runAtTick(SETTLED + 34, () -> check(context, player, player.getHealth() == player.getMaxHealth() && soldier.action() == 0, "a held soldier should not hurt"));
+		context.runAtTick(SETTLED + 130, () -> {
+			check(context, player, player.getHealth() < player.getMaxHealth(), "a free soldier should hurt");
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "golem", tickLimit = 160)
+	public void golemSlamsWhatItMarked(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 2);
+		ChipGolemEntity golem = new ChipGolemEntity(CasinoEntities.CHIP_GOLEM, context.getWorld());
+		Vec3d at = context.getAbsolute(new Vec3d(4, 1, 4.6));
+		golem.refreshPositionAndAngles(at.x, at.y, at.z, 180, 0);
+		context.getWorld().spawnEntity(golem);
+		context.runAtTick(SETTLED, () -> {
+			player.changeGameMode(GameMode.SURVIVAL);
+			golem.setTarget(player);
+			golem.act(ChipGolemEntity.SLAM);
+		});
+		context.runAtTick(SETTLED + 10, () -> check(context, player, Marks.count(golem) == 1 && player.getHealth() == player.getMaxHealth(), "the floor should warn first"));
+		context.runAtTick(SETTLED + 30, () -> {
+			check(context, player, player.getHealth() < player.getMaxHealth(), "the slam should land");
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "dice", tickLimit = 120)
+	public void diceBombHurtsItsFriendsNotTheWorld(TestContext context) {
+		ServerPlayerEntity player = player(context, 1, 1);
+		DiceBombEntity dice = new DiceBombEntity(CasinoEntities.DICE_BOMB, context.getWorld());
+		Vec3d at = context.getAbsolute(new Vec3d(5, 1, 5));
+		dice.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0);
+		context.getWorld().spawnEntity(dice);
+		MobEntity husk = context.spawnMob(EntityType.HUSK, new Vec3d(6, 1, 6));
+		husk.setAiDisabled(true);
+		dice.act(DiceBombEntity.FUSE);
+		context.runAtTick(DiceBombEntity.FUSE_TICKS + 12, () -> {
+			check(context, player, dice.isRemoved(), "it should explode");
+			check(context, player, husk.getHealth() < husk.getMaxHealth(), "other mobs should be hurt");
+			context.checkBlock(new BlockPos(5, 0, 5), block -> block == Blocks.STONE, "the floor should survive");
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "invite", tickLimit = 120)
+	public void invitationCallsTheDealer(TestContext context) {
+		ServerPlayerEntity player = player(context, 1, 4);
+		BlockPos table = new BlockPos(4, 1, 4), abs = context.getAbsolutePos(table);
+		context.setBlockState(table, CasinoBlocks.DEALER_TABLE.getDefaultState());
+		player.changeGameMode(GameMode.SURVIVAL);
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(CasinoItems.INVITATION, 2));
+		BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(abs), Direction.UP, abs, false);
+		ActionResult first = context.getBlockState(table).onUse(context.getWorld(), player, Hand.MAIN_HAND, hit), second = context.getBlockState(table).onUse(context.getWorld(), player, Hand.MAIN_HAND, hit);
+		check(context, player, first.isAccepted() && second.isAccepted() && player.getMainHandStack().getCount() == 1, "only one invitation should be used");
+		context.runAtTick(DealerTableEntity.SUMMON_TICKS + 6, () -> {
+			List<DealerEntity> dealers = dealers(context);
+			check(context, player, dealers.size() == 1 && dealers.get(0).move() == DealerMove.BOW && !dealers.get(0).hard(), "one dealer should be bowing");
+			check(context, player, !dealers.get(0).damage(context.getWorld().getDamageSources().playerAttack(player), 10), "he should be safe while bowing");
+			dealers.get(0).discard();
+			finish(context, player);
+		});
+	}
+
+	private static List<DealerEntity> dealers(TestContext context) {
+		return context.getWorld().getEntitiesByClass(DealerEntity.class, new net.minecraft.util.math.Box(context.getAbsolutePos(new BlockPos(4, 1, 4))).expand(20), e -> true);
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "phases", tickLimit = 420)
+	public void dealerHasThreePhasesAndDropsLegends(TestContext context) {
+		ServerPlayerEntity player = player(context, 1, 1);
+		ServerWorld world = context.getWorld();
+		DealerEntity dealer = DealerEntity.summon(world, context.getAbsolute(new Vec3d(5, 1, 5)), 0, true);
+		float full = dealer.getMaxHealth();
+		check(context, player, full > 700 && dealer.phase() == 1 && Magnetics.isBoss(dealer) && !Magnetics.lock(player, dealer, 20), "a hard dealer should be tough and unlockable");
+		context.runAtTick(76, () -> {
+			// 한 방으로 판을 건너뛸 수 없다
+			dealer.damage(world.getDamageSources().playerAttack(player), 5000);
+			check(context, player, dealer.isAlive() && dealer.getHealth() > full * 0.3f, "one hit should not skip a phase: " + dealer.getHealth());
+			dealer.setHealth(full * 0.6f);
+		});
+		context.runAtTick(80, () -> check(context, player, dealer.phase() == 2 && dealer.move() == DealerMove.SHIFT, "phase two should begin"));
+		context.runAtTick(160, () -> dealer.setHealth(full * 0.3f));
+		context.runAtTick(164, () -> check(context, player, dealer.phase() == 3, "phase three should begin"));
+		context.runAtTick(250, () -> {
+			dealer.setHealth(1f);
+			dealer.damage(world.getDamageSources().playerAttack(player), 50);
+			check(context, player, !dealer.isAlive(), "he should fall");
+		});
+		context.runAtTick(330, () -> {
+			check(context, player, dealer.isRemoved(), "he should scatter");
+			List<ItemStack> loot = world.getEntitiesByClass(ItemEntity.class, player.getBoundingBox().expand(24), e -> true).stream().map(ItemEntity::getStack).toList();
+			long gear = loot.stream().filter(s -> s.getItem() instanceof GearItem).count(), legends = loot.stream().filter(s -> s.getItem() instanceof GearItem && GearData.read(s).rarity() == GearRarity.LEGENDARY).count();
+			check(context, player, gear == 3 && legends >= 1, "hard mode should drop three pieces with a legendary: " + loot);
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "moves", tickLimit = 1200)
+	public void everyMoveRuns(TestContext context) {
+		ServerPlayerEntity player = player(context, 4, 1);
+		DealerEntity dealer = DealerEntity.summon(context.getWorld(), context.getAbsolute(new Vec3d(4, 1, 5)), 180, true);
+		DealerMove[] moves = {DealerMove.FAN, DealerMove.RAIN, DealerMove.VANISH, DealerMove.DROP, DealerMove.ROLL, DealerMove.CALL, DealerMove.DASH, DealerMove.SPIN, DealerMove.SLASH};
+		context.runAtTick(72, () -> player.changeGameMode(GameMode.SURVIVAL));
+		int at = 80;
+		for (DealerMove move : moves) {
+			context.runAtTick(at, () -> {
+				player.setHealth(player.getMaxHealth());
+				Vec3d spot = context.getAbsolute(new Vec3d(4, 1, 1)), home = context.getAbsolute(new Vec3d(4, 1, 5));
+				player.refreshPositionAndAngles(spot.x, spot.y, spot.z, 0, 0);
+				dealer.requestTeleport(home.x, home.y, home.z);
+				dealer.setTarget(player);
+				dealer.act(move.ordinal());
+			});
+			context.runAtTick(at + move.strike - 2, () -> check(context, player, dealer.isAlive() && dealer.move() == move, "he should be in " + move + " but is in " + dealer.move()));
+			at += move.total + 14;
+		}
+		context.runAtTick(at + 10, () -> {
+			// 자세가 무너지면 예고도 거둔다
+			for (int i = 0; i < 40; i++) {
+				dealer.shaken(10);
+			}
+			check(context, player, dealer.move() == DealerMove.STAGGER && Marks.count(dealer) == 0, "he should stagger, is in " + dealer.move());
+			context.getWorld().getEntitiesByClass(CasinoMob.class, dealer.getBoundingBox().expand(24), e -> true).forEach(LivingEntity::discard);
+			finish(context, player);
+		});
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "marks")
+	public void marksCoverTheRightPlaces(TestContext context) {
+		Vec3d o = new Vec3d(0, 0, 0);
+		Mark cone = Mark.cone(Mark.Look.AIM, o, 0, 10, 45, 10), line = Mark.line(Mark.Look.AIM, o, -90, 10, 1, 10), circle = Mark.circle(Mark.Look.AIM, o, 3, 10);
+		context.assertTrue(cone.covers(new Vec3d(2, 0, 5), .3f) && !cone.covers(new Vec3d(6, 0, 1), .3f) && !cone.covers(new Vec3d(0, 0, -4), .3f), "cone");
+		context.assertTrue(line.covers(new Vec3d(8, 0, .5), .3f) && !line.covers(new Vec3d(8, 0, 2), .3f) && !line.covers(new Vec3d(-3, 0, 0), .3f), "line");
+		context.assertTrue(circle.covers(new Vec3d(3, 0, 0), .3f) && !circle.covers(new Vec3d(3.5, 0, 0), .3f) && !circle.covers(new Vec3d(1, 5, 0), .3f), "circle");
+		context.complete();
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "reroll", tickLimit = 40)
+	public void rerollCostsPieces(TestContext context) {
+		ServerPlayerEntity player = player(context, 1, 4);
+		BlockPos table = new BlockPos(4, 1, 4), abs = context.getAbsolutePos(table);
+		context.setBlockState(table, CasinoBlocks.DEALER_TABLE.getDefaultState());
+		player.changeGameMode(GameMode.SURVIVAL);
+		player.setStackInHand(Hand.MAIN_HAND, CasinoItems.BAND.rolled(GearRarity.LEGENDARY, context.getWorld().random));
+		player.getInventory().setStack(5, new ItemStack(CasinoItems.INVITATION_PIECE, 6));
+		String before = player.getMainHandStack().getNbt().toString();
+		BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(abs), Direction.UP, abs, false);
+		context.getBlockState(table).onUse(context.getWorld(), player, Hand.MAIN_HAND, hit);
+		String after = player.getMainHandStack().getNbt().toString();
+		check(context, player, !before.equals(after) && player.getInventory().count(CasinoItems.INVITATION_PIECE) == 2 && GearData.read(player.getMainHandStack()).options().size() == 4, "a reroll should cost four pieces");
+		context.getBlockState(table).onUse(context.getWorld(), player, Hand.MAIN_HAND, hit);
+		check(context, player, after.equals(player.getMainHandStack().getNbt().toString()) && player.getInventory().count(CasinoItems.INVITATION_PIECE) == 2, "it should not roll without enough pieces");
+		// 도색: 왼손의 무기에 입히고, 다시 쓰면 벗겨진다
+		player.setStackInHand(Hand.OFF_HAND, new ItemStack(com.magdrive_twist.registry.ModItems.MAGDRIVE_CUBE));
+		player.setStackInHand(Hand.MAIN_HAND, new ItemStack(CasinoItems.ALL_IN_LACQUER));
+		player.getMainHandStack().use(player.getWorld(), player, Hand.MAIN_HAND);
+		check(context, player, Finish.of(player.getOffHandStack()) == Finish.ALL_IN, "the lacquer should stick");
+		finish(context, player);
+	}
+
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "worldgen")
+	public void casinoIsRegisteredAndFilled(TestContext context) {
+		ServerWorld world = context.getWorld();
+		for (int i = 1; i <= 2; i++) {
+			var template = world.getStructureTemplateManager().getTemplate(CasinoMod.id("casino_" + i));
+			context.assertTrue(template.isPresent() && template.get().getSize().getZ() == 62, "casino_" + i + " should load");
+		}
+		var structures = world.getRegistryManager().get(RegistryKeys.STRUCTURE);
+		context.assertTrue(structures.get(CasinoMob.CASINO) != null && structures.getEntry(CasinoMob.CASINO).get().isIn(com.trick_casino.item.FlyerItem.CASINOS), "the structure should be registered and tagged");
+		context.assertTrue(structures.get(CasinoMob.CASINO).getValidBiomes().size() > 8, "it should have biomes");
+		int gear = 0, things = 0;
+		for (String table : new String[] {"chests/casino_common", "chests/casino_vault"}) {
+			for (int i = 0; i < 60; i++) {
+				var parameters = new LootContextParameterSet.Builder(world).add(LootContextParameters.ORIGIN, Vec3d.ZERO).build(LootContextTypes.CHEST);
+				for (ItemStack stack : world.getServer().getLootManager().getLootTable(CasinoMod.id(table)).generateLoot(parameters)) {
+					things++;
+					if (stack.getItem() instanceof GearItem item) {
+						gear++;
+						context.assertTrue(!GearData.rolled(stack) && stack.getNbt().contains("Rarity"), "chest gear should only know its rarity");
+					}
+				}
+			}
+		}
+		context.assertTrue(gear > 50 && things > 500, "chests look empty: " + gear + " of " + things);
+		for (String recipe : new String[] {"invitation", "flyer"}) {
+			context.assertTrue(world.getRecipeManager().get(CasinoMod.id(recipe)).isPresent(), recipe + " recipe should load");
+		}
+		for (String entity : new String[] {"card_soldier", "chip_golem", "dice_bomb", "dealer"}) {
+			context.assertTrue(world.getServer().getLootManager().getLootTable(CasinoMod.id("entities/" + entity)) != net.minecraft.loot.LootTable.EMPTY, entity + " loot should load");
+		}
+		context.complete();
+	}
+}

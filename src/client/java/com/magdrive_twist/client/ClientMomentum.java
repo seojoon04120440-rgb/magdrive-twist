@@ -3,7 +3,9 @@ package com.magdrive_twist.client;
 import com.magdrive_twist.momentum.Crossover;
 import com.magdrive_twist.momentum.MomentumCore;
 import com.magdrive_twist.momentum.Weapon;
+import com.trick_casino.gear.GearEffects;
 import com.trick_pen.PenConfig;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 
 /** 내 모멘텀의 화면 쪽 값. 숫자로 보여 주지 않고 WeaponSense 가 빛과 소리로 바꾼다. 스왑 버퍼는 내 입력을 바로 반영하기 위한 것이다. */
@@ -30,7 +32,8 @@ public final class ClientMomentum {
 	/** 내 연계가 성공했다. */
 	public static void crossed(Crossover kind) {
 		if (kind == Crossover.YOYO_BALISONG) {
-			swapBuffer = MomentumCore.SWAP_BUFFER;
+			ClientPlayerEntity player = MinecraftClient.getInstance().player;
+			swapBuffer = MomentumCore.SWAP_BUFFER + (player == null ? 0 : GearEffects.link(player));
 		} else if (kind == Crossover.PEN_BALISONG || kind == Crossover.BALISONG_PEN) {
 			swapBuffer = PenConfig.TWIN_BUFFER;
 			twin = PenConfig.TWIN_TICKS;
@@ -64,7 +67,7 @@ public final class ClientMomentum {
 		Weapon now = Weapon.of(player.getMainHandStack());
 		if (now != held) {
 			if (now != Weapon.NONE && held != Weapon.NONE) {
-				swapBuffer = Math.max(swapBuffer, MomentumCore.SWAP_BUFFER);
+				swapBuffer = Math.max(swapBuffer, MomentumCore.SWAP_BUFFER + GearEffects.link(player));
 			}
 			held = now;
 		}

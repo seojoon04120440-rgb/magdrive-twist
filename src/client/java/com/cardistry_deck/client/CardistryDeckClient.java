@@ -1,5 +1,6 @@
 package com.cardistry_deck.client;
 
+import com.magdrive_twist.client.render.GamePainter;
 import com.cardistry_deck.CardistryDeckMod;
 import com.cardistry_deck.DeckConfig;
 import com.cardistry_deck.client.anim.CardistryAnimation;
@@ -55,7 +56,7 @@ public class CardistryDeckClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.CARDISTRY_DECK, new DeckItemRenderer());
+		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.CARDISTRY_DECK, GamePainter.finished(new DeckItemRenderer()));
 		EntityRendererRegistry.register(ModEntities.PLAYING_CARD, PlayingCardRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CARD_TRAP, CardTrapRenderer::new);
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

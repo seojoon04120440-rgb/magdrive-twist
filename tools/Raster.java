@@ -15,7 +15,7 @@ public class Raster implements Painter {
 	final float[] depth;
 	final float[] color;
 	final Matrix4f projection;
-	BufferedImage cube, gloss, skin, cardFace, cardBack, chip, holo, yoyo, bali, pen;
+	BufferedImage cube, gloss, skin, cardFace, cardBack, chip, holo, yoyo, bali, pen, casino;
 	Vector3f light0 = new Vector3f(0.2f, 1f, -0.7f).normalize(), light1 = new Vector3f(-0.2f, 1f, 0.7f).normalize();
 	float ambient = 0.4f;
 
@@ -45,17 +45,33 @@ public class Raster implements Painter {
 		yoyo = ImageIO.read(new File("src/main/resources/assets/trick_yoyo/textures/entity/yoyo.png"));
 		bali = ImageIO.read(new File("src/main/resources/assets/flipping_balisong/textures/entity/balisong.png"));
 		pen = ImageIO.read(new File("src/main/resources/assets/trick_pen/textures/entity/pen.png"));
+		casino = ImageIO.read(new File("src/main/resources/assets/trick_casino/textures/entity/casino.png"));
 	}
+
+	static int gear = System.getenv("GEAR") == null ? -1 : Integer.parseInt(System.getenv("GEAR"));
 
 	@Override
 	public void draw(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
+		if (texture == Texture.GLOVE || texture == Texture.BAND) {
+			if (gear < 0) {
+				return;
+			}
+			Mesh copy = new Mesh();
+			for (int i = 0; i < mesh.vertices; i++) {
+				int k = i * Mesh.STRIDE;
+				float[] d = mesh.data;
+				copy.vertex(d[k], d[k + 1], d[k + 2], d[k + 3], d[k + 4], d[k + 5], ((26 + gear) % 8 + d[k + 6]) / 8f, ((26 + gear) / 8 + d[k + 7]) / 8f, 1, 1, 1);
+			}
+			draw(copy, m, Texture.CASINO_FAR, tint, power);
+			return;
+		}
 		Matrix3f n = new Matrix3f(m).invert().transpose();
 		float tr = (tint >> 16 & 255) / 255f, tg = (tint >> 8 & 255) / 255f, tb = (tint & 255) / 255f;
 		boolean face = texture == Texture.CARD_FACE || texture == Texture.CARD_FACE_FAR, back = texture == Texture.CARD_BACK || texture == Texture.CARD_BACK_FAR;
-		boolean yoyoTex = texture == Texture.YOYO || texture == Texture.YOYO_FAR, baliTex = texture == Texture.BALISONG || texture == Texture.BALISONG_FAR, penTex = texture == Texture.PEN || texture == Texture.PEN_FAR, chipTex = texture == Texture.CHIP || texture == Texture.CHIP_FAR;
-		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : face ? cardFace : back ? cardBack : chipTex ? chip : yoyoTex ? yoyo : baliTex ? bali : penTex ? pen : texture == Texture.HOLO ? holo : cube;
+		boolean yoyoTex = texture == Texture.YOYO || texture == Texture.YOYO_FAR, baliTex = texture == Texture.BALISONG || texture == Texture.BALISONG_FAR, casinoTex = texture == Texture.CASINO || texture == Texture.CASINO_FAR, penTex = texture == Texture.PEN || texture == Texture.PEN_FAR, chipTex = texture == Texture.CHIP || texture == Texture.CHIP_FAR;
+		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : face ? cardFace : back ? cardBack : chipTex ? chip : yoyoTex ? yoyo : baliTex ? bali : penTex ? pen : casinoTex ? casino : texture == Texture.HOLO ? holo : cube;
 		boolean add = texture == Texture.GLOSS || texture == Texture.HOLO;
-		boolean cull = add || face || back || chipTex || yoyoTex || baliTex || penTex;
+		boolean cull = add || face || back || chipTex || yoyoTex || baliTex || penTex || texture == Texture.CASINO;
 		float[][] v = new float[4][];
 		for (int q = 0; q < mesh.quads(); q++) {
 			boolean clip = false;

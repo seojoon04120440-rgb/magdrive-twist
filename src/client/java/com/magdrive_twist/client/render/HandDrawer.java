@@ -9,6 +9,8 @@ public final class HandDrawer {
 	private static final float PX = 0.40f;
 	private static final int SIDES = 8;
 	private final Mesh mesh = new Mesh();
+	/** 살 위에 덧입히는 장갑과 손목 밴드. */
+	private final Mesh glove = new Mesh(), band = new Mesh();
 
 	/**
 	 * @param base  큐브 좌표계 (단위 = 조각 한 칸)
@@ -37,7 +39,7 @@ public final class HandDrawer {
 			thumbSide.negate();
 		}
 
-		mesh.vertices = 0;
+		begin();
 		float width = (slim ? 3f : 4f) * PX;
 		forearm(end, away, across, thumbSide, width, hand, slim, false);
 		forearm(end, away, across, thumbSide, width, hand, slim, true);
@@ -62,20 +64,46 @@ public final class HandDrawer {
 			}
 			finger(root, tip, pole, l1, l2, r, i, hand, slim);
 		}
-		painter.draw(mesh, base, Painter.Texture.SKIN, 0xFFFFFF, 0f);
+		end(painter, base);
 	}
 
 	/** 다른 무기(카드 덱)의 손도 같은 팔과 손가락으로 그린다. begin → forearm, finger → end 순서로 부른다. */
 	public void begin() {
-		mesh.vertices = 0;
+		mesh.vertices = glove.vertices = band.vertices = 0;
 	}
 
 	public void end(Painter painter, Matrix4f base) {
 		painter.draw(mesh, base, Painter.Texture.SKIN, 0xFFFFFF, 0f);
+		painter.draw(glove, base, Painter.Texture.GLOVE, 0xFFFFFF, 0f);
+		painter.draw(band, base, Painter.Texture.BAND, 0xFFFFFF, 0f);
+	}
+
+	/** 손목을 두르는 둥근 천. ring = {팔 방향 거리, 두께, 무늬 세로 좌표} */
+	private static void wrap(Mesh out, Vector3f end, Vector3f away, Vector3f across, Vector3f up, float w, float d, float[]... rings) {
+		int n = 28;
+		for (int j = 0; j + 1 < rings.length; j++) {
+			for (int i = 0; i < n; i++) {
+				for (int[] k : new int[][] {{i, j}, {i, j + 1}, {i + 1, j + 1}, {i + 1, j}}) {
+					float[] r = rings[k[1]], before = rings[Math.max(0, k[1] - 1)], after = rings[Math.min(rings.length - 1, k[1] + 1)];
+					double t = Math.PI * 2 * k[0] / n, p = 5;
+					float c = (float) Math.cos(t), s = (float) Math.sin(t), f = (float) Math.pow(Math.pow(Math.abs(c), p) + Math.pow(Math.abs(s), p), -1 / p);
+					Vector3f normal = new Vector3f().fma((float) (Math.signum(c) * Math.pow(Math.abs(c), 1.6)), across).fma((float) (Math.signum(s) * Math.pow(Math.abs(s), 1.6)), up).normalize();
+					normal.fma((before[1] - after[1]) / Math.max(0.05f, after[0] - before[0]), away).normalize();
+					Vector3f q = new Vector3f(end).fma(r[0], away).fma(c * f * (w + r[1]), across).fma(s * f * (d + r[1]), up);
+					float u = 2f * k[0] / n % 1f;
+					out.vertex(q.x, q.y, q.z, normal.x, normal.y, normal.z, 0.04f + 0.92f * (k[0] % n == 0 && k[0] > 0 || u == 0 && i == n / 2 - 1 && k[0] == n / 2 ? 1f : u), r[2], 1f, 1f, 1f);
+				}
+			}
+		}
 	}
 
 	public void forearm(Vector3f end, Vector3f away, Vector3f across, Vector3f up, float width, int hand, boolean slim, boolean sleeve) {
 		float w = width / 2 + (sleeve ? 0.09f : 0f), d = 2 * PX + (sleeve ? 0.09f : 0f), front = sleeve ? -0.09f : 0f;
+		if (sleeve) {
+			// 장갑의 손바닥부터 손목 단까지, 그 위에 손목 밴드
+			wrap(glove, end, away, across, up, width / 2, 2 * PX, new float[] {-0.17f, -2 * PX, 0.5f}, new float[] {-0.17f, -0.16f, 0.45f}, new float[] {-0.11f, 0.06f, 0.42f}, new float[] {0.05f, 0.13f, 0.36f}, new float[] {4.2f * PX, 0.13f, 0.12f}, new float[] {4.9f * PX, 0.17f, 0.07f}, new float[] {5.4f * PX, 0.24f, 0.04f}, new float[] {5.6f * PX, 0.20f, 0.03f}, new float[] {5.6f * PX, 0.05f, 0.03f});
+			wrap(band, end, away, across, up, width / 2, 2 * PX, new float[] {6.0f * PX, 0.05f, 0.95f}, new float[] {6.0f * PX, 0.19f, 0.95f}, new float[] {6.15f * PX, 0.26f, 0.90f}, new float[] {7.2f * PX, 0.28f, 0.50f}, new float[] {8.25f * PX, 0.26f, 0.10f}, new float[] {8.4f * PX, 0.19f, 0.05f}, new float[] {8.4f * PX, 0.05f, 0.05f});
+		}
 		int px = slim ? 3 : 4, u0 = hand == 0 ? 40 : sleeve ? 48 : 32, v0 = hand == 0 ? (sleeve ? 32 : 16) : 48;
 		// 몸쪽으로 두 번째 토막을 거꾸로 이어 화면 끝까지 닿게 한다
 		for (int part = 0; part < 2; part++) {
@@ -154,6 +182,7 @@ public final class HandDrawer {
 		Vector3f x = Math.abs(d.y) < 0.9f ? new Vector3f(0, 1, 0).cross(d).normalize() : new Vector3f(1, 0, 0).cross(d).normalize();
 		Vector3f y = new Vector3f(d).cross(x);
 		int rings = cap ? 4 : 2;
+		cover(a, b, d, x, y, ra, rb, cap);
 		for (int k = 0; k < rings; k++) {
 			float[] r0 = profile(k, rings, ra, rb, cap), r1 = profile(k + 1, rings, ra, rb, cap);
 			for (int i = 0; i < SIDES; i++) {
@@ -165,6 +194,24 @@ public final class HandDrawer {
 				ringVertex(a, b, d, n1, r0, u + dv, shade0);
 				ringVertex(a, b, d, n1, r1, u + dv, shade1);
 				ringVertex(a, b, d, n0, r1, u + du, shade1);
+			}
+		}
+	}
+
+	/** 손가락을 감싸는 장갑 가죽. 살보다 조금 두껍다. */
+	private void cover(Vector3f a, Vector3f b, Vector3f d, Vector3f x, Vector3f y, float ra, float rb, boolean cap) {
+		float thick = 0.034f;
+		int rings = cap ? 4 : 2;
+		for (int k = 0; k < rings; k++) {
+			float[] r0 = profile(k, rings, ra + thick, rb + thick, cap), r1 = profile(k + 1, rings, ra + thick, rb + thick, cap);
+			for (int i = 0; i < SIDES; i++) {
+				for (int[] c : new int[][] {{0, 0}, {1, 0}, {1, 1}, {0, 1}}) {
+					double t = Math.PI * 2 * (i + c[0]) / SIDES;
+					float[] r = c[1] == 0 ? r0 : r1;
+					Vector3f n = new Vector3f(x).mul((float) Math.cos(t)).fma((float) Math.sin(t), y), p = new Vector3f(a).lerp(b, r[2]).fma(r[3], d).fma(r[0], n);
+					n.fma(r[1] * 1.6f, d).normalize();
+					glove.vertex(p.x, p.y, p.z, n.x, n.y, n.z, 0.1f + 0.35f * (float) Math.abs(Math.cos(t)), 0.88f - 0.10f * r[2], 1f, 1f, 1f);
+				}
 			}
 		}
 	}

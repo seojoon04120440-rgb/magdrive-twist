@@ -46,6 +46,6 @@ public final class YoyoFeature extends FeatureRenderer<AbstractClientPlayerEntit
 		CardPose pose = yoyo.body();
 		yoyo.scene.look.glow = Math.max(0.5f * pose.get(CardPose.GLOW), WeaponSense.rim(player, yoyo.rpm()));
 		boolean fine = player.squaredDistanceTo(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 12;
-		YoyoHands.yoyo(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), model, pose, yoyo.scene, yoyo.lead(), yoyo.solver.unit, fine);
+		YoyoHands.yoyo(GamePainter.held(player, consumers, light, OverlayTexture.DEFAULT_UV, null), model, pose, yoyo.scene, yoyo.lead(), yoyo.solver.unit, fine);
 	}
 }

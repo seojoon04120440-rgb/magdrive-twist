@@ -1,5 +1,6 @@
 package com.trick_yoyo.client;
 
+import com.magdrive_twist.client.render.GamePainter;
 import com.magdrive_twist.client.ClientCube;
 import com.magdrive_twist.client.ClientMomentum;
 import com.magdrive_twist.client.MagDriveTwistClient;
@@ -52,7 +53,7 @@ public class TrickYoyoClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.TRICK_YOYO, new YoyoItemRenderer());
+		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.TRICK_YOYO, GamePainter.finished(new YoyoItemRenderer()));
 		EntityRendererRegistry.register(ModEntities.TRICK_YOYO, TrickYoyoRenderer::new);
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof PlayerEntityRenderer player) {

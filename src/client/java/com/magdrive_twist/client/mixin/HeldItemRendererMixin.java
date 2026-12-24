@@ -4,6 +4,7 @@ import com.cardistry_deck.client.render.DeckFirstPerson;
 import com.flipping_balisong.client.render.BalisongFirstPerson;
 import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.client.render.FirstPersonHands;
+import com.magdrive_twist.client.render.GamePainter;
 import com.trick_chip.client.render.ChipFirstPerson;
 import com.trick_pen.client.render.PenFirstPerson;
 import com.trick_yoyo.client.render.YoyoFirstPerson;
@@ -26,11 +27,13 @@ public abstract class HeldItemRendererMixin {
 			MatrixStack matrices, VertexConsumerProvider consumers, int light, CallbackInfo ci) {
 		matrices.push();
 		WeaponSense.shake(matrices);
+		GamePainter.wear(player, player.getMainHandStack());
 		boolean drawn = FirstPersonHands.render(player, hand, matrices, consumers, light) || DeckFirstPerson.render(player, hand, matrices, consumers, light)
 				|| ChipFirstPerson.render(player, hand, matrices, consumers, light)
 				|| YoyoFirstPerson.render(player, hand, matrices, consumers, light)
 				|| BalisongFirstPerson.render(player, hand, matrices, consumers, light)
 				|| PenFirstPerson.render(player, hand, matrices, consumers, light);
+		GamePainter.bare();
 		matrices.pop();
 		if (drawn) {
 			ci.cancel();

@@ -1,5 +1,6 @@
 package com.magdrive_twist.client;
 
+import com.magdrive_twist.client.render.GamePainter;
 import com.magdrive_twist.MagDriveTwistMod;
 import com.magdrive_twist.TwistConfig;
 import com.magdrive_twist.client.anim.CuberAnimation;
@@ -52,7 +53,7 @@ public class MagDriveTwistClient implements ClientModInitializer {
 		tuneKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.magdrive_twist.tune", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "category.magdrive_twist"));
 		cfopKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.magdrive_twist.cfop", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.magdrive_twist"));
 
-		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.MAGDRIVE_CUBE, new CubeItemRenderer());
+		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.MAGDRIVE_CUBE, GamePainter.finished(new CubeItemRenderer()));
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof PlayerEntityRenderer player) {
 				helper.register(new CubeFeature(player));

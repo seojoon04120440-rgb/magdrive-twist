@@ -1,0 +1,55 @@
+package com.trick_casino.registry;
+
+import com.trick_casino.CasinoMod;
+import com.trick_casino.entity.CardSoldierEntity;
+import com.trick_casino.entity.CasinoMob;
+import com.trick_casino.entity.CasinoShot;
+import com.trick_casino.entity.ChipGolemEntity;
+import com.trick_casino.entity.DealerEntity;
+import com.trick_casino.entity.DiceBombEntity;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
+import net.minecraft.entity.EntityDimensions;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.dimension.DimensionOptions;
+
+public final class CasinoEntities {
+	public static final EntityType<CardSoldierEntity> CARD_SOLDIER = register("card_soldier", FabricEntityTypeBuilder.<CardSoldierEntity>create(SpawnGroup.MONSTER, CardSoldierEntity::new).dimensions(EntityDimensions.fixed(0.7f, 1.95f)).trackRangeChunks(8).build());
+	public static final EntityType<ChipGolemEntity> CHIP_GOLEM = register("chip_golem", FabricEntityTypeBuilder.<ChipGolemEntity>create(SpawnGroup.MONSTER, ChipGolemEntity::new).dimensions(EntityDimensions.fixed(1.35f, 2.3f)).trackRangeChunks(8).build());
+	public static final EntityType<DiceBombEntity> DICE_BOMB = register("dice_bomb", FabricEntityTypeBuilder.<DiceBombEntity>create(SpawnGroup.MONSTER, DiceBombEntity::new).dimensions(EntityDimensions.fixed(0.8f, 0.85f)).trackRangeChunks(8).build());
+	public static final EntityType<DealerEntity> DEALER = register("dealer", FabricEntityTypeBuilder.<DealerEntity>create(SpawnGroup.MONSTER, DealerEntity::new).dimensions(EntityDimensions.fixed(0.8f, 2.6f)).trackRangeChunks(10).fireImmune().build());
+	public static final EntityType<CasinoShot> SHOT = register("shot", FabricEntityTypeBuilder.<CasinoShot>create(SpawnGroup.MISC, CasinoShot::new).dimensions(EntityDimensions.fixed(0.4f, 0.4f)).trackRangeChunks(6).trackedUpdateRate(10).disableSaving().disableSummon().fireImmune().build());
+
+	private CasinoEntities() {
+	}
+
+	private static <T extends net.minecraft.entity.Entity> EntityType<T> register(String name, EntityType<T> type) {
+		return Registry.register(Registries.ENTITY_TYPE, CasinoMod.id(name), type);
+	}
+
+	public static void register() {
+		FabricDefaultAttributeRegistry.register(CARD_SOLDIER, CardSoldierEntity.attributes());
+		FabricDefaultAttributeRegistry.register(CHIP_GOLEM, ChipGolemEntity.attributes());
+		FabricDefaultAttributeRegistry.register(DICE_BOMB, DiceBombEntity.attributes());
+		FabricDefaultAttributeRegistry.register(DEALER, DealerEntity.attributes());
+		SpawnRestriction.register(CARD_SOLDIER, SpawnRestriction.Location.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, CasinoMob::canAppear);
+		SpawnRestriction.register(CHIP_GOLEM, SpawnRestriction.Location.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, CasinoMob::canAppear);
+		SpawnRestriction.register(DICE_BOMB, SpawnRestriction.Location.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, CasinoMob::canAppear);
+		// 밤의 오버월드에도 드물게 섞여 나온다. 카지노 안에서는 구조물 쪽 표를 쓴다
+		BiomeModifications.addSpawn(CasinoEntities::night, SpawnGroup.MONSTER, CARD_SOLDIER, 16, 1, 3);
+		BiomeModifications.addSpawn(CasinoEntities::night, SpawnGroup.MONSTER, DICE_BOMB, 8, 1, 2);
+		BiomeModifications.addSpawn(CasinoEntities::night, SpawnGroup.MONSTER, CHIP_GOLEM, 5, 1, 1);
+	}
+
+	private static boolean night(BiomeSelectionContext biome) {
+		return biome.canGenerateIn(DimensionOptions.OVERWORLD) && !biome.getBiomeKey().equals(BiomeKeys.MUSHROOM_FIELDS) && !biome.getBiomeKey().equals(BiomeKeys.DEEP_DARK) && !biome.getBiome().getSpawnSettings().getSpawnEntries(SpawnGroup.MONSTER).isEmpty();
+	}
+}

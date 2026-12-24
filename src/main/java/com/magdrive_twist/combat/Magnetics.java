@@ -4,6 +4,8 @@ import com.magdrive_twist.MagDriveTwistMod;
 import com.magdrive_twist.TwistConfig;
 import com.magdrive_twist.momentum.MomentumCore;
 import com.magdrive_twist.network.ModPackets;
+import com.trick_casino.entity.DealerEntity;
+import com.trick_casino.gear.GearEffects;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -72,7 +74,7 @@ public final class Magnetics {
 	}
 
 	public static boolean isBoss(LivingEntity target) {
-		return target instanceof EnderDragonEntity || target instanceof WitherEntity || target instanceof WardenEntity;
+		return target instanceof EnderDragonEntity || target instanceof WitherEntity || target instanceof WardenEntity || target instanceof DealerEntity;
 	}
 
 	/** @return 고정되었으면 true. 보스와 플레이어는 고정되지 않고, 보스를 상대할 때는 대신 저항을 받는다. */
@@ -279,13 +281,15 @@ public final class Magnetics {
 	public static boolean strike(ServerPlayerEntity player, LivingEntity target, float damage, float pierce, Vec3d push, int hitstop, RegistryKey<DamageType> type) {
 		DamageSource source = new DamageSource(player.getWorld().getRegistryManager().get(RegistryKeys.DAMAGE_TYPE).entryOf(type), player);
 		Vec3d before = target.getVelocity();
-		damage *= MomentumCore.power(player);
+		damage *= MomentumCore.power(player) * GearEffects.damage(player, target);
+		float health = target.getHealth();
 		target.timeUntilRegen = 0;
 		if (!target.damage(source, pierced(target, damage, pierce))) {
 			return false;
 		}
 		player.onAttacking(target);
 		MomentumCore.hit(player);
+		GearEffects.landed(player, target, health - target.getHealth());
 		if (!target.isAlive()) {
 			// 처치하면 허기와 체력을 조금 채운다. 싸우다 말고 밥을 먹으러 빠질 일이 줄어든다
 			player.heal(TwistConfig.KILL_HEAL);

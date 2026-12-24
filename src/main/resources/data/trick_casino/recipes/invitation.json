@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trick_casino:invitation_piece"
+    },
+    {
+      "item": "trick_casino:invitation_piece"
+    },
+    {
+      "item": "trick_casino:invitation_piece"
+    },
+    {
+      "item": "trick_casino:invitation_piece"
+    }
+  ],
+  "result": {
+    "item": "trick_casino:invitation",
+    "count": 1
+  }
+}

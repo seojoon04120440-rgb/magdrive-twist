@@ -1,0 +1,415 @@
+package com.trick_casino.client.render;
+
+import com.magdrive_twist.client.render.Mesh;
+import com.magdrive_twist.client.render.Painter;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/**
+ * 카지노 모델을 빚는 도구. 단위는 블록, y 가 위, z- 가 앞이다. 뼈 하나 = Sculpt 하나이고, 겉면 재질마다 비치는 정도가 다르다.
+ * 무늬는 128 픽셀 칸 8x8 로 나뉜 casino.png 한 장에서 가져온다.
+ */
+public final class Sculpt {
+	/** 재질 칸 번호 (줄 × 8 + 칸). */
+	public static final int PATENT = 0, VEST = 1, CLOTH = 2, SHIRT = 3, GLOVE = 4, GOLD = 5, STEEL = 6, VELVET = 7, FELT = 8, WOOD = 9, PORCELAIN = 10, HAIR = 11, VISOR = 12, EYE = 13, IVORY = 14, LEATHER = 15;
+	/** 장갑 가죽 넷 (등급 순), 주사위 눈 여섯. */
+	public static final int DICE = 18, GEAR = 26;
+	private static final int NONE = 0, SATIN = 1, SHINE = 2, GILT = 3;
+
+	public final Mesh base = new Mesh(), glow = new Mesh(), satin = new Mesh(), shine = new Mesh(), gilt = new Mesh();
+	private final Matrix4f at = new Matrix4f();
+	private float shade = 1f;
+
+	public Sculpt reset() {
+		at.identity();
+		shade = 1f;
+		return this;
+	}
+
+	public Sculpt move(float x, float y, float z) {
+		at.translate(x, y, z);
+		return this;
+	}
+
+	public Sculpt turn(float x, float y, float z) {
+		at.rotateY((float) Math.toRadians(y)).rotateX((float) Math.toRadians(x)).rotateZ((float) Math.toRadians(z));
+		return this;
+	}
+
+	public Sculpt size(float s) {
+		at.scale(s);
+		return this;
+	}
+
+	public Sculpt dark(float shade) {
+		this.shade = shade;
+		return this;
+	}
+
+	public Sculpt done() {
+		for (Mesh mesh : new Mesh[] {base, glow, satin, shine, gilt}) {
+			mesh.trim();
+		}
+		return this;
+	}
+
+	private static int finish(int cell) {
+		return switch (cell) {
+			case GOLD -> GILT;
+			case PATENT, STEEL, PORCELAIN, VISOR -> SHINE;
+			case VEST, GLOVE, WOOD, HAIR, IVORY, LEATHER, VELVET -> SATIN;
+			default -> cell >= DICE && cell < DICE + 6 ? SHINE : cell >= GEAR ? SATIN : NONE;
+		};
+	}
+
+	// ---- 그리기 ----------------------------------------------------------------
+
+	/** @param power 빛나는 부분의 세기 0~1, tint = 전체 색 */
+	public void draw(Painter painter, Matrix4f m, boolean fine, int tint, int eyes, float power) {
+		Painter.Texture texture = fine ? Painter.Texture.CASINO : Painter.Texture.CASINO_FAR;
+		painter.draw(base, m, texture, tint, 0f);
+		painter.draw(glow, m, texture, eyes, power);
+		painter.draw(satin, m, Painter.Texture.GLOSS, 0xE4E8F0, 0.13f);
+		painter.draw(shine, m, Painter.Texture.GLOSS, 0xF4F8FF, 0.42f);
+		painter.draw(gilt, m, Painter.Texture.GLOSS, 0xFFD88A, 0.66f);
+		if (power > 0.3f) {
+			painter.draw(glow, m, Painter.Texture.GLOSS, eyes, 0.9f * power);
+		}
+	}
+
+	// ---- 빚기 -----------------------------------------------------------------
+
+	/** 점 격자 하나를 매끈한 면으로 잇는다. dv × du 가 바깥이다. wrap = 첫 줄과 끝 줄이 같은 자리 */
+	private void surface(Vector3f[][] p, int cell, float us, float vs, boolean wrap, boolean lit) {
+		int n = p.length - 1, m = p[0].length - 1, finish = lit ? NONE : finish(cell);
+		Vector3f[][] normal = new Vector3f[n + 1][m + 1];
+		for (int i = 0; i <= n; i++) {
+			for (int j = 0; j <= m; j++) {
+				Vector3f du = new Vector3f(p[i < n ? i + 1 : wrap ? 1 : n][j]).sub(p[i > 0 ? i - 1 : wrap ? n - 1 : 0][j]), dv = new Vector3f(p[i][Math.min(m, j + 1)]).sub(p[i][Math.max(0, j - 1)]);
+				if (du.lengthSquared() < 1e-10f) {
+					// 한 점으로 모인 끝: 옆 줄에서 방향을 빌린다
+					int k = j == 0 ? 1 : j - 1;
+					du = new Vector3f(p[i < n ? i + 1 : wrap ? 1 : n][k]).sub(p[i > 0 ? i - 1 : wrap ? n - 1 : 0][k]);
+				}
+				Vector3f out = dv.cross(du);
+				normal[i][j] = out.lengthSquared() < 1e-14f ? new Vector3f(0, 1, 0) : out.normalize();
+			}
+		}
+		for (int i = 0; i < n; i++) {
+			for (int j = 0; j < m; j++) {
+				int[][] order = {{i + 1, j}, {i, j}, {i, j + 1}, {i + 1, j + 1}};
+				for (int[] o : order) {
+					put(p[o[0]][o[1]], normal[o[0]][o[1]], cell, us * o[0] / n, vs * o[1] / m, finish, lit);
+				}
+			}
+		}
+	}
+
+	private static float fold(float t) {
+		t = Math.abs(t) % 2f;
+		return 0.04f + 0.92f * (t > 1f ? 2f - t : t);
+	}
+
+	private void put(Vector3f p, Vector3f n, int cell, float u, float v, int finish, boolean lit) {
+		raw(p, n, (cell % 8 + fold(u)) / 8f, (cell / 8 + fold(v)) / 8f, finish, lit);
+	}
+
+	private void raw(Vector3f p, Vector3f n, float u, float v, int finish, boolean lit) {
+		Vector3f q = at.transformPosition(new Vector3f(p)), d = at.transformDirection(new Vector3f(n)).normalize();
+		(lit ? glow : base).vertex(q.x, q.y, q.z, d.x, d.y, d.z, u, v, shade, shade, shade);
+		Mesh over = finish == SATIN ? satin : finish == SHINE ? shine : finish == GILT ? gilt : null;
+		if (over != null) {
+			over.vertex(q.x, q.y, q.z, d.x, d.y, d.z, 0, 0, 1, 1, 1);
+		}
+	}
+
+	/**
+	 * 세로로 이은 단면들. rings = {y, x 반지름, z 반지름, 중심 z, 중심 x} (뒤의 둘은 생략 가능).
+	 *
+	 * @param square 2 = 타원, 클수록 네모에 가깝다
+	 */
+	public Sculpt loft(int cell, int sides, float square, float[]... rings) {
+		return loft(cell, sides, square, 0f, 360f, false, rings);
+	}
+
+	/** 앞에서 재는 각도 from~to 만큼만 두른다. */
+	public Sculpt loft(int cell, int sides, float square, float from, float to, boolean lit, float[]... rings) {
+		Vector3f[][] p = new Vector3f[sides + 1][rings.length];
+		for (int i = 0; i <= sides; i++) {
+			double a = Math.toRadians(from + (to - from) * i / sides - 90);
+			float c = (float) Math.cos(a), s = (float) Math.sin(a), k = (float) Math.pow(Math.pow(Math.abs(c), square) + Math.pow(Math.abs(s), square), -1.0 / square);
+			for (int j = 0; j < rings.length; j++) {
+				float[] r = rings[j];
+				p[i][j] = new Vector3f(c * k * r[1] + (r.length > 4 ? r[4] : 0f), r[0], s * k * r[2] + (r.length > 3 ? r[3] : 0f));
+			}
+		}
+		float length = 0;
+		for (int j = 1; j < rings.length; j++) {
+			length += Math.abs(rings[j][0] - rings[j - 1][0]) + Math.abs(rings[j][1] - rings[j - 1][1]);
+		}
+		surface(p, cell, 2f * (to - from) / 360f, Math.min(1f, length * 1.6f), to - from >= 360f, lit);
+		return this;
+	}
+
+	/** 앞이 벌어진 옷. rings 의 여섯째 값 = 앞에서 양쪽으로 열린 각도 */
+	public Sculpt coat(int cell, int sides, float square, float[]... rings) {
+		Vector3f[][] p = new Vector3f[sides + 1][rings.length];
+		for (int j = 0; j < rings.length; j++) {
+			float[] r = rings[j];
+			for (int i = 0; i <= sides; i++) {
+				double a = Math.toRadians(r[5] + (360 - 2 * r[5]) * i / sides - 90);
+				float c = (float) Math.cos(a), s = (float) Math.sin(a), k = (float) Math.pow(Math.pow(Math.abs(c), square) + Math.pow(Math.abs(s), square), -1.0 / square);
+				p[i][j] = new Vector3f(c * k * r[1] + r[4], r[0], s * k * r[2] + r[3]);
+			}
+		}
+		surface(p, cell, 2f, 1f, false, false);
+		return this;
+	}
+
+	/** 굽은 관. 점들을 부드럽게 지나고 굵기는 r0 에서 r1 로 변한다. */
+	public Sculpt tube(int cell, int sides, float r0, float r1, boolean lit, float[]... points) {
+		int steps = (points.length - 1) * 5;
+		Vector3f[][] p = new Vector3f[sides + 1][steps + 1];
+		Vector3f last = null;
+		for (int j = 0; j <= steps; j++) {
+			float t = j / (float) steps * (points.length - 1);
+			Vector3f c = along(points, t), d = along(points, Math.min(points.length - 1, t + 0.05f)).sub(along(points, Math.max(0, t - 0.05f))).normalize();
+			// 앞 단면의 방향을 이어받아 관이 꼬이지 않게 한다
+			Vector3f u = last == null ? (Math.abs(d.y) > 0.9f ? new Vector3f(0, 0, 1) : new Vector3f(0, 1, 0)).cross(d) : new Vector3f(last).fma(-last.dot(d), d);
+			last = u.normalize();
+			Vector3f v = new Vector3f(d).cross(u);
+			float r = r0 + (r1 - r0) * j / steps;
+			for (int i = 0; i <= sides; i++) {
+				double a = -Math.PI * 2 * i / sides;
+				p[i][j] = new Vector3f(c).fma((float) Math.cos(a) * r, u).fma((float) Math.sin(a) * r, v);
+			}
+		}
+		surface(p, cell, 1f, 2f, true, lit);
+		return this;
+	}
+
+	private static Vector3f along(float[][] p, float t) {
+		int i = Math.min(p.length - 2, (int) t);
+		float f = t - i;
+		Vector3f out = new Vector3f();
+		for (int k = 0; k < 3; k++) {
+			float a = p[Math.max(0, i - 1)][k], b = p[i][k], c = p[i + 1][k], d = p[Math.min(p.length - 1, i + 2)][k];
+			out.setComponent(k, 0.5f * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f));
+		}
+		return out;
+	}
+
+	/** 여섯 눈이 새겨진, 모서리가 둥근 주사위. */
+	public Sculpt die(float half, float round) {
+		// 면마다: 바깥, 오른쪽, 위. 마주 보는 눈의 합은 7 이다
+		int[][] sides = {{0, 1, 0, 1, 0, 0, 1}, {0, -1, 0, 1, 0, 0, 6}, {0, 0, -1, -1, 0, 0, 2}, {0, 0, 1, 1, 0, 0, 5}, {1, 0, 0, 0, 0, -1, 3}, {-1, 0, 0, 0, 0, 1, 4}};
+		int n = 14;
+		float in = half - round;
+		for (int[] f : sides) {
+			Vector3f o = new Vector3f(f[0], f[1], f[2]), r = new Vector3f(f[3], f[4], f[5]), u = new Vector3f(o).cross(r);
+			int cell = DICE - 1 + f[6];
+			Vector3f[][] p = new Vector3f[n + 1][n + 1], q = new Vector3f[n + 1][n + 1];
+			for (int i = 0; i <= n; i++) {
+				for (int j = 0; j <= n; j++) {
+					float a = grid(i, n, half, round), b = grid(j, n, half, round);
+					Vector3f flat = new Vector3f(o).mul(half).fma(a, r).fma(b, u), core = new Vector3f(Math.max(-in, Math.min(in, flat.x)), Math.max(-in, Math.min(in, flat.y)), Math.max(-in, Math.min(in, flat.z)));
+					q[i][j] = new Vector3f(flat).sub(core).normalize();
+					p[i][j] = core.fma(round, q[i][j]);
+				}
+			}
+			for (int i = 0; i < n; i++) {
+				for (int j = 0; j < n; j++) {
+					for (int[] k : new int[][] {{i, j}, {i + 1, j}, {i + 1, j + 1}, {i, j + 1}}) {
+						float a = grid(k[0], n, half, round) / half, b = grid(k[1], n, half, round) / half;
+						raw(p[k[0]][k[1]], q[k[0]][k[1]], (cell % 8 + 0.5f + 0.49f * a) / 8f, (cell / 8 + 0.5f - 0.49f * b) / 8f, SHINE, false);
+					}
+				}
+			}
+		}
+		return this;
+	}
+
+	/** 가장자리에 촘촘한 눈금. */
+	private static float grid(int i, int n, float half, float round) {
+		int edge = 5;
+		float in = half - round;
+		if (i <= edge) {
+			return -in - round * (float) Math.tan(Math.PI / 4 * (edge - i) / edge);
+		}
+		if (i >= n - edge) {
+			return in + round * (float) Math.tan(Math.PI / 4 * (i - n + edge) / edge);
+		}
+		return -in + 2 * in * (i - edge) / (n - 2 * edge);
+	}
+
+	public Sculpt ball(int cell, float rx, float ry, float rz, int sides, boolean lit) {
+		int rows = Math.max(4, sides / 2);
+		float[][] rings = new float[rows + 1][];
+		for (int j = 0; j <= rows; j++) {
+			double a = -Math.PI / 2 + Math.PI * j / rows;
+			float c = (float) Math.max(0, Math.cos(a));
+			rings[j] = new float[] {ry * (float) Math.sin(a), rx * c, rz * c};
+		}
+		return loft(cell, sides, 2f, 0, 360, lit, rings);
+	}
+
+	/** 모서리를 둥글린 상자. */
+	public Sculpt box(int cell, float hx, float hy, float hz, float bevel) {
+		int n = 4;
+		float[][] rings = new float[n * 2 + 2][];
+		rings[0] = new float[] {-hy, 0, 0};
+		for (int j = 0; j < n; j++) {
+			double a = Math.PI / 2 * j / (n - 1);
+			float in = bevel * (1 - (float) Math.sin(a)), up = bevel * (1 - (float) Math.cos(a));
+			rings[1 + j] = new float[] {-hy + up, hx - in, hz - in};
+			rings[n * 2 - j] = new float[] {hy - up, hx - in, hz - in};
+		}
+		rings[n * 2 + 1] = new float[] {hy, 0, 0};
+		return loft(cell, 24, 9f, rings);
+	}
+
+	/** 달걀 모양 얼굴에 그림을 씌운다. w h = 반폭·반높이, rx rz = 얼굴 단면 반지름 */
+	public Sculpt face(int cell, int span, float w, float h, float rx, float rz) {
+		int n = 16;
+		Vector3f[][] p = new Vector3f[n + 1][n + 1], q = new Vector3f[n + 1][n + 1];
+		for (int i = 0; i <= n; i++) {
+			for (int j = 0; j <= n; j++) {
+				float a = (-1f + 2f * i / n), b = -1f + 2f * j / n, y = b * h;
+				// 이마는 넓고 턱은 좁다
+				float t = Math.max(0f, -b), narrow = 1f - 0.30f * t - 0.62f * t * t * t * t * t * t, x = a * w * 0.92f * narrow;
+				float k = x / (rx * narrow + 0.004f), z = -(float) Math.sqrt(Math.max(0.02f, 1 - k * k)) * rz * (1f - 0.10f * t - 0.26f * t * t * t) + rz + 0.028f * Math.max(0, b) * 0.2f;
+				p[i][j] = new Vector3f(x, y, z - 0.004f - 0.022f * t * t);
+				q[i][j] = new Vector3f(k * 0.95f, 0.25f * b, -(float) Math.sqrt(Math.max(0.05f, 1 - k * k))).normalize();
+			}
+		}
+		for (int i = 0; i < n; i++) {
+			for (int j = 0; j < n; j++) {
+				for (int[] k : new int[][] {{i + 1, j}, {i, j}, {i, j + 1}, {i + 1, j + 1}}) {
+					raw(p[k[0]][k[1]], q[k[0]][k[1]], (cell % 8 + (0.5f - 0.496f * (-1f + 2f * k[0] / n)) * span) / 8f, (cell / 8 + (0.5f - 0.496f * (-1f + 2f * k[1] / n)) * span) / 8f, SHINE, false);
+				}
+			}
+		}
+		return this;
+	}
+
+	/** 위를 보는 원판에 그림을 통째로 입힌다. */
+	public Sculpt disc(int cell, int span, float y, float r, int sides) {
+		Vector3f up = new Vector3f(0, 1, 0);
+		for (int i = 0; i < sides; i++) {
+			double a = Math.PI * 2 * i / sides, b = Math.PI * 2 * (i + 1) / sides, mid = (a + b) / 2;
+			double[][] at = {{0, mid}, {1, b}, {1, mid}, {1, a}};
+			for (double[] k : at) {
+				float x = (float) (Math.sin(k[1]) * k[0]), z = (float) (-Math.cos(k[1]) * k[0]);
+				raw(new Vector3f(x * r, y, z * r), up, (cell % 8 + (0.5f + 0.496f * x) * span) / 8f, (cell / 8 + (0.5f + 0.496f * z) * span) / 8f, NONE, false);
+			}
+		}
+		return this;
+	}
+
+	/** 납작한 판에 그림 칸 하나(또는 여러 칸)를 통째로 입힌다. 앞면이 z-. w h = 반폭, curve = 옆으로 감기는 정도 */
+	public Sculpt decal(int cell, int span, float w, float h, float curve, boolean lit) {
+		int n = Math.abs(curve) < 1e-3f ? 1 : 10;
+		for (int i = 0; i < n; i++) {
+			float a = -1f + 2f * i / n, b = -1f + 2f * (i + 1) / n;
+			Vector3f[] p = {bent(b, -h, w, curve), bent(a, -h, w, curve), bent(a, h, w, curve), bent(b, h, w, curve)};
+			Vector3f na = new Vector3f((float) Math.sin(a * curve), 0, -(float) Math.cos(a * curve)), nb = new Vector3f((float) Math.sin(b * curve), 0, -(float) Math.cos(b * curve));
+			// 앞(z-)에서 보면 x+ 가 왼쪽이다
+			float ua = 0.5f - a * 0.496f, ub = 0.5f - b * 0.496f;
+			int finish = lit ? NONE : finish(cell);
+			float cu = cell % 8, cv = cell / 8;
+			raw(p[1], na, (cu + ua * span) / 8f, (cv + 0.996f * span) / 8f, finish, lit);
+			raw(p[0], nb, (cu + ub * span) / 8f, (cv + 0.996f * span) / 8f, finish, lit);
+			raw(p[3], nb, (cu + ub * span) / 8f, (cv + 0.004f * span) / 8f, finish, lit);
+			raw(p[2], na, (cu + ua * span) / 8f, (cv + 0.004f * span) / 8f, finish, lit);
+		}
+		return this;
+	}
+
+	private static Vector3f bent(float t, float y, float w, float curve) {
+		return Math.abs(curve) < 1e-3f ? new Vector3f(t * w, y, 0) : new Vector3f((float) Math.sin(t * curve) * w / curve, y, (1f - (float) Math.cos(t * curve)) * w / curve);
+	}
+
+	/** 카드 무늬 넷의 윤곽. 0 = 스페이드, 1 = 하트, 2 = 다이아, 3 = 클럽. 높이가 2 쯤 된다. */
+	public static float[][] suit(int suit) {
+		int n = 48;
+		float[][] out = new float[n][];
+		for (int i = 0; i < n; i++) {
+			double t = Math.PI * 2 * i / n;
+			double x, y;
+			switch (suit) {
+				case 1 -> {
+					x = Math.pow(Math.sin(t), 3);
+					y = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 15.5 + 0.12;
+				}
+				case 2 -> {
+					double c = Math.cos(t), s = Math.sin(t), k = Math.pow(Math.pow(Math.abs(c), 1.15) + Math.pow(Math.abs(s), 1.15), -1 / 1.15);
+					x = 0.78 * s * k;
+					y = 1.06 * c * k;
+				}
+				case 3 -> {
+					double r = 0.56 + 0.44 * Math.pow(Math.abs(Math.cos(1.5 * t)), 0.55);
+					x = r * Math.sin(t);
+					y = r * Math.cos(t);
+				}
+				default -> {
+					x = Math.pow(Math.sin(t), 3);
+					y = -((13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 15.5 + 0.12);
+				}
+			}
+			out[i] = new float[] {(float) x, (float) y};
+		}
+		return out;
+	}
+
+	/** 윤곽을 두께만큼 밀어 낸 판. 가장자리가 볼록하게 부푼다. */
+	public Sculpt plate(int cell, float[][] outline, float scale, float half) {
+		return plate(cell, outline, scale, half, false);
+	}
+
+	/** 빛나는 판. */
+	public Sculpt plateLit(float[][] outline, float scale, float half) {
+		return plate(EYE, outline, scale, half, true);
+	}
+
+	private Sculpt plate(int cell, float[][] outline, float scale, float half, boolean lit) {
+		int n = outline.length, rows = 7;
+		float cx = 0, cy = 0, area = 0;
+		for (int i = 0; i < n; i++) {
+			cx += outline[i][0] / n;
+			cy += outline[i][1] / n;
+			area += outline[i][0] * outline[(i + 1) % n][1] - outline[(i + 1) % n][0] * outline[i][1];
+		}
+		float[][] profile = {{0f, 1f}, {0.55f, 1f}, {0.86f, 0.86f}, {1f, 0.40f}, {1f, -0.40f}, {0.86f, -0.86f}, {0.55f, -1f}, {0f, -1f}};
+		Vector3f[][] p = new Vector3f[n + 1][rows + 1];
+		for (int i = 0; i <= n; i++) {
+			float[] o = outline[area < 0 ? i % n : (n - i) % n];
+			for (int j = 0; j <= rows; j++) {
+				p[i][j] = new Vector3f((cx + (o[0] - cx) * profile[j][0]) * scale, (cy + (o[1] - cy) * profile[j][0]) * scale, -half * profile[j][1]);
+			}
+		}
+		surface(p, cell, 4f, 1f, true, lit);
+		return this;
+	}
+
+	// ---- 관절 -----------------------------------------------------------------
+
+	/** 두 마디 팔다리. 각 행렬은 마디의 시작에서 y- 쪽으로 뻗는 좌표계다. front = 마디의 앞(z-)이 향할 쪽 */
+	public static Matrix4f[] limb(Vector3f root, Vector3f target, Vector3f pole, float l1, float l2) {
+		Vector3f line = new Vector3f(target).sub(root);
+		float d = Math.max(0.05f, Math.min(line.length(), (l1 + l2) * 0.998f));
+		line.normalize();
+		float along = (l1 * l1 - l2 * l2 + d * d) / (2 * d), bend = (float) Math.sqrt(Math.max(0, l1 * l1 - along * along));
+		Vector3f out = new Vector3f(pole).fma(-pole.dot(line), line);
+		if (out.lengthSquared() < 1e-5f) {
+			out.set(line.y, line.z, line.x);
+		}
+		out.normalize();
+		Vector3f joint = new Vector3f(root).fma(along, line).fma(bend, out), end = new Vector3f(root).fma(d, line);
+		return new Matrix4f[] {bone(root, joint, out), bone(joint, end, out), new Matrix4f().translate(end)};
+	}
+
+	private static Matrix4f bone(Vector3f a, Vector3f b, Vector3f front) {
+		Vector3f y = new Vector3f(a).sub(b).normalize(), z = new Vector3f(front).fma(-front.dot(y), y).normalize().negate(), x = new Vector3f(y).cross(z);
+		return new Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, a.x, a.y, a.z, 1);
+	}
+}

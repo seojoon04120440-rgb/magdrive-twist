@@ -39,7 +39,7 @@ public final class BalisongFeature extends FeatureRenderer<AbstractClientPlayerE
 		}
 		base.mul(balisong.solver.scene).mul(hand);
 		boolean fine = player.squaredDistanceTo(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 12;
-		GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
+		GamePainter painter = GamePainter.held(player, consumers, light, OverlayTexture.DEFAULT_UV, null);
 		BalisongHands.blade(painter, base, balisong.knife(), right ? 1 : -1, balisong.finish, balisong.body().get(CardPose.GLOW), fine);
 		BladeCards.draw(painter, base.mul(BalisongHands.knife(balisong.knife(), right ? 1 : -1)), balisong.wrapped(), ClientCube.now(), !fine);
 	}

@@ -1,0 +1,119 @@
+"""딜러의 보스 음악 세 판. 진짜 첼로(튕기기·긋기)와 드럼 녹음(CC0)을 악보대로 연주시킨 스윙이다. 곡은 이 모드를 위해 새로 썼다.
+
+    python3 tools/gen_music.py
+"""
+import functools, pathlib, subprocess, tempfile
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import butter, sosfilt, fftconvolve
+SR = 44100; ROOT = pathlib.Path(__file__).resolve().parent; F = ROOT / 'foley'; OUT = ROOT.parent / 'src/main/resources/assets/trick_casino/sounds'
+rng = np.random.default_rng(7)
+@functools.lru_cache(None)
+def load(p):
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(F / p), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).astype(float)
+    k = int(np.argmax(np.abs(x) > .06 * np.abs(x).max())); x = x[max(0, k - 60):]; return x / np.abs(x).max()
+CELLO = {'C2': 36, 'G2': 43, 'D3': 50, 'A3': 57}; SAX = {'sax06': 62, 'sax00': 63, 'sax08': 64, 'sax04': 66, 'sax10': 67}
+def pitch(x, semis, n):
+    r = 2 ** (semis / 12); m = min(n, int((len(x) - 2) / r)); t = np.arange(m) * r; i = t.astype(int); f = t - i; return x[i] * (1 - f) + x[i + 1] * f
+def env(x, sec, rel=.08, att=.004):
+    n = min(len(x), int((sec + rel) * SR)); x = x[:n].copy(); a = min(n, max(2, int(att * SR))); x[:a] *= np.linspace(0, 1, a); r = min(n, int(rel * SR)); x[-r:] *= np.cos(np.linspace(0, np.pi / 2, r)) ** 2; return x
+def cello(kind, m, sec, take=1, rel=.12, att=.004):
+    n = min(CELLO, key=lambda k: abs(CELLO[k] - m) + (3 if CELLO[k] > m + 2 else 0)); return env(pitch(load(f'novice_cello/{n} {kind} {take}.ogg'), m - CELLO[n], int((sec + rel + .1) * SR)), sec, rel, att)
+def sax(m, sec): n = min(SAX, key=lambda k: abs(SAX[k] - m)); return env(pitch(load(f'kenney_sax/{n}.ogg'), m - SAX[n], int((sec + .1) * SR)), sec, .07)
+def drum(n, rate=0., sec=1.2, rel=.3): return env(pitch(load(n), rate, int((sec + rel) * SR)), sec, rel, .0005)
+def filt(x, kind, f): return sosfilt(butter(2, f, kind, fs=SR, output='sos'), x)
+# ---- 악보: D 단조 16마디 -------------------------------------------------------
+CH = [('Dm6', 38, (62, 65, 69, 71)), ('Dm6', 38, (62, 65, 69, 71)), ('Gm6', 43, (58, 62, 64, 67)), ('A7', 45, (61, 64, 67, 70)), ('Dm6', 38, (62, 65, 69, 71)), ('Bb7', 46, (58, 62, 65, 68)), ('Em7b5/A7', 40, (62, 64, 67, 70)), ('Dm', 38, (62, 65, 69, 74)),
+      ('Gm', 43, (58, 62, 65, 67)), ('C7', 36, (58, 60, 64, 67)), ('F', 41, (57, 60, 65, 69)), ('Bb', 46, (58, 62, 65, 69)), ('Em7b5', 40, (58, 62, 64, 67)), ('A7', 45, (61, 64, 67, 70)), ('Dm', 38, (62, 65, 69, 74)), ('A7', 45, (61, 64, 67, 73))]
+THIRD = {'Dm6': 3, 'Gm6': 3, 'A7': 4, 'Bb7': 4, 'Em7b5/A7': 3, 'Dm': 3, 'Gm': 3, 'C7': 4, 'F': 4, 'Bb': 4, 'Em7b5': 3}
+MEL = [[(0, 1, 62), (1, .5, 65), (1.5, .5, 64), (2, 1, 62), (3, .5, 61), (3.5, .5, 62)], [(0, 2.5, 69), (3, .5, 68), (3.5, .5, 69)], [(0, 1, 70), (1, .5, 69), (1.5, .5, 67), (2, 1, 64), (3, 1, 67)], [(0, 2.5, 61), (3, .5, 64), (3.5, .5, 67)],
+       [(0, 1, 65), (1, .5, 69), (1.5, .5, 68), (2, 1, 69), (3, .5, 74), (3.5, .5, 72)], [(0, 1.5, 70), (1.5, .5, 68), (2, 1.5, 65), (3.5, .5, 62)], [(0, 1, 64), (1, .5, 67), (1.5, .5, 70), (2, 1, 69), (3, 1, 61)], [(0, 2, 62), (2.5, .5, 57), (3, 1, 62)],
+       [(0, 1.5, 70), (1.5, .5, 69), (2, 1, 70), (3, 1, 74)], [(0, 1.5, 72), (1.5, .5, 70), (2, 2, 64)], [(0, 1.5, 69), (1.5, .5, 67), (2, 1, 69), (3, 1, 72)], [(0, 1.5, 70), (1.5, .5, 69), (2, 2, 62)], [(0, 1, 67), (1, 1, 70), (2, 1, 74), (3, 1, 70)], [(0, 1.5, 73), (1.5, .5, 70), (2, 1, 67), (3, 1, 64)], [(0, 1, 65), (1, 1, 62), (2, 2, 57)], [(0, .5, 61), (.5, .5, 64), (1, .5, 67), (1.5, .5, 70), (2, 2, 73)]]
+class Band:
+    def __init__(s, bpm, bars, swing): s.q = 60 / bpm; s.n = int(round(bars * 4 * s.q * SR)); s.L = np.zeros(s.n); s.R = np.zeros(s.n); s.wetL = np.zeros(s.n); s.sw = swing; s.bars = bars
+    def t(s, bar, beat): f = beat % 1; b = int(beat); return (bar * 4 + b + (f * 2 * s.sw if f <= .5 else s.sw + (f - .5) * 2 * (1 - s.sw))) * s.q
+    def add(s, bar, beat, x, g, pan=0., wet=.2, late=0.):
+        i = int((s.t(bar, beat) + late + rng.normal(0, .0035)) * SR) % s.n; a = (pan + 1) * np.pi / 4; idx = (i + np.arange(len(x))) % s.n
+        # 끝을 넘긴 울림은 처음으로 돌아온다: 이음매 없는 반복
+        np.add.at(s.L, idx, x * g * np.cos(a) * 1.3); np.add.at(s.R, idx, x * g * np.sin(a) * 1.3); np.add.at(s.wetL, idx, x * g * wet)
+    def master(s, loud):
+        out = []
+        for ch, seed in ((s.L, 1), (s.R, 2)):
+            r = np.random.default_rng(seed); n = int(1.5 * SR); ir = r.normal(0, 1, n) * np.exp(-np.arange(n) / (n * .20)); ir = filt(filt(ir, 'high', 250), 'low', 5200); ir[:int(.012 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum())
+            w = fftconvolve(np.concatenate([s.wetL[-n:], s.wetL]), ir)[n:n + s.n]; x = np.concatenate([(ch + w)[-SR:], ch + w]); x = x + .9 * filt(x, 'high', 3200); out.append(filt(x, 'high', 32)[SR:])
+        x = np.stack(out, 1); e = np.sqrt((x ** 2).mean()); x *= 10 ** (loud / 20) / e; return np.tanh(x * 1.05) * .93
+def walk(b, bar, i, g, busy=0):
+    name, root, _ = CH[i % 16]; nxt = CH[(i + 1) % 16][1]; low = lambda m: m - 12 if m > 43 else m
+    third = THIRD[name]; five = 6 if 'b5' in name else 7
+    line = [root, root + third, root + five, nxt + (1 if (i % 2) else -1)] if i % 4 != 1 else [root, root + five, root + 12 if root < 40 else root + third, nxt - 1]
+    if name == 'Em7b5/A7': line = [40, 46, 45, 49 - 12 + 0]
+    for k, m in enumerate(line):
+        m = low(m) if low(m) >= 31 else m
+        b.add(bar, k, filt(cello('Pluck', m - 0, b.q * .92, 1 + (k + bar) % 2, .06), 'low', 1900), g * (1. if k % 2 == 0 else .88), -.05, .06)
+        b.add(bar, k, cello('Pluck', m, b.q * .5, 1 + (k + bar) % 2, .05), g * .28, -.05, .05)
+        if busy and k in (1, 3) and (bar + k) % busy == 0: b.add(bar, k + .5, filt(cello('Pluck', m, b.q * .3, 2, .04), 'low', 1700), g * .55, -.05, .05)
+def tune(b, bar, i, g, octave=0, kind='Sustain', pan=.18, short=1.):
+    for beat, d, m in MEL[i % 16]:
+        sec = d * b.q * .96 * short; x = cello(kind, m + octave, sec, 1, .10, .035 if kind == 'Sustain' else .003)
+        if kind == 'Sustain' and sec > .35:
+            n = np.arange(len(x)); vib = 1 + .06 * np.sin(2 * np.pi * 5.4 * n / SR) * np.clip(n / SR / .3 - .6, 0, 1); x = x * vib
+        b.add(bar, beat, x, g * (1.05 if beat == 0 else .95), pan, .34)
+def chord(b, bar, beat, i, sec, g, kind='Sforzando', drop=12):
+    for k, m in enumerate(CH[i % 16][2]): b.add(bar, beat, cello(kind, m - drop + (12 if drop and m - drop < 50 else 0), sec, 1 + k % 2, .09), g * (.8 if k in (1, 2) else 1), -.5 + .33 * k, .3)
+def horns(b, bar, beat, i, sec, g):
+    for k, m in enumerate(CH[i % 16][2][1:]): b.add(bar, beat, sax(m, sec), g, .45 - .3 * k, .3)
+def ride(b, bar, g, busy=True):
+    for beat in ((0, 1, 1.5, 2, 3, 3.5) if busy else (0, 1, 2, 3)): b.add(bar, beat, drum('karoryfer_drums/ride.ogg', 0, .5, .5), g * 1.6 * (.75 if beat % 1 else 1.) * (1.15 if beat in (1, 3) else 1), .4, .1)
+def song(part):
+    if part == 1:   # 느긋한 스윙: 손가락 튕기기, 걷는 베이스, 튕기는 선율 → 긋는 선율
+        b = Band(116, 32, .64)
+        for bar in range(32):
+            i = bar % 16; walk(b, bar, i, .95)
+            for beat in (1, 3): b.add(bar, beat, drum('toolbox/SNAP.ogg', 0, .25, .1), .42, .25, .5); b.add(bar, beat, drum('karoryfer_drums/hat_tight.ogg', 0, .12, .05), 0.48, .35, .08)
+            if bar >= 8: ride(b, bar, .16)
+            if bar % 2 == 0: b.add(bar, 0, drum('karoryfer_drums/kick.ogg', 0, .3, .2), .32, 0, .05)
+            if bar < 8: tune(b, bar, i, .52, 0, 'Pluck', .2)
+            elif bar < 16: tune(b, bar, i, .40)
+            elif bar < 24: tune(b, bar, i, .36, 0); tune(b, bar, i, .22, -12, 'Pluck', -.25)
+            else: tune(b, bar, i, .42)
+            if bar >= 12 and bar % 2: chord(b, bar, 1.5, i, .16, .15); chord(b, bar, 3, i, .12, .11)
+            if bar % 8 == 7: [b.add(bar, 2 + k * .5, drum('karoryfer_drums/snare_small.ogg', 0, .2, .1), .14 + .05 * k, -.1, .2) for k in range(4)]
+            if bar % 16 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.6, 1.2), .15, -.4, .2)
+        return b.master(-17.5)
+    if part == 2:   # 판돈을 올린다: 드럼 전부, 브라스처럼 때리는 첼로와 색소폰
+        b = Band(142, 32, .62)
+        for bar in range(32):
+            i = bar % 16; walk(b, bar, i, .98, 2); ride(b, bar, .20)
+            for beat in (1, 3): b.add(bar, beat, drum('karoryfer_drums/hat_tight.ogg', 0, .1, .05), 0.54, .35, .06); b.add(bar, beat, drum('karoryfer_drums/snare.ogg', 0, .25, .15), .22 if bar < 8 else .30, -.1, .16)
+            for beat in (0, 2): b.add(bar, beat, drum('karoryfer_drums/kick.ogg', 0, .3, .2), .48, 0, .05)
+            if bar % 4 == 3: b.add(bar, 2.5, drum('karoryfer_drums/kick.ogg', 0, .3, .2), .40, 0, .05)
+            tune(b, bar, i, .40, 0)
+            if bar >= 16: tune(b, bar, i, .20, 12, 'Sustain', -.3)
+            for beat, g in (((0, 1.), (1.5, .9)) if bar % 2 == 0 else ((.5, .8), (2, 1.), (3.5, .85))): chord(b, bar, beat, i, .15, .20 * g); horns(b, bar, beat, i, .16, .16 * g)
+            if bar % 8 == 7:
+                for k, d in enumerate(('snare', 'snare', 'tom_hi', 'tom_hi', 'tom_lo', 'tom_lo')): b.add(bar, 1 + k * .5, drum(f'karoryfer_drums/{d}.ogg', 0, .3, .2), .26 + .03 * k, .3 - .12 * k, .18)
+            if bar % 8 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.6, 1.2), .24, -.4, .2)
+        return b.master(-16.)
+    b = Band(178, 48, .59)   # 올인: 쉬지 않는 첼로 연타 위로 선율이 옥타브로 울린다
+    for bar in range(48):
+        i = bar % 16; walk(b, bar, i, .90, 1); root = CH[i][1]
+        for k in range(8):
+            m = CH[i][2][(0, 1, 2, 1, 3, 1, 2, 1)[k]] - 12; b.add(bar, k * .5, cello('Sforzando', m, b.q * .30, 1 + k % 2, .05), .20 * (1.25 if k % 4 == 0 else 1.) * (1 if bar >= 8 or k % 2 == 0 else .6), -.35, .16)
+        ride(b, bar, .22)
+        for beat in (0, 1, 2, 3): b.add(bar, beat, drum('karoryfer_drums/kick_big.ogg' if beat == 0 else 'karoryfer_drums/kick.ogg', 0, .22, .15), .52 if beat % 2 == 0 else .34, 0, .05)
+        for beat in (1, 3): b.add(bar, beat, drum('karoryfer_drums/snare.ogg', 0, .22, .15), .40, -.1, .16)
+        if bar >= 16: b.add(bar, 3.5, drum('karoryfer_drums/snare.ogg', 0, .12, .1), .16, -.1, .12)
+        if bar >= 4: tune(b, bar, i, .40, 0); tune(b, bar, i, .24 if bar < 32 else .32, 12, 'Sustain', -.3)
+        for beat, g in (((0, 1.), (2.5, .9)) if bar % 2 == 0 else ((1, .9), (2.5, 1.), (3.5, .8))): chord(b, bar, beat, i, .13, .20 * g); horns(b, bar, beat, i, .15, .19 * g)
+        if bar % 4 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.4, 1.), .26 if bar % 8 == 0 else .15, -.4, .2)
+        if bar % 8 == 7:
+            for k, d in enumerate(('tom_hi', 'snare', 'tom_hi', 'snare', 'tom_lo', 'tom_lo', 'tom_lo', 'snare')): b.add(bar, k * .5, drum(f'karoryfer_drums/{d}.ogg', 0, .25, .2), .30 + .02 * k, .35 - .1 * k, .18)
+        if bar % 16 == 15: b.add(bar, 0, drum('karoryfer_drums/kick_big.ogg', 0, .5, .4), .5, 0, .2)
+    return b.master(-15.)
+if __name__ == '__main__':
+    OUT.mkdir(parents=True, exist_ok=True)
+    for part in (1, 2, 3):
+        x = song(part)
+        with tempfile.NamedTemporaryFile(suffix='.wav') as w:
+            wavfile.write(w.name, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16)); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w.name, '-c:a', 'libvorbis', '-q:a', '4', str(OUT / f'music_dealer_{part}.ogg')], check=True)
+        print(part, f'{len(x) / SR:.1f}s peak {np.abs(x).max():.2f} seam {np.abs(x[0] - x[-1]).max():.3f}')

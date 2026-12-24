@@ -1,5 +1,6 @@
 package com.trick_chip.client;
 
+import com.magdrive_twist.client.render.GamePainter;
 import com.magdrive_twist.client.ClientCube;
 import com.magdrive_twist.client.ClientMomentum;
 import com.magdrive_twist.client.MagDriveTwistClient;
@@ -52,7 +53,7 @@ public class TrickChipClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.TRICK_CHIP, new ChipItemRenderer());
+		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.TRICK_CHIP, GamePainter.finished(new ChipItemRenderer()));
 		EntityRendererRegistry.register(ModEntities.TRICK_CHIP, TrickChipRenderer::new);
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof PlayerEntityRenderer player) {

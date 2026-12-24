@@ -1,0 +1,321 @@
+{
+  "blade_rush": {
+    "subtitle": "subtitles.trick_casino.blade_rush",
+    "sounds": [
+      "trick_casino:blade_rush_1",
+      "trick_casino:blade_rush_2",
+      "trick_casino:blade_rush_3"
+    ]
+  },
+  "card_land": {
+    "subtitle": "subtitles.trick_casino.card_land",
+    "sounds": [
+      "trick_casino:card_land_1",
+      "trick_casino:card_land_2",
+      "trick_casino:card_land_3"
+    ]
+  },
+  "card_stab": {
+    "subtitle": "subtitles.trick_casino.card_stab",
+    "sounds": [
+      "trick_casino:card_stab_1",
+      "trick_casino:card_stab_2",
+      "trick_casino:card_stab_3"
+    ]
+  },
+  "card_throw": {
+    "subtitle": "subtitles.trick_casino.card_throw",
+    "sounds": [
+      "trick_casino:card_throw_1",
+      "trick_casino:card_throw_2",
+      "trick_casino:card_throw_3"
+    ]
+  },
+  "card_vanish": {
+    "subtitle": "subtitles.trick_casino.card_vanish",
+    "sounds": [
+      "trick_casino:card_vanish"
+    ]
+  },
+  "chip_crash": {
+    "subtitle": "subtitles.trick_casino.chip_crash",
+    "sounds": [
+      {
+        "name": "trick_casino:chip_crash_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "trick_casino:chip_crash_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "trick_casino:chip_crash_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "chip_fall": {
+    "subtitle": "subtitles.trick_casino.chip_fall",
+    "sounds": [
+      "trick_casino:chip_fall"
+    ]
+  },
+  "chip_land": {
+    "subtitle": "subtitles.trick_casino.chip_land",
+    "sounds": [
+      "trick_casino:chip_land_1",
+      "trick_casino:chip_land_2",
+      "trick_casino:chip_land_3"
+    ]
+  },
+  "chip_roll": {
+    "subtitle": "subtitles.trick_casino.chip_roll",
+    "sounds": [
+      "trick_casino:chip_roll"
+    ]
+  },
+  "crit": {
+    "subtitle": "subtitles.trick_casino.crit",
+    "sounds": [
+      "trick_casino:crit_1",
+      "trick_casino:crit_2",
+      "trick_casino:crit_3"
+    ]
+  },
+  "cube_rise": {
+    "subtitle": "subtitles.trick_casino.cube_rise",
+    "sounds": [
+      "trick_casino:cube_rise"
+    ]
+  },
+  "dealer_all_in": {
+    "subtitle": "subtitles.trick_casino.dealer_all_in",
+    "sounds": [
+      {
+        "name": "trick_casino:dealer_all_in",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "dealer_bow": {
+    "subtitle": "subtitles.trick_casino.dealer_bow",
+    "sounds": [
+      "trick_casino:dealer_bow"
+    ]
+  },
+  "dealer_break": {
+    "subtitle": "subtitles.trick_casino.dealer_break",
+    "sounds": [
+      "trick_casino:dealer_break"
+    ]
+  },
+  "dealer_fall": {
+    "subtitle": "subtitles.trick_casino.dealer_fall",
+    "sounds": [
+      {
+        "name": "trick_casino:dealer_fall",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "dealer_hurt": {
+    "subtitle": "subtitles.trick_casino.dealer_hurt",
+    "sounds": [
+      "trick_casino:dealer_hurt_1",
+      "trick_casino:dealer_hurt_2",
+      "trick_casino:dealer_hurt_3"
+    ]
+  },
+  "dealer_shift": {
+    "subtitle": "subtitles.trick_casino.dealer_shift",
+    "sounds": [
+      {
+        "name": "trick_casino:dealer_shift",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "dealer_windup": {
+    "subtitle": "subtitles.trick_casino.dealer_windup",
+    "sounds": [
+      "trick_casino:dealer_windup_1",
+      "trick_casino:dealer_windup_2",
+      "trick_casino:dealer_windup_3"
+    ]
+  },
+  "dice_blast": {
+    "subtitle": "subtitles.trick_casino.dice_blast",
+    "sounds": [
+      {
+        "name": "trick_casino:dice_blast_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "trick_casino:dice_blast_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "trick_casino:dice_blast_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "dice_fuse": {
+    "subtitle": "subtitles.trick_casino.dice_fuse",
+    "sounds": [
+      "trick_casino:dice_fuse"
+    ]
+  },
+  "dice_hop": {
+    "subtitle": "subtitles.trick_casino.dice_hop",
+    "sounds": [
+      "trick_casino:dice_hop_1",
+      "trick_casino:dice_hop_2",
+      "trick_casino:dice_hop_3"
+    ]
+  },
+  "finger_snap": {
+    "subtitle": "subtitles.trick_casino.finger_snap",
+    "sounds": [
+      "trick_casino:finger_snap"
+    ]
+  },
+  "floor_turn": {
+    "subtitle": "subtitles.trick_casino.floor_turn",
+    "sounds": [
+      "trick_casino:floor_turn_1",
+      "trick_casino:floor_turn_2",
+      "trick_casino:floor_turn_3"
+    ]
+  },
+  "gear_reroll": {
+    "subtitle": "subtitles.trick_casino.gear_reroll",
+    "sounds": [
+      "trick_casino:gear_reroll"
+    ]
+  },
+  "gear_wear": {
+    "subtitle": "subtitles.trick_casino.gear_wear",
+    "sounds": [
+      "trick_casino:gear_wear"
+    ]
+  },
+  "golem_death": {
+    "subtitle": "subtitles.trick_casino.golem_death",
+    "sounds": [
+      "trick_casino:golem_death"
+    ]
+  },
+  "golem_hurt": {
+    "subtitle": "subtitles.trick_casino.golem_hurt",
+    "sounds": [
+      "trick_casino:golem_hurt_1",
+      "trick_casino:golem_hurt_2",
+      "trick_casino:golem_hurt_3"
+    ]
+  },
+  "golem_raise": {
+    "subtitle": "subtitles.trick_casino.golem_raise",
+    "sounds": [
+      "trick_casino:golem_raise"
+    ]
+  },
+  "golem_slam": {
+    "subtitle": "subtitles.trick_casino.golem_slam",
+    "sounds": [
+      {
+        "name": "trick_casino:golem_slam_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "trick_casino:golem_slam_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "trick_casino:golem_slam_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "golem_step": {
+    "subtitle": "subtitles.trick_casino.golem_step",
+    "sounds": [
+      "trick_casino:golem_step_1",
+      "trick_casino:golem_step_2",
+      "trick_casino:golem_step_3"
+    ]
+  },
+  "knife_open": {
+    "subtitle": "subtitles.trick_casino.knife_open",
+    "sounds": [
+      "trick_casino:knife_open"
+    ]
+  },
+  "lacquer": {
+    "subtitle": "subtitles.trick_casino.lacquer",
+    "sounds": [
+      "trick_casino:lacquer"
+    ]
+  },
+  "music_dealer_1": {
+    "subtitle": "subtitles.trick_casino.music_dealer_1",
+    "sounds": [
+      {
+        "name": "trick_casino:music_dealer_1",
+        "stream": true
+      }
+    ]
+  },
+  "music_dealer_2": {
+    "subtitle": "subtitles.trick_casino.music_dealer_2",
+    "sounds": [
+      {
+        "name": "trick_casino:music_dealer_2",
+        "stream": true
+      }
+    ]
+  },
+  "music_dealer_3": {
+    "subtitle": "subtitles.trick_casino.music_dealer_3",
+    "sounds": [
+      {
+        "name": "trick_casino:music_dealer_3",
+        "stream": true
+      }
+    ]
+  },
+  "soldier_death": {
+    "subtitle": "subtitles.trick_casino.soldier_death",
+    "sounds": [
+      "trick_casino:soldier_death"
+    ]
+  },
+  "soldier_hurt": {
+    "subtitle": "subtitles.trick_casino.soldier_hurt",
+    "sounds": [
+      "trick_casino:soldier_hurt_1",
+      "trick_casino:soldier_hurt_2",
+      "trick_casino:soldier_hurt_3"
+    ]
+  },
+  "soldier_step": {
+    "subtitle": "subtitles.trick_casino.soldier_step",
+    "sounds": [
+      "trick_casino:soldier_step_1",
+      "trick_casino:soldier_step_2",
+      "trick_casino:soldier_step_3"
+    ]
+  },
+  "spear": {
+    "subtitle": "subtitles.trick_casino.spear",
+    "sounds": [
+      "trick_casino:spear"
+    ]
+  },
+  "table_spin": {
+    "subtitle": "subtitles.trick_casino.table_spin",
+    "sounds": [
+      "trick_casino:table_spin"
+    ]
+  }
+}

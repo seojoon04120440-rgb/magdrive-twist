@@ -1,0 +1,270 @@
+package com.trick_casino.client.render;
+
+import com.cardistry_deck.client.render.CardMesh;
+import com.cardistry_deck.client.render.DeckDrawer;
+import com.magdrive_twist.client.render.GamePainter;
+import com.trick_casino.block.DealerTableEntity;
+import com.trick_casino.boss.DealerMove;
+import com.trick_casino.entity.CardSoldierEntity;
+import com.trick_casino.entity.CasinoMob;
+import com.trick_casino.entity.CasinoShot;
+import com.trick_casino.entity.ChipGolemEntity;
+import com.trick_casino.entity.DealerEntity;
+import com.trick_casino.entity.DiceBombEntity;
+import com.trick_casino.gear.GearData;
+import com.trick_casino.gear.GearInventory;
+import com.trick_casino.gear.GearItem;
+import com.trick_chip.client.render.ChipDrawer;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.entity.BlockEntityRenderer;
+import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRendererContext;
+import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
+
+/** 카지노의 몹, 던진 것, 테이블, 장비를 그리는 렌더러들. */
+public final class CasinoRenderers {
+	private CasinoRenderers() {
+	}
+
+	/** 몸 방향, 걸음, 맞은 색을 준비해 주는 공통 부분. 모델은 z- 를 보고 선다. */
+	private abstract static class MobRenderer<T extends CasinoMob> extends EntityRenderer<T> {
+		MobRenderer(EntityRendererFactory.Context context, float shadow) {
+			super(context);
+			shadowRadius = shadow;
+		}
+
+		@Override
+		public void render(T mob, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+			if (!mob.isInvisible()) {
+				float body = MathHelper.lerpAngleDegrees(delta, mob.prevBodyYaw, mob.bodyYaw), look = MathHelper.clamp(MathHelper.wrapDegrees(MathHelper.lerpAngleDegrees(delta, mob.prevHeadYaw, mob.headYaw) - body), -60, 60), nod = -MathHelper.lerp(delta, mob.prevPitch, mob.getPitch());
+				float pace = Math.min(1f, mob.limbAnimator.getSpeed(delta)), walk = mob.limbAnimator.getPos(delta) * 0.75f;
+				Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).rotateY((float) Math.toRadians(180 - body));
+				boolean fine = mob.squaredDistanceTo(dispatcher.camera.getPos()) < 100;
+				draw(mob, new GamePainter(consumers, light, OverlayTexture.packUv(0, OverlayTexture.getV(mob.hurtTime > 0 && mob.deathTime == 0)), null), m, walk, pace, look, nod, delta, fine);
+			}
+			super.render(mob, yaw, delta, matrices, consumers, light);
+		}
+
+		abstract void draw(T mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine);
+
+		/** 죽으면 제자리에 폭삭 주저앉는다. */
+		static boolean collapse(CasinoMob mob, Matrix4f m, float delta, float ticks) {
+			if (mob.deathTime <= 0) {
+				return true;
+			}
+			float t = (mob.deathTime + delta) / ticks;
+			if (t >= 1f) {
+				return false;
+			}
+			m.scale(1f - 0.35f * t);
+			return true;
+		}
+
+		@Override
+		public Identifier getTexture(T entity) {
+			return GamePainter.CASINO;
+		}
+	}
+
+	public static final class Soldier extends MobRenderer<CardSoldierEntity> {
+		public Soldier(EntityRendererFactory.Context context) {
+			super(context, 0.4f);
+		}
+
+		@Override
+		void draw(CardSoldierEntity mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine) {
+			if (collapse(mob, m, delta, 4)) {
+				SoldierDrawer.draw(painter, m, SoldierDrawer.pose(walk, pace, mob.action(), mob.actionTime(delta), mob.age + delta), mob.card(), mob.skin(), look, nod, mob.isAlive() ? 0.9f : 0f, fine, 0xFFFFFF);
+			}
+		}
+	}
+
+	public static final class Golem extends MobRenderer<ChipGolemEntity> {
+		public Golem(EntityRendererFactory.Context context) {
+			super(context, 0.8f);
+		}
+
+		@Override
+		void draw(ChipGolemEntity mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine) {
+			if (collapse(mob, m, delta, 4)) {
+				float crack = 1f - mob.getHealth() / mob.getMaxHealth();
+				GolemDrawer.draw(painter, m, GolemDrawer.pose(walk * 0.8f, pace, mob.action(), mob.actionTime(delta), mob.age + delta), mob.look(), look, nod, mob.age + delta, crack, mob.action() != 0 ? 1f : 0.7f, fine);
+			}
+		}
+	}
+
+	public static final class Dice extends MobRenderer<DiceBombEntity> {
+		public Dice(EntityRendererFactory.Context context) {
+			super(context, 0.45f);
+		}
+
+		@Override
+		void draw(DiceBombEntity mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine) {
+			if (!collapse(mob, m, delta, 5)) {
+				return;
+			}
+			// 몸 방향과 상관없이 구른 자세 그대로
+			m.rotateY((float) Math.toRadians(MathHelper.lerpAngleDegrees(delta, mob.prevBodyYaw, mob.bodyYaw) - 180));
+			float fuse = mob.action() == DiceBombEntity.FUSE ? mob.actionTime(delta) / DiceBombEntity.FUSE_TICKS : 0f;
+			// 끝이 다가올수록 빠르게 깜빡이며 부푼다
+			float beat = fuse <= 0 ? 0 : 0.5f - 0.5f * (float) Math.cos(fuse * fuse * 34), swell = 1f + 0.16f * fuse * fuse + 0.05f * beat;
+			m.translate(0, DiceDrawer.HALF * swell, 0).scale(swell).rotate(new org.joml.Quaternionf(mob.lastRoll).slerp(mob.roll, delta));
+			DiceDrawer.draw(painter, m, fuse, fuse * (0.35f + 0.65f * beat), fine, 0xFFFFFF);
+		}
+	}
+
+	public static final class Dealer extends MobRenderer<DealerEntity> {
+		public Dealer(EntityRendererFactory.Context context) {
+			super(context, 0.5f);
+		}
+
+		@Override
+		void draw(DealerEntity mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine) {
+			int action = mob.isAlive() ? mob.action() : DealerMove.FALL.ordinal();
+			float time = mob.isAlive() ? mob.actionTime(delta) : mob.deathTime + delta, age = mob.age + delta;
+			DealerMove move = DealerMove.byId(action);
+			if (move == DealerMove.VANISH && Math.abs(time - move.strike) < 1.6f) {
+				return; // 카드로 흩어진 순간
+			}
+			boolean down = move == DealerMove.STAGGER || move == DealerMove.FALL;
+			int held = action == 0 || move == DealerMove.SHIFT ? mob.phase() - 1 : DealerDrawer.held(action);
+			float power = down ? 0.12f : 0.35f + 0.2f * mob.phase() + (move != DealerMove.NONE && time < move.strike ? 0.2f : 0f);
+			DealerDrawer.draw(painter, m, DealerDrawer.pose(walk, pace, action, time, age), held, action == 0 ? look : look * 0.4f, nod, age, Math.min(1.1f, power), fine, 0xFFFFFF);
+		}
+
+		@Override
+		public boolean shouldRender(DealerEntity mob, net.minecraft.client.render.Frustum frustum, double x, double y, double z) {
+			return true;
+		}
+	}
+
+	/** 던진 카드, 칩, 굴러가는 큰 칩. */
+	public static final class Shot extends EntityRenderer<CasinoShot> {
+		private static final CardMesh CARDS = new CardMesh();
+
+		public Shot(EntityRendererFactory.Context context) {
+			super(context);
+		}
+
+		@Override
+		public void render(CasinoShot shot, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+			Vec3d v = shot.getVelocity();
+			float heading = (float) Math.atan2(v.x, v.z), age = shot.age + delta;
+			Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix());
+			GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
+			if (shot.kind() == CasinoShot.CARD) {
+				Matrix4f base = new Matrix4f(m);
+				CARDS.reset();
+				for (int ghost = 0; ghost < 3; ghost++) {
+					Matrix4f c = new Matrix4f().translate((float) -v.x * ghost * 0.35f, 0.2f - (float) v.y * ghost * 0.35f, (float) -v.z * ghost * 0.35f).rotateY(heading).rotateZ((shot.look() * 37 % 100) / 100f * 1.6f - 0.8f).rotateX((float) Math.PI / 2 - 0.2f).rotateZ((age - ghost * 0.35f) * 1.7f).scale(0.135f * (1 - 0.22f * ghost));
+					CARDS.card(c, shot.look(), 4, 0.1f, false, 1f - 0.2f * ghost);
+				}
+				DeckDrawer.flush(painter, base, CARDS, 4, true, 0.7f);
+			} else if (shot.kind() == CasinoShot.ROLLER) {
+				// 옆으로 선 채 구른다
+				ChipDrawer.draw(painter, m.translate(0, 0.18f, 0).rotateY(heading + (float) Math.PI / 2).rotateZ(-age * (float) v.length() / 0.62f).scale(0.72f, 0.72f, 1.1f), Math.floorMod(shot.look(), 6), true, 0.5f);
+			} else {
+				ChipDrawer.draw(painter, m.translate(0, 0.2f, 0).rotateY(heading).rotateX(age * 1.3f).scale(0.22f), Math.floorMod(shot.look(), 6), true, 0.5f);
+			}
+		}
+
+		@Override
+		public Identifier getTexture(CasinoShot entity) {
+			return GamePainter.CASINO;
+		}
+	}
+
+	public static final class Table implements BlockEntityRenderer<DealerTableEntity> {
+		@Override
+		public void render(DealerTableEntity table, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
+			Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).translate(0.5f, 0f, 0.5f);
+			boolean fine = table.getPos().getSquaredDistance(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 150;
+			TableDrawer.draw(new GamePainter(consumers, light, overlay, null), m, MathHelper.lerp(delta, table.lastSpin, table.spin), MathHelper.lerp(delta, table.lastGlow, table.glow), fine, 0xFFFFFF);
+		}
+	}
+
+	// ---- 아이템 -----------------------------------------------------------------
+
+	public static void item(ItemStack stack, ModelTransformationMode mode, MatrixStack matrices, VertexConsumerProvider consumers, int light, int overlay) {
+		Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).translate(0.5f, 0.5f, 0.5f);
+		boolean gui = mode == ModelTransformationMode.GUI;
+		GamePainter painter = new GamePainter(consumers, light, overlay, null, gui);
+		if (!(stack.getItem() instanceof GearItem gear)) {
+			// 테이블
+			switch (mode) {
+				case GUI -> m.translate(0, -0.27f, 0).rotateX(0.52f).rotateY(0.6f).scale(0.52f);
+				case GROUND -> m.translate(0, -0.2f, 0).scale(0.28f);
+				case FIXED -> m.translate(0, -0.3f, 0).scale(0.6f);
+				default -> m.translate(0, -0.1f, 0).rotateX(0.2f).scale(0.30f);
+			}
+			TableDrawer.draw(painter, m, MinecraftClient.getInstance().world == null ? 0 : (MinecraftClient.getInstance().world.getTime() % 1000) * 0.002f, 0f, mode != ModelTransformationMode.GROUND, 0xFFFFFF);
+			return;
+		}
+		int rarity = GearData.read(stack).rarity().ordinal();
+		switch (mode) {
+			case GUI -> m.rotateX(0.22f).rotateY(gear.slot == 0 ? 0.35f : 3.5f).scale(gear.slot == 0 ? 0.95f : 1.02f);
+			case GROUND -> m.translate(0, 0.05f, 0).scale(0.55f);
+			case FIXED -> m.rotateY((float) Math.PI).scale(0.9f);
+			default -> m.translate(0, 0.05f, -0.05f).rotateY(0.5f).scale(0.45f);
+		}
+		if (gear.slot == 0) {
+			GearDrawer.gloves(painter, m.translate(gui ? -0.02f : 0, gui ? 0.0f : 0, 0), rarity, 0.8f, mode != ModelTransformationMode.GROUND);
+		} else {
+			GearDrawer.band(painter, m.rotateX(gui ? -0.35f : 0), rarity, 0.8f, mode != ModelTransformationMode.GROUND);
+		}
+	}
+
+	public static BuiltinItemRendererRegistry.DynamicItemRenderer item() {
+		return CasinoRenderers::item;
+	}
+
+	/** 3인칭 팔의 장갑과 손목 밴드. */
+	public static final class GearFeature extends FeatureRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
+		public GearFeature(FeatureRendererContext<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> context) {
+			super(context);
+		}
+
+		@Override
+		public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+			GearInventory gear = GearInventory.of(player);
+			int gloves = gear.rarity(GearInventory.GLOVES), band = gear.rarity(GearInventory.BAND);
+			if (gloves < 0 && band < 0 || player.isInvisible()) {
+				return;
+			}
+			boolean slim = "slim".equals(player.getModel()), fine = player.squaredDistanceTo(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 100;
+			GamePainter painter = new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null);
+			for (int side = 0; side < 2; side++) {
+				ModelPart arm = side == 0 ? getContextModel().rightArm : getContextModel().leftArm;
+				if (!arm.visible) {
+					continue;
+				}
+				matrices.push();
+				arm.rotate(matrices);
+				float x = (side == 0 ? -1 : 1) * (slim ? 0.5f : 1f) / 16f;
+				// 모델 좌표는 y 가 아래다. 손끝(y = 10)에서 어깨 쪽을 위로 삼는다
+				Matrix4f hand = new Matrix4f(matrices.peek().getPositionMatrix()).translate(x, 10f / 16f, 0).rotateX((float) Math.PI);
+				if (gloves >= 0) {
+					GearDrawer.sleeve(painter, hand, gloves, slim, fine);
+				}
+				if (band >= 0) {
+					GearDrawer.band(painter, new Matrix4f(hand).translate(0, 0.375f, 0).rotateY(side == 0 ? -(float) Math.PI / 2 : (float) Math.PI / 2).scale(0.47f), band, 0.8f, fine);
+				}
+				matrices.pop();
+			}
+		}
+	}
+}

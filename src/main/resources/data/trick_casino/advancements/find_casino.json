@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:flyer"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.find_casino"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.find_casino.desc"
+    },
+    "frame": "task",
+    "background": "minecraft:textures/block/polished_blackstone_bricks.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "trick_casino:casino"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

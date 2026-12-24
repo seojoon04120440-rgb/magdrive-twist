@@ -3,13 +3,20 @@ package com.magdrive_twist.client.render;
 import com.cardistry_deck.CardistryDeckMod;
 import com.flipping_balisong.BalisongMod;
 import com.magdrive_twist.MagDriveTwistMod;
+import com.trick_casino.CasinoMod;
+import com.trick_casino.client.render.Sculpt;
+import com.trick_casino.gear.GearInventory;
+import com.trick_casino.item.Finish;
 import com.trick_chip.TrickChipMod;
 import com.trick_pen.TrickPenMod;
 import com.trick_yoyo.TrickYoyoMod;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
 
@@ -23,6 +30,8 @@ public final class GamePainter implements Painter {
 	private static final Identifier YOYO_FAR = TrickYoyoMod.id("textures/entity/yoyo_far.png");
 	private static final Identifier BALISONG = BalisongMod.id("textures/entity/balisong.png"), BALISONG_FAR = BalisongMod.id("textures/entity/balisong_far.png");
 	private static final Identifier PEN = TrickPenMod.id("textures/entity/pen.png"), PEN_FAR = TrickPenMod.id("textures/entity/pen_far.png");
+	public static final Identifier CASINO = CasinoMod.id("textures/entity/casino.png");
+	private static final Identifier CASINO_FAR = CasinoMod.id("textures/entity/casino_far.png");
 	private final VertexConsumerProvider consumers;
 	private final int light, overlay;
 	private final Identifier skin;
@@ -43,6 +52,40 @@ public final class GamePainter implements Painter {
 		// 어두운 곳에서는 반사광도 약해진다
 		float level = Math.max(LightmapTextureManager.getBlockLightCoordinates(light), LightmapTextureManager.getSkyLightCoordinates(light)) / 15f;
 		this.shine = 0.12f + 0.88f * level * level;
+	}
+
+	/** 지금 그리는 무기의 도색, 1인칭 손에 낀 장갑과 밴드의 등급 (-1 = 없음). HeldItemRendererMixin 과 아이템 렌더러가 정한다. */
+	private static Finish current = Finish.NONE;
+	private static int gloves = -1, band = -1;
+	private Finish finish = current;
+
+	/** 1인칭을 그리기 전에 부른다. */
+	public static void wear(PlayerEntity player, ItemStack weapon) {
+		current = Finish.of(weapon);
+		gloves = GearInventory.of(player).rarity(GearInventory.GLOVES);
+		band = GearInventory.of(player).rarity(GearInventory.BAND);
+	}
+
+	public static void bare() {
+		current = Finish.NONE;
+		gloves = band = -1;
+	}
+
+	/** 3인칭에서 손에 든 무기를 그릴 붓. */
+	public static GamePainter held(PlayerEntity player, VertexConsumerProvider consumers, int light, int overlay, Identifier skin) {
+		GamePainter painter = new GamePainter(consumers, light, overlay, skin);
+		painter.finish = Finish.of(player.getMainHandStack());
+		return painter;
+	}
+
+	/** 아이템 렌더러에 도색을 입힌다. */
+	public static BuiltinItemRendererRegistry.DynamicItemRenderer finished(BuiltinItemRendererRegistry.DynamicItemRenderer renderer) {
+		return (stack, mode, matrices, consumers, light, overlay) -> {
+			Finish before = current;
+			current = Finish.of(stack);
+			renderer.render(stack, mode, matrices, consumers, light, overlay);
+			current = before;
+		};
 	}
 
 	private static Identifier card(String name) {
@@ -67,6 +110,9 @@ public final class GamePainter implements Painter {
 			case BALISONG_FAR -> RenderLayer.getEntityCutout(BALISONG_FAR);
 			case PEN -> RenderLayer.getEntityCutout(PEN);
 			case PEN_FAR -> RenderLayer.getEntityCutout(PEN_FAR);
+			case CASINO -> RenderLayer.getEntityCutout(CASINO);
+			case CASINO_FAR -> RenderLayer.getEntityCutout(CASINO_FAR);
+			case GLOVE, BAND -> RenderLayer.getEntityCutoutNoCull(CASINO);
 			case HOLO -> RenderLayer.getEyes(HOLO);
 		};
 	}
@@ -76,6 +122,36 @@ public final class GamePainter implements Painter {
 		if (mesh.isEmpty()) {
 			return;
 		}
+		if (texture == Texture.GLOVE || texture == Texture.BAND) {
+			int rarity = texture == Texture.GLOVE ? gloves : band;
+			if (rarity < 0) {
+				return;
+			}
+			cell = Sculpt.GEAR + rarity;
+			put(mesh, m, texture, tint, power);
+			cell = -1;
+			put(mesh, m, Texture.GLOSS, rarity == 3 ? 0xFFD88A : 0xE4E8F0, rarity == 3 ? 0.30f : 0.14f);
+			return;
+		}
+		if (finish != Finish.NONE && texture != Texture.SKIN && texture != Texture.CASINO && texture != Texture.CASINO_FAR) {
+			if (texture == Texture.GLOSS) {
+				tint = finish.sheen;
+				power = Math.min(1.1f, power * finish.gloss + 0.05f);
+			} else {
+				tint = multiply(tint, finish.tint);
+			}
+		}
+		put(mesh, m, texture, tint, power);
+	}
+
+	private static int multiply(int a, int b) {
+		return (a >> 16 & 255) * (b >> 16 & 255) / 255 << 16 | (a >> 8 & 255) * (b >> 8 & 255) / 255 << 8 | (a & 255) * (b & 255) / 255;
+	}
+
+	/** 장갑 무늬 칸. -1 이면 좌표를 그대로 쓴다. */
+	private int cell = -1;
+
+	private void put(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
 		boolean holo = texture == Texture.HOLO, gloss = texture == Texture.GLOSS || holo, glow = texture == Texture.CUBE && power > 0f;
 		boolean card = !gloss && texture != Texture.CUBE && texture != Texture.SKIN;
 		VertexConsumer out = consumers.getBuffer(layer(texture));
@@ -98,7 +174,7 @@ public final class GamePainter implements Painter {
 			float vx = (a00 * nx + a10 * ny + a20 * nz) * inv, vy = (a01 * nx + a11 * ny + a21 * nz) * inv * normalY, vz = (a02 * nx + a12 * ny + a22 * nz) * inv;
 			out.vertex(a00 * x + a10 * y + a20 * z + a30, a01 * x + a11 * y + a21 * z + a31, a02 * x + a12 * y + a22 * z + a32,
 					gloss ? r : r * d[k + 8], gloss ? g : g * d[k + 9], gloss ? b : b * d[k + 10], 1f,
-					holo ? 1.7f * vx + 3.1f * d[k + 6] : gloss ? 0.5f + 0.49f * vx : d[k + 6], holo ? 1.3f * vy + 0.6f * d[k + 7] : gloss ? 0.5f - 0.49f * vy : d[k + 7], overlay, at, vx, vy, vz);
+					holo ? 1.7f * vx + 3.1f * d[k + 6] : gloss ? 0.5f + 0.49f * vx : cell >= 0 ? (cell % 8 + d[k + 6]) / 8f : d[k + 6], holo ? 1.3f * vy + 0.6f * d[k + 7] : gloss ? 0.5f - 0.49f * vy : cell >= 0 ? (cell / 8 + d[k + 7]) / 8f : d[k + 7], overlay, at, vx, vy, vz);
 		}
 	}
 }

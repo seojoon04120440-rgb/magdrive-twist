@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 FOLEY = ROOT / 'foley'
 ASSETS = ROOT.parent / 'src/main/resources/assets'
 PACK = dict(K='kitchen_knives', W='organic_wooshes', M='smol_mechanisms', R='rubiks_cube', B='books_paper_writing', T='toolbox', C='kenney_casino', I='kenney_impact',
-            G='kenney_rpg', P='cc0_rpg', S='cc0_sfx', N='cc0_wood_metal', L='cc0_slime', X='paper_cutter')
+            G='kenney_rpg', P='cc0_rpg', S='cc0_sfx', N='cc0_wood_metal', L='cc0_slime', X='paper_cutter', D='karoryfer_drums', V='sgossner_percussion')
 USED = set()
 rng = np.random.default_rng(160)
 only = next((a for a in sys.argv[1:] if not a.startswith('-')), None)
@@ -283,9 +283,58 @@ if clean('trick_pen'):
         save(ns, f'pen_mod_{i + 1}', room(mix((0, .8, clip('B:Thicc Tip Cap 2', .914, .08, 1.0 - .08 * i, hp=150)), (.10, .5, reel(i, .10, .9)), (.19, 1., clip('B:Thicc Tip Cap 1', 1.028, .08, .95 - .08 * i, hp=150)), (.19, .5, tick(3, .85))), .08, .07), -15.)
     for i in range(5): save(ns, f'pen_hit_{i + 1}', room(mix((0, 1., clip(f'I:impactPunch_medium_00{i}', .016, .11, 1.35, hp=80)), (0, .85, tick(i, .8, .06)), (0, .5, palm(i, 1.3)), (.002, .4, swish(i, 1.5, .18))), .08, .07), -14.)
 
+# ------------------------------------------------------------------ 버려진 카지노: 카드 병정, 칩 골렘, 주사위 폭탄, 딜러 (보스 음악은 gen_music.py)
+
+SNAP_AT = 0.014
+def glass(i, rate=1., d=.35): return clip(f"I:impactGlass_{('heavy', 'medium')[i % 2]}_00{i // 2 % 3}", 0, d, rate, hp=200, tail=.6)
+def plate(i, rate=1., d=.20): return clip(f'I:impactPlate_light_00{i % 3}', 0, d, rate, hp=250, tail=.6)
+def wood(i, rate=1., d=.18): return clip(f'I:impactWood_medium_00{i % 3}', 0, d, rate, hp=110, tail=.6)
+def spill(n, sec, i=0, rate=1.): return [(sec * (k / n) ** 1.35, .9 - .55 * k / n, chip(i + k * 3, rate * j(.86, 1.12))) for k in range(n)]
+
+if clean('trick_casino'):
+    ns = 'trick_casino'
+    for i in range(3):
+        save(ns, f'card_throw_{i + 1}', room(mix((0, 1., fan(i, 1.25)), (0, .7, swish(i, 1.1, .3)), (.03, .5, slide(i, 1.1)), (.07, .4, slide(i + 2, 1.2))), .12, .08), -13.5)
+        save(ns, f'card_land_{i + 1}', room(mix((0, 1., card(i, .85)), (0, .45, wood(i, 1.5, .08))), .08, .06), -17.)
+        save(ns, f'card_stab_{i + 1}', room(mix((0, .55, swish(i + 1, .8, .22)), (.10, 1., wood(i, .72, .24)), (.10, .8, thud(i, 1.2, .25)), (.105, .7, card(i, .6, .14)), (.16, .3, riffle(i, .8, .25))), .2, .13), -12.5)
+        save(ns, f'chip_land_{i + 1}', room(mix((0, 1., chip(i, .95)), (.06, .4, chip(i + 3, 1.05))), .08, .07), -17.)
+        save(ns, f'soldier_step_{i + 1}', room(mix((0, 1., slide(i + 1, .8, .18)), (.10, .5, card(i, .9)), (.02, .25, clip('G:cloth1', .04, .22, 1., hp=200))), .1, .08), -20.)
+        save(ns, f'soldier_hurt_{i + 1}', room(mix((0, 1., shove(i, 1.15, .2)), (0, .7, plate(i, 1.1)), (.02, .4, card(i, .8))), .1, .08), -14.5)
+        save(ns, f'golem_step_{i + 1}', room(mix((0, 1., thud(i, .8, .30)), (.012, .7, stack(i, .75)), (.05, .3, chip(i, .8))), .16, .10), -15.)
+        save(ns, f'golem_hurt_{i + 1}', room(mix((0, 1., stack(i, .85)), (0, .7, chip(i, .7, .16)), (0, .4, plate(i, .8))), .1, .08), -14.)
+        save(ns, f'dice_hop_{i + 1}', room(mix((0, 1., wood(i, 1.25, .12)), (0, .5, chip(i + 2, .8)), (.05, .45, wood(i + 1, 1.4, .09))), .08, .07), -15.)
+        save(ns, f'dealer_hurt_{i + 1}', room(mix((0, 1., glass(i * 2, 1.3, .16)), (0, .6, clip('G:cloth2', .04, .2, 1.1, hp=200)), (0, .5, palm(i, 1.1))), .1, .08), -15.)
+        save(ns, f'crit_{i + 1}', room(mix((0, 1., glass(i * 2 + 1, 1.05, .28)), (0, .8, clip(f'I:impactPunch_heavy_00{i}', 0, .2, 1.1, hp=60)), (.004, .5, ring(i, .16, 1.2))), .16, .12), -12.5)
+        save(ns, f'blade_rush_{i + 1}', room(mix((0, 1., clip(('W:Slash', 'W:Swish 1', 'W:Combo 1')[i], 0, .36, .9, hp=140)), (.02, .55, shing(.95, .26)), (.05, .4, swish(i, .8, .3))), .2, .13), -12.)
+        save(ns, f'floor_turn_{i + 1}', room(mix((0, .8, turn(i, .55)), (.05, .7, turn(i + 3, .62)), (.14, 1., lock(i, .55)), (.14, .8, thud(i, 1., .3)), (.18, .4, rattle(i, .3, .8))), .22, .14), -12.5)
+        save(ns, f'chip_crash_{i + 1}', room(mix((0, 1., boom(.75)), (0, .8, clip(f'I:impactPlate_heavy_00{i}', 0, .5, .7, hp=60)), (.01, .8, stack(i, .6)), *[(.08 + t, g * .5, x) for t, g, x in spill(9, .6, i, .9)]), .3, .16), -10.5)
+        save(ns, f'golem_slam_{i + 1}', room(mix((0, 1., boom(.9)), (0, .7, thud(i, .8)), (.01, .8, stack(i + 1, .7)), *[(.05 + t, g * .5, x) for t, g, x in spill(8, .5, i + 2, .85)]), .26, .14), -11.)
+        save(ns, f'dice_blast_{i + 1}', room(mix((0, 1., clip('S:explosion', 0, 1.2, 1.15 - .08 * i, hp=38, tail=.7)), (0, .6, boom(1.)), (.02, .5, wood(i, .8, .3)), *[(.14 + t, g * .35, wood(k, j(1.2, 1.7), .1)) for k, (t, g, _) in enumerate(spill(6, .5))]), .3, .14), -10.5)
+    save(ns, 'card_vanish', room(mix((0, 1., riffle(0, 1.3, .5)), (.05, .8, fan(1, 1.3)), (.0, .7, clip('W:Swish 3', 0, .5, 1., hp=150)), (.22, .5, riffle(1, 1.5, .4))), .18, .12), -12.5)
+    save(ns, 'chip_roll', room(mix(*[(k * .085, .85 - .05 * k, chip(k * 3, .62 + .015 * k, .16)) for k in range(12)], (0, .6, clip('W:Swish 5', 0, .9, .7, hp=90)), (0, .7, thud(1, .9))), .2, .11), -13.)
+    save(ns, 'chip_fall', room(clip('W:Swish 5', 0, 1.0, .55, hp=90, soft=.35, tail=.2), .3, .16), -15.)
+    save(ns, 'soldier_death', room(mix((0, 1., riffle(1, 1., .5)), (.02, .8, fan(0, 1.05)), (0, .6, thud(2, 1.2)), *[(.25 + .09 * k, .45 - .05 * k, card(k, 1. + .05 * k)) for k in range(6)]), .16, .11), -13.)
+    save(ns, 'spear', room(mix((0, .8, swish(2, .8, .3)), (.10, .6, ring(1, .3, .8)), (0, .5, clip('G:cloth1', .04, .22, 1., hp=200))), .14, .09), -16.)
+    save(ns, 'golem_death', room(mix((0, .9, thud(0, .8)), *spill(26, 1.3, 0, .85), *[(.1 + .22 * k, .7, stack(k, .8 + .05 * k)) for k in range(5)]), .24, .13), -12.)
+    save(ns, 'golem_raise', room(mix(*[(.09 * k, .5 + .1 * k, stack(k, .8 + .08 * k)) for k in range(5)], (0, .4, clip('W:Swish 5', 0, .7, .8, hp=100))), .16, .10), -16.)
+    save(ns, 'dice_fuse', room(mix((0, 1., grains(clip('X:' + next((FOLEY / PACK['X']).glob('*')).stem, 0, .8, 1.6, hp=2500, tail=.05), 1.6, .05) * np.linspace(.45, 1., int(1.6 * SR))), *[(.10 + 1.5 * (1 - .82 ** k), .5, tick(k, 1.2 + .03 * k)) for k in range(12)]), .08, .06), -17.)
+    save(ns, 'dealer_bow', room(mix((0, .9, riffle(0, 1., .5)), (.40, .9, fan(1, 1.)), (.85, .6, clip('G:cloth2', .04, .3, .9, hp=160)), (1.0, .45, clip('V:BellTree_Stroke1', 0, 2.4, 1., hp=400, tail=.6, gate=False))), .3, .16), -14.)
+    for i in range(3): save(ns, f'dealer_windup_{i + 1}', room(mix((0, 1., riffle(i, 1.15, .4)), (.22, .5, slide(i, 1.))), .1, .08), -17.)
+    save(ns, 'dealer_shift', room(mix((0, .9, clip('V:susCymb1-cresc-Long', 1.6, 1.5, 1., hp=200, soft=.6, tail=.05, gate=False)), (1.48, 1., clip('V:gongHit_f', 0, 3.2, .9, hp=45, tail=.7, gate=False)), (1.48, .7, boom(.7)), (1.50, .6, fan(0, 1.)), (1.6, .5, riffle(1, 1.2))), .3, .15), -11.)
+    save(ns, 'dealer_all_in', room(mix((0, 1., stack(0, .8)), (.12, .9, stack(1, .75)), *[(.2 + t, g * .8, x) for t, g, x in spill(20, 1.0, 4, .9)], (.05, .8, thud(0, .9)), (.10, .5, handle(0, .14, .9)), (.25, .5, shing())), .22, .13), -12.)
+    save(ns, 'dealer_break', room(mix((0, 1., glass(0, .8, .7)), (.05, .8, glass(2, .9, .6)), (.12, .6, glass(3, 1.1, .5)), (0, .8, thud(0, .9)), (.02, .5, clip('V:Snare4_Xstick', 0, .3, .8, hp=100)), *[(.2 + .1 * k, .3, card(k, 1.)) for k in range(5)]), .26, .15), -11.5)
+    save(ns, 'dealer_fall', room(mix((0, .8, glass(0, .7, .8)), (.35, .8, thud(1, .8)), (.9, .9, riffle(0, .9, .5)), (1.3, .9, riffle(1, .95, .5)), (1.7, .9, fan(1, .9)), *[(2.0 + t, g * .7, x) for t, g, x in spill(18, 1.1, 1, .9)]), .3, .16), -12.)
+    save(ns, 'finger_snap', room(mix((0, 1., clip('T:SNAP', SNAP_AT, .5, 1., hp=300, tail=.5))), .35, .24), -13.)
+    save(ns, 'knife_open', room(mix((0, .8, latch(0)), (.03, .9, handle(1)), (.10, 1., handle(2)), (.12, .5, ring(0, .2))), .1, .08), -14.)
+    save(ns, 'cube_rise', room(mix(*flurry(10, .95, .4, .9, 2, .8), (.98, .9, lock(1, .7)), (0, .45, clip('W:Swish 5', 0, .9, .7, hp=90, soft=.2))), .24, .14), -13.5)
+    save(ns, 'gear_wear', room(mix((0, 1., clip('G:cloth2', .04, .32, .95, hp=140)), (.16, .7, clip('G:beltHandle1', .04, .28, 1.1, hp=200)), (.30, .5, body(0, .08, 1.2))), .08, .07), -16.)
+    save(ns, 'gear_reroll', room(mix((0, .7, clip('V:Ratchet1-Fast', .02, .7, 1.3, hp=300, tail=.5)), *[(.35 + .5 * (1 - .75 ** k), .55, chip(k, 1.3)) for k in range(8)], (.86, .8, wood(0, 1.6, .1)), (.88, .35, clip('V:Triangle3-Hit', 0, 1.2, 1., hp=600, tail=.7, gate=False))), .16, .11), -15.)
+    save(ns, 'table_spin', room(mix(*[(2.0 * (1 - (1 - k / 34) ** .55), .75 - .012 * k, tick(k, 1.25 - .012 * k)) for k in range(34)], (0, .5, clip('W:Twirl 2', .44, 1.2, .9, hp=200)), (2.02, .8, chip(2, 1.2)), (0, .8, fan(0, 1.))), .2, .12), -15.)
+    save(ns, 'lacquer', room(mix((0, .8, grains(clip('W:Slash', .02, .3, 1.5, hp=2500, tail=.05), .75, .06) * np.hanning(int(.75 * SR)) ** .4), (0, .4, tick(1, 1.1)), (.72, .4, tick(2, 1.))), .1, .07), -18.)
+
 for ns, name, sec, loud, peak in rows: print(f'{ns[:12]:12} {name:22} {sec:5.2f}s {loud:6.1f}dB peak {peak:.2f}')
 if '--list' in sys.argv: print('\n'.join('USED ' + str(p.relative_to(FOLEY)) for p in sorted(USED)))
 print(len(rows), 'sounds;', len(USED), 'recordings used')
 if not only:
     for path in FOLEY.rglob('*'):
-        if path.is_file() and path not in USED: print('unused', path.relative_to(FOLEY))
+        if path.is_file() and path not in USED and path.parent.name not in ('novice_cello', 'kenney_sax', 'karoryfer_drums', 'sgossner_percussion'): print('unused', path.relative_to(FOLEY))

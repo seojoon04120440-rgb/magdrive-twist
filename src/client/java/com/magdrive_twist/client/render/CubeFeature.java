@@ -36,6 +36,6 @@ public final class CubeFeature extends FeatureRenderer<AbstractClientPlayerEntit
 			base.translate(shift);
 		}
 		boolean near = player.squaredDistanceTo(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 30;
-		CubeDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), base.mul(cube.solver.cube), cube.look(near));
+		CubeDrawer.draw(GamePainter.held(player, consumers, light, OverlayTexture.DEFAULT_UV, null), base.mul(cube.solver.cube), cube.look(near));
 	}
 }

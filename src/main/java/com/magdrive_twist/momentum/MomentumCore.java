@@ -2,6 +2,7 @@ package com.magdrive_twist.momentum;
 
 import com.magdrive_twist.MagDriveTwistMod;
 import com.magdrive_twist.registry.ModSounds;
+import com.trick_casino.gear.GearEffects;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -72,7 +73,7 @@ public final class MomentumCore {
 
 	public static void gain(ServerPlayerEntity player, float amount) {
 		State s = state(player);
-		s.momentum = Math.max(0f, Math.min(100f, s.momentum + amount));
+		s.momentum = Math.max(0f, Math.min(100f, s.momentum + GearEffects.gain(player, amount)));
 		s.idle = 0;
 	}
 
@@ -105,7 +106,7 @@ public final class MomentumCore {
 
 	/** 스왑 버퍼를 다시 채운다. 이어서 또 다른 무기로 넘어갈 시간을 번다. */
 	public static void refreshSwap(ServerPlayerEntity player) {
-		state(player).swapBufferTicks = SWAP_BUFFER;
+		state(player).swapBufferTicks = SWAP_BUFFER + GearEffects.link(player);
 	}
 
 	/** 마지막으로 공격한 무기. */
@@ -146,6 +147,7 @@ public final class MomentumCore {
 		}
 		s.crossCooldown[kind.ordinal()] = 10;
 		gain(player, CROSS_GAIN);
+		GearEffects.crossed(player, at);
 		PacketByteBuf buf = PacketByteBufs.create();
 		buf.writeByte(kind.ordinal());
 		buf.writeVarInt(player.getId());
@@ -182,7 +184,7 @@ public final class MomentumCore {
 			}
 			if (held != s.held) {
 				if (held != Weapon.NONE && s.held != Weapon.NONE) {
-					s.swapBufferTicks = Math.max(s.swapBufferTicks, SWAP_BUFFER);
+					s.swapBufferTicks = Math.max(s.swapBufferTicks, SWAP_BUFFER + GearEffects.link(player));
 				}
 				s.held = held;
 			}
@@ -190,7 +192,7 @@ public final class MomentumCore {
 				s.momentum = 0f;
 			}
 			if (++s.idle > DECAY_DELAY) {
-				s.momentum = Math.max(0f, s.momentum - DECAY);
+				s.momentum = Math.max(0f, s.momentum - DECAY * GearEffects.decay(player));
 			}
 			int value = Math.round(s.momentum);
 			if (value != s.sent && player.networkHandler != null) {

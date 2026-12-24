@@ -41,6 +41,6 @@ public final class DeckFeature extends FeatureRenderer<AbstractClientPlayerEntit
 		rig.fine = distance < 25;
 		rig.far = distance > 49;
 		rig.fanCards = distance < 100 ? 30 : 16;
-		DeckDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), base.mul(deck.solver.scene), rig);
+		DeckDrawer.draw(GamePainter.held(player, consumers, light, OverlayTexture.DEFAULT_UV, null), base.mul(deck.solver.scene), rig);
 	}
 }

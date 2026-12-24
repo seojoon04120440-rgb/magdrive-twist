@@ -1,5 +1,6 @@
 package com.flipping_balisong.client;
 
+import com.magdrive_twist.client.render.GamePainter;
 import com.flipping_balisong.BalisongConfig;
 import com.flipping_balisong.BalisongMod;
 import com.flipping_balisong.client.anim.BalisongAnimation;
@@ -42,7 +43,7 @@ public class BalisongClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.FLIPPING_BALISONG, new BalisongItemRenderer());
+		BuiltinItemRendererRegistry.INSTANCE.register(ModItems.FLIPPING_BALISONG, GamePainter.finished(new BalisongItemRenderer()));
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof PlayerEntityRenderer player) {
 				helper.register(new BalisongFeature(player));
