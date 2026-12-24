@@ -193,7 +193,7 @@ public class PenGameTest implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pendash", tickLimit = 130)
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "pendash", tickLimit = 170)
 	public void blinkCutsAndDodges(TestContext context) {
 		ServerPlayerEntity player = player(context);
 		player.changeGameMode(GameMode.SURVIVAL);
@@ -205,7 +205,8 @@ public class PenGameTest implements FabricGameTest {
 			check(context, player, !player.damage(player.getDamageSources().mobAttack(target), 6f) && player.getHealth() == health, "the blink should dodge");
 		});
 		context.waitAndRun(SETTLED + 6, () -> check(context, player, lost(target) > 2, "the blink should cut what it passes: " + lost(target)));
-		context.waitAndRun(SETTLED + 14, () -> {
+		// 베인 적의 경직이 풀린 뒤
+		context.waitAndRun(SETTLED + 50, () -> {
 			player.timeUntilRegen = 0;
 			float health = player.getHealth();
 			player.damage(player.getDamageSources().mobAttack(target), 4f);

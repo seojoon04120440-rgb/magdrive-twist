@@ -243,10 +243,12 @@ public final class PenFx {
 		Vector3f ahead = Vec3d.fromPolar(0, yaw).toVector3f(), side = new Vector3f(-ahead.z, 0, ahead.x);
 		for (int i = 0; i < 5; i++) {
 			Vec3d at = from.lerp(to, i / 5.0);
-			float late = i * 0.7f, lean = 0.34f, strength = 0.34f + 0.10f * i;
+			float late = i * 0.7f, lean = 0.34f, strength = 0.20f + 0.05f * i;
 			ChipFx.add(7f + late, (g, camera, age) -> {
 				float t = MathHelper.clamp((age - late) / 7f, 0f, 1f), fade = strength * (1 - t) * (1 - t);
 				Vector3f c = relative(at, camera);
+				// 지나온 길을 뒤에서 똑바로 보면 다섯이 한 줄로 겹치므로 옅게 한다
+				fade *= 0.30f + 0.70f * aside(c, ahead);
 				fade *= MathHelper.clamp((c.length() - 1.4f) / 1.4f, 0f, 1f);
 				if (fade < 0.01f) {
 					return;
@@ -267,7 +269,7 @@ public final class PenFx {
 				float u = i / 48f;
 				double turn = u * Math.PI * 8;
 				Vector3f p = relative(from.lerp(to, u).add(0, 1.15, 0), camera).fma((float) Math.cos(turn) * 0.34f, side).add(0, (float) Math.sin(turn) * 0.34f, 0);
-				float alpha = fade * (0.2f + 0.8f * u) * MathHelper.clamp((p.length() - 0.9f) / 1.2f, 0f, 1f);
+				float alpha = (0.25f + 0.75f * aside(p, ahead)) * fade * (0.2f + 0.8f * u) * MathHelper.clamp((p.length() - 0.9f) / 1.2f, 0f, 1f);
 				if (before != null) {
 					g.ribbon(before, p, 0.045f, ink, 0.8f * alphaBefore, 0.8f * alpha);
 					g.ribbon(before, p, 0.012f, WHITE, alphaBefore, alpha);
@@ -278,10 +280,15 @@ public final class PenFx {
 		});
 	}
 
+	/** 그 방향을 옆에서 보고 있는 정도 0~1. */
+	private static float aside(Vector3f from, Vector3f along) {
+		float d = new Vector3f(from).normalize().dot(along);
+		return (float) Math.sqrt(Math.max(0f, 1f - d * d));
+	}
+
 	private static void limb(Glow g, Vector3f c, Vector3f ahead, Vector3f side, float lean, float y0, float out0, float y1, float out1, float width, int ink, float alpha) {
 		Vector3f p = new Vector3f(c).add(0, y0, 0).fma(lean * y0 * 0.5f + out0, ahead), q = new Vector3f(c).add(0, y1, 0).fma(lean * y1 * 0.5f + out1, ahead);
 		g.ribbon(p, q, width, ink, 0.85f * alpha, 0.85f * alpha);
-		g.ribbon(p, q, width * 0.45f, WHITE, 0.28f * alpha, 0.28f * alpha);
 	}
 
 	/** 펜 회전을 먹은 칩 둘레로 감기는 잉크 소용돌이. */

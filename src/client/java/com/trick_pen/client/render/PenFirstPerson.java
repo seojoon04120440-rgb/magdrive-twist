@@ -19,7 +19,7 @@ import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** 1인칭. 펜 돌리는 손과, 펜의 두 끝이 그리는 잔상을 그린다. 잔상은 회전수만큼 길고 진하다. */
+/** 1인칭. 펜 돌리는 손과, 펜의 두 끝이 그리는 잔상을 그린다. 잔상은 회전수만큼 길고 진하지만, 고리로 닫혀 보이지 않게 반 바퀴를 넘기지 않는다. */
 public final class PenFirstPerson {
 	private PenFirstPerson() {
 	}
@@ -53,7 +53,7 @@ public final class PenFirstPerson {
 		if (pen.trail.isEmpty() || pen.trail.peekFirst().at() != now) {
 			pen.sweep((p, pose, at) -> {
 				Matrix4f m = matrix(pose, p, pen.lead(), unit);
-				pen.trail.addFirst(new ClientPen.Trail(m.transformPosition(new Vector3f(0, PenMesh.TIP[mod] - 0.10f, 0)), m.transformPosition(new Vector3f(0, PenMesh.TAIL[mod] + 0.10f, 0)), m.transformPosition(new Vector3f()), at));
+				pen.trail.addFirst(new ClientPen.Trail(m.transformPosition(new Vector3f(0, PenMesh.TIP[mod] - 0.10f, 0)), m.transformPosition(new Vector3f(0, PenMesh.TAIL[mod] + 0.10f, 0)), m.transformPosition(new Vector3f()), at, p.phi));
 			});
 		}
 		while (pen.trail.size() > 170 || !pen.trail.isEmpty() && (now - pen.trail.peekLast().at() > life || now < pen.trail.peekLast().at())) {
@@ -62,7 +62,7 @@ public final class PenFirstPerson {
 		if (pen.trail.size() < 3) {
 			return;
 		}
-		float strength = (pen.attacking() ? 0.42f : 0.07f) + 0.42f * spin;
+		float strength = (pen.attacking() ? 0.42f : 0.07f) + 0.42f * spin, reach = 62f + 66f * spin, newest = pen.trail.peekFirst().phi();
 		for (boolean under : new boolean[] {true, false}) {
 			Glow g = new Glow(consumers.getBuffer(under ? FxLayers.COLOR : FxLayers.GLOW), view, under);
 			g.rich = true;
@@ -70,10 +70,14 @@ public final class PenFirstPerson {
 			float alphaTip = 0, alphaTail = 0;
 			for (ClientPen.Trail p : pen.trail) {
 				if (before != null) {
-					float fade = 1f - (now - p.at()) / life, gap = Math.max(0.02f, before.at() - p.at());
-					float tip = strength * fade * fade * speed(before.tip(), p.tip(), gap), tail = 0.75f * strength * fade * fade * speed(before.tail(), p.tail(), gap);
-					arc(g, before.center(), before.tip(), p.center(), p.tip(), ink, alphaTip, tip);
-					arc(g, before.center(), before.tail(), p.center(), p.tail(), ink, alphaTail, tail);
+					float round = 1f - Math.abs(newest - p.phi()) / reach, fade = Math.min(1f - (now - p.at()) / life, round);
+					if (fade <= 0f) {
+						break;
+					}
+					float gap = Math.max(0.02f, before.at() - p.at());
+					float tip = strength * fade * fade * speed(before.tip(), p.tip(), gap), tail = 0.45f * strength * fade * fade * speed(before.tail(), p.tail(), gap);
+					arc(g, before.center(), before.tip(), p.center(), p.tip(), ink, alphaTip, tip, fade);
+					arc(g, before.center(), before.tail(), p.center(), p.tail(), ink, alphaTail, tail, fade);
 					alphaTip = tip;
 					alphaTail = tail;
 				}
@@ -86,12 +90,13 @@ public final class PenFirstPerson {
 		return MathHelper.clamp((a.distance(b) / gap - 0.04f) / 0.16f, 0f, 1f);
 	}
 
-	/** 끝에서 진하고 안쪽으로 스러지는 얇은 면 한 조각. */
-	private static void arc(Glow g, Vector3f c0, Vector3f e0, Vector3f c1, Vector3f e1, int color, float a0, float a1) {
+	/** 끝에서 진하고 안쪽으로 스러지는 얇은 면 한 조각. 오래된 쪽일수록 붓끝처럼 가늘어진다. */
+	private static void arc(Glow g, Vector3f c0, Vector3f e0, Vector3f c1, Vector3f e1, int color, float a0, float a1, float thick) {
 		if (a0 < 0.004f && a1 < 0.004f) {
 			return;
 		}
-		g.quad(new Vector3f(e0).lerp(c0, 0.55f), e0, e1, new Vector3f(e1).lerp(c1, 0.55f), color, 0f, 0.62f * a0, 0.62f * a1, 0f);
-		g.ribbon(e0, e1, 0.0048f, 0xFFFFFF, 0.9f * a0, 0.9f * a1);
+		g.quad(new Vector3f(e0).lerp(c0, 0.50f * thick), e0, e1, new Vector3f(e1).lerp(c1, 0.50f * thick), color, 0f, 0.70f * a0, 0.70f * a1, 0f);
+		g.ribbon(e0, e1, 0.011f * thick, color, 0.8f * a0, 0.8f * a1);
+		g.ribbon(e0, e1, 0.0040f * thick, 0xFFFFFF, a0 * thick, a1 * thick);
 	}
 }

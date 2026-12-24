@@ -217,14 +217,17 @@ final class PenShots {
 		ItemGroup group = Registries.ITEM_GROUP.get(ModItemGroups.MAIN);
 		if (c.currentScreen instanceof CreativeInventoryScreen screen) {
 			try {
+				for (var method : screen.getClass().getMethods()) {
+					if (method.getParameterCount() == 0 && method.getName().matches("fabric_nextPage|switchToNextPage")) {
+						method.invoke(screen);
+					}
+				}
 				for (var method : CreativeInventoryScreen.class.getDeclaredMethods()) {
 					if (method.getReturnType() == void.class && method.getParameterCount() == 1 && method.getParameterTypes()[0] == ItemGroup.class) {
 						method.setAccessible(true);
 						method.invoke(screen, group);
 					}
 				}
-				var pages = screen.getClass().getMethod("switchToNextPage");
-				pages.invoke(screen);
 			} catch (ReflectiveOperationException e) {
 				System.out.println("[shots] tab: " + e.getClass().getSimpleName() + " " + e.getMessage());
 			}

@@ -23,7 +23,7 @@ public final class PenItemRenderer implements BuiltinItemRendererRegistry.Dynami
 		Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).translate(0.5f, 0.5f, 0.5f);
 		// 작은 칸에서도 펜으로 읽히도록 칸 안에서는 굵기를 키운다
 		switch (mode) {
-			case GUI -> m.rotateX(0.10f).rotateZ(-0.785f).rotateY(0.62f).scale(0.235f, 0.150f, 0.235f);
+			case GUI -> m.rotateX(0.10f).rotateZ(-0.785f).rotateY(0.62f).scale(0.290f, 0.150f, 0.290f);
 			case GROUND -> m.translate(0, 0.02f, 0).rotateX(0.35f).rotateZ(-0.78f).scale(0.110f, 0.092f, 0.110f);
 			case FIXED -> m.rotateY((float) Math.PI).rotateZ(-0.785f).rotateY(0.62f).scale(0.200f, 0.150f, 0.200f);
 			case HEAD -> m.scale(0.2f);

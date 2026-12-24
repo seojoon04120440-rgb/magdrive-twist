@@ -35,8 +35,8 @@ public final class ClientPen {
 	private static final CardMotion[] MOTIONS = {PenMotions.PASS_THUMB, PenMotions.PASS_SONIC, PenMotions.PASS_CHARGE, PenMotions.WHIP, PenMotions.CATCH, PenMotions.DASH, PenMotions.SWAP, PenMotions.STORM};
 	private static final Spin[] SPINS = {Spins.PASS_THUMB, Spins.PASS_SONIC, Spins.PASS_CHARGE, Spins.WHIP, Spins.CATCH, Spins.DASH, Spins.SWAP, Spins.STORM};
 
-	/** 펜의 두 끝이 지나간 자리: 1인칭 손 좌표계의 펜촉, 꼬리, 가운데와 그 시각. */
-	public record Trail(Vector3f tip, Vector3f tail, Vector3f center, float at) {
+	/** 펜의 두 끝이 지나간 자리: 1인칭 손 좌표계의 펜촉, 꼬리, 가운데와 그 시각과 각도. */
+	public record Trail(Vector3f tip, Vector3f tail, Vector3f center, float at, float phi) {
 	}
 
 	public interface Sweep {
