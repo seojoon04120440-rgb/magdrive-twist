@@ -185,7 +185,7 @@ public final class KitRenderers {
 						float x = (float) Math.cos(a) * 8.5f, z = (float) Math.sin(a) * 8.5f, y = ring.posts[i] + 1.25f, sway = 0.5f * MathHelper.sin(time * 0.04f + i * 1.7f);
 						org.joml.Vector3f side = new org.joml.Vector3f(-(float) Math.sin(a), 0, (float) Math.cos(a)), top = new org.joml.Vector3f(x * (0.55f + 0.2f * sway), y + 7f, z * (0.55f + 0.2f * sway));
 						int color = i % 2 == 0 ? 0xFFC65A : 0xFF5A5A;
-						float k = 0.30f * power;
+						float k = 0.17f * power;
 						g.quad(new org.joml.Vector3f(x, y, z).fma(-0.06f, side), new org.joml.Vector3f(x, y, z).fma(0.06f, side), new org.joml.Vector3f(top).fma(0.9f, side), new org.joml.Vector3f(top).fma(-0.9f, side), color, k, k, 0, 0);
 					}
 				}

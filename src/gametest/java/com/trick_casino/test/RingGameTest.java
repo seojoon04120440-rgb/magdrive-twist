@@ -101,9 +101,16 @@ public class RingGameTest implements FabricGameTest {
 		});
 	}
 
+	/** 시험용 플레이어는 늘 크리에이티브라고 대답해서, 맞을 수 있는 사람은 따로 만든다. */
+	private static ServerPlayerEntity plain(TestContext context) {
+		ServerPlayerEntity player = new ServerPlayerEntity(context.getWorld().getServer(), context.getWorld(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "rival"));
+		context.getWorld().getServer().getPlayerManager().onPlayerConnect(new net.minecraft.network.ClientConnection(net.minecraft.network.NetworkSide.SERVERBOUND), player);
+		return player;
+	}
+
 	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "ringduel", tickLimit = 200)
 	public void duelEndsWithAKnockout(TestContext context) {
-		ServerPlayerEntity player = player(context, 4, 2), rival = context.createMockCreativeServerPlayerInWorld();
+		ServerPlayerEntity player = player(context, 4, 2), rival = plain(context);
 		Vec3d at = context.getAbsolute(new Vec3d(4, 1, 6));
 		rival.refreshPositionAndAngles(at.x, at.y, at.z, 180, 0);
 		player.changeGameMode(GameMode.SURVIVAL);
@@ -111,7 +118,7 @@ public class RingGameTest implements FabricGameTest {
 		RingEntity ring = ring(context, player);
 		context.runAtTick(64, () -> {
 			press(context, player);
-			check(context, player, ring.duel && RingEntity.of(rival) == ring, "two people nearby should duel");
+			check(context, player, ring.duel && RingEntity.of(rival) == ring, "two people nearby should duel, state " + ring.state);
 		});
 		context.runAtTick(140, () -> {
 			check(context, player, RingEntity.rivals(player, rival) && ring.foes().isEmpty(), "they should be rivals now, state " + ring.state);

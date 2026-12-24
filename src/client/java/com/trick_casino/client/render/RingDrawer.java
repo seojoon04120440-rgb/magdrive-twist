@@ -78,7 +78,7 @@ public final class RingDrawer {
 			build();
 		}
 		float up = ease(open);
-		Matrix4f m = new Matrix4f(base).translate(0, 2.05f + 3.75f * up + .04f * (float) Math.sin(time * .05f), 0).rotateY(time * .006f).scale(.36f + .74f * up);
+		Matrix4f m = new Matrix4f(base).translate(0, 2.05f + 2.70f * up + .04f * (float) Math.sin(time * .05f), 0).rotateY(time * .006f).scale(.36f + .74f * up);
 		board.draw(p, m, fine, 0xFFFFFF, 0, 0);
 		int on = (int) (time / (state == ON ? 4 : 10)) % 2;
 		for (int k = 0; k < 2; k++) {
