@@ -23,6 +23,8 @@ public final class CasinoSounds {
 	public static final SoundEvent LIFT = sound("lift"), GATE = sound("gate"), VAULT_OPEN = sound("vault_open"), VAULT_SUCK = sound("vault_suck"), VAULT_SHUT = sound("vault_shut"), VAULT_HURT = sound("vault_hurt"), BAR_THROW = sound("bar_throw"), BAR_FALL = sound("bar_fall");
 	/** 유령 열차와 차장. */
 	public static final SoundEvent TRAIN_WHISTLE = sound("train_whistle"), TRAIN_ROLL = sound("train_roll"), TRAIN_BRAKE = sound("train_brake"), LANTERN = sound("lantern"), GHOST_HURT = sound("ghost_hurt");
+	/** 트릭 도구, 더미, 자랑 모션, 숙련도. */
+	public static final SoundEvent SMOKE = sound("smoke"), BLINK = sound("blink"), JOKER = sound("joker"), STEP = sound("step_card"), DUMMY_HIT = sound("dummy_hit"), LEVEL = sound("level"), SHOWTIME = sound("showtime");
 	/** 보스 음악. 네 번째는 맨얼굴의 딜러. */
 	public static final SoundEvent[] MUSIC = {sound("music_dealer_1"), sound("music_dealer_2"), sound("music_dealer_3"), sound("music_dealer_4"), sound("music_vault"), sound("music_train")};
 

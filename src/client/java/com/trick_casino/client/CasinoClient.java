@@ -75,6 +75,7 @@ public class CasinoClient implements ClientModInitializer {
 				helper.register(new CasinoRenderers.GearFeature(player));
 			}
 		});
+		KitClient.register();
 		HandledScreens.register(CasinoItems.GEAR_SCREEN, GearScreen::new);
 		KeyBinding key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.trick_casino.gear", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, "category.magdrive_twist"));
 

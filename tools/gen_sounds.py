@@ -370,6 +370,14 @@ if clean('trick_casino'):
     save(ns, 'lantern', room(mix((0, .9, clip('W:Swish 5', 0, .5, .7, hp=100, soft=.05)), (.08, .4, ring(1, .2, 1.4)), (.2, .3, ring(2, .2, 1.5))), .20, .13), -15.)
     for k in range(3): save(ns, f'ghost_hurt_{k + 1}', room(mix((0, .9, clip('G:cloth2', .04, .25, .8 + .06 * k, hp=140)), (.0, .5, clip('W:Swish 5', 0, .3, 1.2 + .1 * k, hp=300, soft=.02)), (.02, .4, glass(k, 1.4, .15))), .24, .16), -15.5)
     save(ns, 'train_whistle', whistle(), -13.)
+    # ---- 트릭 도구, 더미, 자랑 모션, 숙련도
+    save(ns, 'smoke', room(mix((0, 1., clip('S:explosion', 0, .5, 1.7, hp=120, lp=2600, tail=.7)), (.0, .9, clip('W:Swish 5', 0, .9, .55, hp=90, soft=.02)), (.05, .7, clip('W:Twirl 2', .1, 1., .7, hp=120, soft=.1)), (.12, .5, riffle(0, 1.1, .5))), .26, .16), -13.)
+    save(ns, 'blink', room(mix((0, .9, clip('W:Swish 3', 0, .4, 1.3, hp=200)), (.03, .8, fan(1, 1.35)), (.08, .6, shing(1.2, .22)), (.10, .5, riffle(1, 1.6, .3))), .20, .13), -13.5)
+    save(ns, 'joker', room(mix((0, 1., boom(.65)), (0, .8, clip('V:gongHit_f', 0, 2.8, 1.2, hp=70, tail=.7, gate=False)), (.02, .9, riffle(0, .9, .5)), (.05, .9, fan(0, .9)), *[(.18 + .13 * k, .55 - .05 * k, clip('V:BellTree_Stroke1', 0, .9, 1. + .16 * (k % 3), hp=700, tail=.8, gate=False)) for k in range(5)], (.3, .6, riffle(1, 1.2, .5))), .30, .17), -11.)
+    save(ns, 'step_card', room(mix((0, 1., card(2, .8)), (0, .7, swish(1, 1.2, .2)), (.02, .35, clip('V:Triangle3-Hit', 0, .5, 1.3, hp=900, tail=.8, gate=False))), .14, .10), -16.)
+    for i in range(3): save(ns, f'dummy_hit_{i + 1}', room(mix((0, 1., clip(f'I:impactPunch_heavy_00{i}', 0, .2, .95, hp=60)), (0, .6, clip('G:cloth2', .04, .2, .9, hp=120)), (.03, .30, ring(i, .18, .75))), .12, .09), -15.)
+    save(ns, 'level', room(mix(*[(k * .10, .7, clip('V:Triangle3-Hit', 0, .8, r, hp=700, tail=.8, gate=False)) for k, r in enumerate((1., 1.26, 1.5, 2.))], (0, .6, fan(0, 1.2)), (.32, .6, clip('V:BellTree_Stroke1', 0, 1.8, 1.1, hp=500, tail=.6, gate=False)), (.30, .5, boom(1.1))), .28, .16), -13.5)
+    save(ns, 'showtime', room(mix((0, .9, clip('V:susCymb1-cresc-Long', 2.0, 1.2, 1.2, hp=250, soft=.5, tail=.05, gate=False)), (.10, .8, boom(.9)), (.10, .7, fan(1, 1.)), (.16, .7, clip('V:BellTree_Stroke1', 0, 2.2, 1., hp=450, tail=.6, gate=False)), *[(.2 + t, g * .6, x) for t, g, x in spill(12, 1.0, 3, 1.)]), .30, .17), -12.5)
     save(ns, 'lacquer', room(mix((0, .8, grains(clip('W:Slash', .02, .3, 1.5, hp=2500, tail=.05), .75, .06) * np.hanning(int(.75 * SR)) ** .4), (0, .4, tick(1, 1.1)), (.72, .4, tick(2, 1.))), .1, .07), -18.)
 
 for ns, name, sec, loud, peak in rows: print(f'{ns[:12]:12} {name:22} {sec:5.2f}s {loud:6.1f}dB peak {peak:.2f}')

@@ -1,17 +1,12 @@
 package com.trick_casino.client.anim;
 
+import static com.trick_casino.client.anim.Moves.*;
+
 import com.trick_casino.client.fx.FinisherFx;
-import com.trick_casino.finish.FinishPlan;
-import dev.kosmx.playerAnim.api.TransformType;
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.core.util.Vec3f;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import org.jetbrains.annotations.NotNull;
 
 /** 피니시 동안의 몸동작. 무기마다 키프레임 표 하나이고, 다른 무기 동작 위에 덮인다. */
-public final class FinisherAnimation implements IAnimation {
-	/** 몸: 높이, 앞뒤, 숙임, 돌기 / 윗몸: 숙임, 비틀기 / 오른팔: 앞으로, 벌림, 비틀기 / 왼팔 / 다리: 오른쪽, 왼쪽 / 고개. 높이와 앞뒤는 블록, 나머지는 도 */
-	private static final int LIFT = 0, FWD = 1, LEAN = 2, SPIN = 3, BOW = 4, TWIST = 5, RP = 6, RY = 7, RR = 8, LP = 9, LY = 10, LR = 11, RL = 12, LL = 13, HEAD = 14, SIZE = 15;
+public final class FinisherAnimation extends ChoreoAnimation {
 	private static final float[][][] TABLES = {
 			// 큐브: 두 손으로 조각을 불러 모으고 → 쥐어짜듯 비틀고 → 손뼉으로 터뜨린다
 			{key(0), key(7, LEAN, -8, RP, -150, RY, -30, LP, -150, LY, 30, LIFT, .10f, HEAD, -14), key(11, LEAN, 6, RP, -88, RY, -34, LP, -88, LY, 34, RL, -16, LL, 18), key(14, TWIST, 24, RP, -92, RY, -14, RR, 40, LP, -80, LY, 40, LR, 30, RL, -18, LL, 18), key(20, TWIST, -24, RP, -80, RY, -40, RR, -30, LP, -92, LY, 14, LR, -40, RL, -18, LL, 18), key(26, TWIST, 26, RP, -96, RY, -10, RR, 46, LP, -78, LY, 42, LR, 34, RL, -18, LL, 18), key(32, TWIST, -26, RP, -78, RY, -42, RR, -34, LP, -96, LY, 10, LR, -46, RL, -18, LL, 18), key(38, RP, -90, RY, -30, LP, -90, LY, 30, RL, -14, LL, 14),
@@ -29,20 +24,9 @@ public final class FinisherAnimation implements IAnimation {
 			{key(0), key(5, TWIST, -30, RP, -150, RY, -30, HEAD, -8), key(11, TWIST, -14, RP, -90, RY, -10), key(16, TWIST, -4, RP, -140, RY, -4), key(22, TWIST, 8, RP, -88, RY, 10), key(28, TWIST, 18, RP, -134, RY, 20), key(32, TWIST, 24, RP, -70, RY, 34, LEAN, 6), key(38, TWIST, -38, RP, -62, RY, -50, LEAN, 8, RL, -14, LL, 16), key(45, TWIST, -52, RP, -84, RY, -66, LEAN, -6, LP, -80, LY, 10, RL, 16, LL, -14), key(48, TWIST, 30, RP, -92, RY, 6, LEAN, 18, LP, 30, RL, -40, LL, 32, FWD, .30f, LIFT, -.10f), key(55, TWIST, 26, RP, -90, RY, 4, LEAN, 16, LP, 26, RL, -38, LL, 30, FWD, .28f, LIFT, -.09f), key(60)},
 	};
 	private final AbstractClientPlayerEntity player;
-	private float[] now = new float[SIZE];
-	private float weight;
 
 	public FinisherAnimation(AbstractClientPlayerEntity player) {
 		this.player = player;
-	}
-
-	private static float[] key(float tick, float... values) {
-		float[] k = new float[SIZE + 1];
-		k[SIZE] = tick;
-		for (int i = 0; i < values.length; i += 2) {
-			k[(int) values[i]] = values[i + 1];
-		}
-		return k;
 	}
 
 	@Override
@@ -54,55 +38,7 @@ public final class FinisherAnimation implements IAnimation {
 		}
 		float t = run.time();
 		weight = Math.min(1, Math.min(t / 3f, (run.plan.total - t) / 5f));
-		sample(run.plan, t);
+		now = Moves.sample(TABLES[run.plan.ordinal()], t);
 		return weight > 0.001f;
-	}
-
-	private void sample(FinishPlan plan, float t) {
-		float[][] keys = TABLES[plan.ordinal()];
-		int i = 1;
-		while (i < keys.length - 1 && t > keys[i][SIZE]) {
-			i++;
-		}
-		float[] a = keys[i - 1], b = keys[i];
-		float k = Math.max(0, Math.min(1, (t - a[SIZE]) / Math.max(1, b[SIZE] - a[SIZE])));
-		// 짧은 구간은 치고 들어가고, 긴 구간은 부드럽게
-		k = b[SIZE] - a[SIZE] <= 3.1f ? 1 - (1 - k) * (1 - k) : k * k * (3 - 2 * k);
-		for (int c = 0; c < SIZE; c++) {
-			now[c] = a[c] + (b[c] - a[c]) * k;
-		}
-		if (plan == FinishPlan.YOYO && i == keys.length - 1 || plan == FinishPlan.BALISONG && i == keys.length - 1) {
-			now[SPIN] = a[SPIN] + (b[SPIN] - a[SPIN]) * k;
-		}
-	}
-
-	@Override
-	public void setupAnim(float tickDelta) {
-	}
-
-	@Override
-	public @NotNull Vec3f get3DTransform(@NotNull String part, @NotNull TransformType type, float tickDelta, @NotNull Vec3f value0) {
-		float w = weight;
-		if (type == TransformType.POSITION) {
-			return part.equals("body") ? new Vec3f(value0.getX(), value0.getY() * (1 - w) + now[LIFT] * w, value0.getZ() * (1 - w) - now[FWD] * w) : value0;
-		}
-		if (type != TransformType.ROTATION) {
-			return value0;
-		}
-		return switch (part) {
-			case "body" -> mix(value0, -now[LEAN], -now[SPIN], 0, w);
-			case "torso" -> mix(value0, now[BOW], now[TWIST], 0, w);
-			case "head" -> mix(value0, now[HEAD], 0, 0, w);
-			case "rightArm" -> mix(value0, now[RP], now[RY], now[RR], w);
-			case "leftArm" -> mix(value0, now[LP], now[LY], now[LR], w);
-			case "rightLeg" -> mix(value0, now[RL], 6, 2, w);
-			case "leftLeg" -> mix(value0, now[LL], -6, -2, w);
-			default -> value0;
-		};
-	}
-
-	private static Vec3f mix(Vec3f from, float x, float y, float z, float w) {
-		float k = (float) Math.PI / 180;
-		return new Vec3f(from.getX() + (x * k - from.getX()) * w, from.getY() + (y * k - from.getY()) * w, from.getZ() + (z * k - from.getZ()) * w);
 	}
 }

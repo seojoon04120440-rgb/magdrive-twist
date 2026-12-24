@@ -4,6 +4,8 @@ import com.cardistry_deck.entity.PlayingCardEntity;
 import com.magdrive_twist.combat.Magnetics;
 import com.magdrive_twist.momentum.MomentumCore;
 import com.trick_casino.entity.DealerEntity;
+import com.trick_casino.kit.Kit;
+import com.trick_casino.kit.Mastery;
 import com.trick_casino.network.CasinoPackets;
 import java.util.HashMap;
 import java.util.Map;
@@ -62,7 +64,7 @@ public final class GearEffects {
 			k *= 1.6f;
 			CasinoPackets.fx(player.getServerWorld(), CasinoPackets.Fx.CRIT, Magnetics.center(target), 0, 0);
 		}
-		return k * TarotEffects.damage(player, target);
+		return k * TarotEffects.damage(player, target) * Kit.damage(player, target);
 	}
 
 	/** 실제로 들어간 피해 dealt 뒤에 부른다. */
@@ -76,6 +78,7 @@ public final class GearEffects {
 		}
 		if (!target.isAlive()) {
 			TarotEffects.killed(player, target);
+			Mastery.killed(player, target);
 		}
 		State s = state(player);
 		long now = player.getWorld().getTime();

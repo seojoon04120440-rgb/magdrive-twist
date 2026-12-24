@@ -5,6 +5,7 @@ import com.trick_casino.dungeon.Dungeons;
 import com.trick_casino.finish.Finisher;
 import com.trick_casino.gear.GearEffects;
 import com.trick_casino.gear.TarotEffects;
+import com.trick_casino.kit.Kit;
 import com.trick_casino.network.CasinoPackets;
 import com.trick_casino.registry.CasinoBlocks;
 import com.trick_casino.registry.CasinoEntities;
@@ -34,6 +35,7 @@ public class CasinoMod implements ModInitializer {
 		GearEffects.register();
 		TarotEffects.register();
 		Finisher.register();
+		Kit.register();
 		Dungeons.register();
 		Marks.register();
 		if (FabricLoader.getInstance().isModLoaded("create")) {

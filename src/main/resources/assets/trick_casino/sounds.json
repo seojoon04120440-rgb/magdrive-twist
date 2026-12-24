@@ -545,5 +545,55 @@
         "stream": true
       }
     ]
+  },
+  "smoke": {
+    "subtitle": "subtitles.trick_casino.smoke",
+    "sounds": [
+      "trick_casino:smoke"
+    ]
+  },
+  "blink": {
+    "subtitle": "subtitles.trick_casino.blink",
+    "sounds": [
+      "trick_casino:blink"
+    ]
+  },
+  "joker": {
+    "subtitle": "subtitles.trick_casino.joker",
+    "sounds": [
+      {
+        "name": "trick_casino:joker",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "step_card": {
+    "subtitle": "subtitles.trick_casino.step_card",
+    "sounds": [
+      "trick_casino:step_card"
+    ]
+  },
+  "dummy_hit": {
+    "subtitle": "subtitles.trick_casino.dummy_hit",
+    "sounds": [
+      "trick_casino:dummy_hit_1",
+      "trick_casino:dummy_hit_2",
+      "trick_casino:dummy_hit_3"
+    ]
+  },
+  "level": {
+    "subtitle": "subtitles.trick_casino.level",
+    "sounds": [
+      "trick_casino:level"
+    ]
+  },
+  "showtime": {
+    "subtitle": "subtitles.trick_casino.showtime",
+    "sounds": [
+      {
+        "name": "trick_casino:showtime",
+        "attenuation_distance": 32
+      }
+    ]
   }
 }

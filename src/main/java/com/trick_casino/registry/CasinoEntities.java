@@ -12,6 +12,9 @@ import com.trick_casino.entity.ChipGolemEntity;
 import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.entity.DiceBombEntity;
 import com.trick_casino.entity.JackpotMimicEntity;
+import com.trick_casino.kit.DecoyEntity;
+import com.trick_casino.kit.DummyEntity;
+import com.trick_casino.kit.MarkCardEntity;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -37,6 +40,10 @@ public final class CasinoEntities {
 	public static final EntityType<GhostTrainEntity> GHOST_TRAIN = register("ghost_train", FabricEntityTypeBuilder.<GhostTrainEntity>create(SpawnGroup.MISC, GhostTrainEntity::new).dimensions(EntityDimensions.fixed(3.6f, 3.6f)).trackRangeChunks(14).trackedUpdateRate(20).fireImmune().build());
 	public static final EntityType<CasinoShot> SHOT = register("shot", FabricEntityTypeBuilder.<CasinoShot>create(SpawnGroup.MISC, CasinoShot::new).dimensions(EntityDimensions.fixed(0.4f, 0.4f)).trackRangeChunks(6).trackedUpdateRate(10).disableSaving().disableSummon().fireImmune().build());
 
+	public static final EntityType<MarkCardEntity> MARK_CARD = register("mark_card", FabricEntityTypeBuilder.<MarkCardEntity>create(SpawnGroup.MISC, MarkCardEntity::new).dimensions(EntityDimensions.fixed(0.3f, 0.3f)).trackRangeChunks(8).trackedUpdateRate(2).forceTrackedVelocityUpdates(true).disableSaving().disableSummon().fireImmune().build());
+	public static final EntityType<DecoyEntity> DECOY = register("decoy", FabricEntityTypeBuilder.<DecoyEntity>create(SpawnGroup.MISC, DecoyEntity::new).dimensions(EntityDimensions.fixed(0.6f, 1.8f)).trackRangeChunks(8).disableSaving().disableSummon().build());
+	public static final EntityType<DummyEntity> TRAINING_DUMMY = register("training_dummy", FabricEntityTypeBuilder.<DummyEntity>create(SpawnGroup.MISC, DummyEntity::new).dimensions(EntityDimensions.fixed(0.8f, 2.05f)).trackRangeChunks(8).fireImmune().build());
+
 	private CasinoEntities() {
 	}
 
@@ -45,6 +52,8 @@ public final class CasinoEntities {
 	}
 
 	public static void register() {
+		FabricDefaultAttributeRegistry.register(DECOY, DecoyEntity.attributes());
+		FabricDefaultAttributeRegistry.register(TRAINING_DUMMY, DummyEntity.attributes());
 		FabricDefaultAttributeRegistry.register(CARD_SOLDIER, CardSoldierEntity.attributes());
 		FabricDefaultAttributeRegistry.register(CHIP_GOLEM, ChipGolemEntity.attributes());
 		FabricDefaultAttributeRegistry.register(DICE_BOMB, DiceBombEntity.attributes());

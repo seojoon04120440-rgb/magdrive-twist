@@ -9,6 +9,8 @@ import com.trick_casino.entity.DealerEntity;
 import com.trick_casino.entity.JackpotMimicEntity;
 import com.trick_casino.finish.Finisher;
 import com.trick_casino.gear.GearEffects;
+import com.trick_casino.kit.DecoyEntity;
+import com.trick_casino.kit.DummyEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -138,7 +140,7 @@ public final class Magnetics {
 
 	public static boolean canHurt(PlayerEntity player, LivingEntity target) {
 		if (target == player || !target.isAlive() || target.isSpectator() || target.isInvulnerable() || !target.isAttackable()
-				|| target instanceof ArmorStandEntity || target.isConnectedThroughVehicle(player) || player.isTeammate(target)) {
+				|| target instanceof ArmorStandEntity || target instanceof DecoyEntity || target.isConnectedThroughVehicle(player) || player.isTeammate(target)) {
 			return false;
 		}
 		if (target instanceof PlayerEntity other) {
@@ -157,7 +159,7 @@ public final class Magnetics {
 	 * 광역 판정이 저절로 맞혀도 되는 적인가. 가축이나 가만히 있는 엔더맨·좀비화 피글린은 직접 겨냥했을 때만 맞는다.
 	 */
 	public static boolean isFoe(PlayerEntity player, LivingEntity target) {
-		if (target instanceof PlayerEntity) {
+		if (target instanceof PlayerEntity || target instanceof DummyEntity) {
 			return true;
 		}
 		if (target instanceof MobEntity mob && mob.getTarget() != null && (mob.getTarget() == player || mob.getTarget() instanceof PlayerEntity)) {

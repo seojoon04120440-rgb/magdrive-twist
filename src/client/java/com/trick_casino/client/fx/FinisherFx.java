@@ -90,7 +90,7 @@ public final class FinisherFx {
 		held = claimed = false;
 	}
 
-	private static int skin(FinishPlan plan, ItemStack stack) {
+	static int skin(FinishPlan plan, ItemStack stack) {
 		return switch (plan) {
 			case CARD -> com.cardistry_deck.item.DeckData.read(stack).backDesign;
 			case CHIP -> ChipData.skin(stack);
@@ -101,7 +101,7 @@ public final class FinisherFx {
 		};
 	}
 
-	private static int color(FinishPlan plan, int skin) {
+	static int color(FinishPlan plan, int skin) {
 		return switch (plan) {
 			case CUBE -> 0x4AA8FF;
 			case CARD, CHIP -> CardFx.color(skin);

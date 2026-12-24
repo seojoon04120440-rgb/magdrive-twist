@@ -79,6 +79,13 @@ public final class GamePainter implements Painter {
 		return painter;
 	}
 
+	/** 진열대에 올린 무기를 그릴 붓. */
+	public static GamePainter of(net.minecraft.item.ItemStack stack, VertexConsumerProvider consumers, int light, int overlay) {
+		GamePainter painter = new GamePainter(consumers, light, overlay, null);
+		painter.finish = Finish.of(stack);
+		return painter;
+	}
+
 	/** 아이템 렌더러에 도색을 입힌다. */
 	public static BuiltinItemRendererRegistry.DynamicItemRenderer finished(BuiltinItemRendererRegistry.DynamicItemRenderer renderer) {
 		return (stack, mode, matrices, consumers, light, overlay) -> {

@@ -61,6 +61,7 @@
     "trick_casino:train_window",
     "trick_casino:luggage",
     "trick_casino:coal_pile",
-    "trick_casino:ghost_lamp"
+    "trick_casino:ghost_lamp",
+    "trick_casino:display_stand"
   ]
 }

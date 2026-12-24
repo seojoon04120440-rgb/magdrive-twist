@@ -6,7 +6,7 @@ import static com.trick_casino.client.render.Sculpt.*;
 public final class Decor {
 	/** 한 블록보다 큰 것들이 있어서 이름으로 찾는다. */
 	public static final String[] NAMES = {"column_base", "column", "column_top", "pilaster", "wainscot", "cornice", "sconce", "chandelier", "ceiling_lamp", "marquee", "slot_machine", "poker_table", "stool", "armchair", "sofa", "bar", "bottle_shelf", "rope_post", "planter", "cashier", "vault_door", "chip_pile", "gold_pile", "curtain",
-			"spade_statue", "sunburst", "grand_door", "fallen_chandelier", "rubble", "piano", "railing", "gears", "lattice", "sign_safe", "sign_risk", "fish_tank", "lift_panel", "train_seat", "train_window", "luggage", "coal_pile", "ghost_lamp"};
+			"spade_statue", "sunburst", "grand_door", "fallen_chandelier", "rubble", "piano", "railing", "gears", "lattice", "sign_safe", "sign_risk", "fish_tank", "lift_panel", "train_seat", "train_window", "luggage", "coal_pile", "ghost_lamp", "display_stand"};
 
 	private Decor() {
 	}
@@ -157,6 +157,18 @@ public final class Decor {
 						float w = .050f + .008f * (k % 3), h = .24f + .035f * (k % 4);
 						s.reset().move(-.375f + i * .15f, y + .018f, .27f + .02f * (k % 2)).loft(new int[] {GREEN, AMBER, CLEAR, LACQUER, AMBER, GREEN, VELVET, CLEAR, AMBER}[k], 10, k % 2 == 0 ? 2f : 3.5f, r(0, 0), r(0, w), r(h * .55f, w), r(h * .70f, w * .4f), r(h * .95f, w * .33f)).loft(k % 3 == 0 ? BRASS : LACQUER, 8, 2f, r(h * .92f, w * .40f), r(h * 1.06f, w * .40f), r(h * 1.07f, 0)).loft(SHIRT, 8, k % 2 == 0 ? 2f : 3.5f, -60, 60, false, r(h * .12f, w * 1.03f), r(h * .42f, w * 1.03f));
 					}
+				}
+			}
+			case "display_stand" -> {
+				s.move(0, .05f, 0).box(DARK, .44f, .05f, .44f, .02f).reset().move(0, .125f, 0).box(BRASS, .40f, .025f, .40f, .012f).reset().move(0, .175f, 0).box(LACQUER, .37f, .03f, .37f, .012f);
+				s.reset().loft(BRASS, 24, 2f, r(.20f, .30f), r(.215f, .33f), r(.25f, .31f), r(.27f, .25f));
+				fluted(s, .26f, .84f, .245f, MARBLE, 12);
+				s.loft(BRASS, 24, 2f, r(.82f, .24f), r(.835f, .28f), r(.86f, .28f), r(.88f, .30f));
+				s.loft(DARK, 32, 2f, r(.875f, .28f), r(.93f, .42f), r(1.00f, .44f), r(1.035f, .43f), r(1.035f, 0)).loft(BRASS, 32, 2f, r(.955f, .432f), r(.96f, .452f), r(.985f, .452f), r(.99f, .436f));
+				// 위판: 붉은 벨벳과 둘레를 도는 빛
+				s.loft(VELVET, 32, 2f, r(1.034f, .35f), r(1.05f, .33f), r(1.055f, 0)).loft(OPAL, 32, 2f, 0, 360, true, r(1.034f, .405f), r(1.05f, .395f), r(1.05f, .37f), r(1.034f, .36f));
+				for (int i = 0; i < 4; i++) {
+					s.reset().turn(0, i * 90, 0).move(0, .55f, -.262f).plate(BRASS, suit(i), .11f, .014f);
 				}
 			}
 			case "rope_post" -> {

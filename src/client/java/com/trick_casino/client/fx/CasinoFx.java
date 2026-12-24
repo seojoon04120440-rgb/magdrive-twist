@@ -7,7 +7,10 @@ import com.magdrive_twist.client.ClientCube;
 import com.magdrive_twist.client.fx.FxLayers;
 import com.magdrive_twist.client.fx.Glow;
 import com.magdrive_twist.client.fx.ScreenShake;
+import com.magdrive_twist.client.render.CubeDrawer;
+import com.magdrive_twist.client.render.CubeLook;
 import com.magdrive_twist.client.render.GamePainter;
+import com.magdrive_twist.cube.SolveScript;
 import com.trick_casino.boss.Mark;
 import com.trick_casino.client.render.GearDrawer;
 import com.trick_casino.network.CasinoPackets.Fx;
@@ -33,7 +36,7 @@ import org.joml.Vector3f;
 
 /** 바닥 예고와 그 끝에 떨어지는 것들. 예고는 부드럽게 번지는 색면이고, 안쪽에서 차오르다 가장자리에 닿는 순간 맞는다. */
 public final class CasinoFx {
-	private static final int RED = 0xE8303A, GOLD = 0xFFB52E, VIOLET = 0xA64CFF, MINE = 0x4FD8FF;
+	private static final int RED = 0xE8303A, GOLD = 0xFFB52E, VIOLET = 0xA64CFF, MINE = 0x4FD8FF, INK = 0x3FF0C6;
 	private static final int[] STICKERS = {0xE02030, 0xFF8A1E, 0xFFD21E, 0x1FA14A, 0x1F62D8, 0xF4F4F4};
 	/** 타로 카드마다의 빛 (Tarot 순서). */
 	private static final int[] TAROT = {0xFFE04A, 0xC060FF, 0x9AA8C8, 0xFFB030, 0x5AC8E8, 0xD8F0E0, 0xFF6A2A, 0xFFD060};
@@ -151,11 +154,12 @@ public final class CasinoFx {
 					ScreenShake.add(1.8f * near(at, 30));
 				}
 			}
+			default -> KitFx.play(world, fx, at, a, b);
 		}
 	}
 
 	/** 바닥에 번지는 빛. */
-	private static void bloom(Vec3d at, float radius, int color, float life) {
+	static void bloom(Vec3d at, float radius, int color, float life) {
 		ChipFx.add(life, (g, camera, age) -> {
 			float t = age / life, r = radius * ChipFx.ease(t), fade = (1 - t) * (1 - t);
 			disc(g, ChipFx.relative(at.add(0, 0.07, 0), camera), 0, 360, 0, r, color, 0.55f * fade, 0f);
@@ -241,6 +245,20 @@ public final class CasinoFx {
 				spill(at.add(0, 0.5, 0), 6);
 				ScreenShake.add(1.3f * near(at, 16));
 			}
+			case METEOR -> {
+				dust(world, at, m.size(), 20);
+				for (int color : STICKERS) {
+					ChipFx.sparks(at.add(0, 0.6, 0), 7, 0.6f, color);
+				}
+				bloom(at, m.size() * 1.4f, 0x4AA8FF, 10f);
+				ScreenShake.add(1.2f * near(at, 16) * m.size() / 3.4f);
+			}
+			case TOWER -> {
+				dust(world, at, m.size() * 0.8f, 8);
+				ChipFx.sparks(at.add(0, 0.4, 0), 10, 0.42f, GOLD);
+				ScreenShake.add(0.35f * near(at, 10));
+			}
+			case INK -> ScreenShake.add(0.5f * near(at, 12));
 			case SLAM -> {
 				dust(world, at, m.size(), 22);
 				bloom(at, m.size() * 1.2f, 0xFF9A3A, 8f);
@@ -404,7 +422,7 @@ public final class CasinoFx {
 	}
 
 	public static void render(WorldRenderContext context) {
-		if (MARKS.isEmpty() && CHIPS.isEmpty() || context.world() == null) {
+		if (MARKS.isEmpty() && CHIPS.isEmpty() && !KitFx.glowing() || context.world() == null) {
 			return;
 		}
 		VertexConsumerProvider.Immediate consumers = MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
@@ -428,11 +446,66 @@ public final class CasinoFx {
 			g.rich = true;
 			for (Live live : MARKS) {
 				floor(g, live, camera, now - live.born);
+				if (live.mark.look() == Mark.Look.INK) {
+					ink(g, live, camera, now - live.born - live.mark.ticks());
+				}
 				if (live.mark.look() == Mark.Look.CUBE) {
 					stickers(g, live, camera, now - live.born - live.mark.ticks());
 				}
 			}
+			KitFx.glow(g, camera, delta);
 			consumers.draw(pass == 0 ? FxLayers.COLOR : FxLayers.GLOW);
+		}
+	}
+
+	/** 시그니처: 줄을 따라 잉크 가시가 차례로 솟았다가 스러진다. */
+	private static void ink(Glow g, Live live, Vec3d camera, float late) {
+		Mark m = live.mark;
+		if (late < 0 || late > 14) {
+			return;
+		}
+		Vec3d f = Vec3d.fromPolar(0, m.yaw()), s = new Vec3d(-f.z, 0, f.x);
+		int n = Math.round(m.size() * 1.7f);
+		for (int i = 0; i < n; i++) {
+			float t = (late - i * 0.16f) / 10f;
+			if (t <= 0 || t >= 1) {
+				continue;
+			}
+			float rise = ChipFx.ease(Math.min(1, t * 3)), fade = 1 - t * t, side = ((i * 37) % 11 - 5) / 5f, high = (1.3f + 1.3f * ((i * 53) % 7) / 6f) * rise;
+			Vec3d root = m.at().add(f.multiply((i + 0.5) * m.size() / n)).add(s.multiply(side * m.wide() * 0.7));
+			Vector3f a = ChipFx.relative(root, camera), mid = ChipFx.relative(root.add(f.multiply(high * 0.16)).add(0, high * 0.55, 0), camera), b = ChipFx.relative(root.add(f.multiply(high * 0.42)).add(s.multiply(side * 0.2)).add(0, high, 0), camera);
+			g.ribbon(a, mid, 0.34f * fade, INK, 0.9f * fade, 0.9f * fade);
+			g.ribbon(mid, b, 0.18f * fade, INK, 0.9f * fade, 0);
+			g.ribbon(a, mid, 0.10f * fade, 0xF0FFFA, 0.8f * fade, 0.8f * fade);
+			g.ribbon(mid, b, 0.05f * fade, 0xF0FFFA, 0.8f * fade, 0);
+		}
+	}
+
+	/** 큐브 유성: 돌며 떨어져 박히고, 조각으로 흩어진다. */
+	private static void meteor(GamePainter painter, Live live, Matrix4f view, Vec3d camera, float late) {
+		Mark m = live.mark;
+		if (late < -13 || late > STAY) {
+			return;
+		}
+		float t = Math.min(0, late) / 13f, burst = Math.max(0, (late - 4) / (STAY - 4)), size = m.size() * 0.30f * (1 - burst * burst);
+		CubeLook look = new CubeLook().progress(SolveScript.LENGTH * (0.5f + 0.5f * (1 + t)));
+		look.explode = 2.4f * ChipFx.ease(burst);
+		look.glow = 0.5f + 0.5f * burst;
+		if (size > 0.01f) {
+			CubeDrawer.draw(painter, new Matrix4f(view).translate(ChipFx.relative(m.at().add(0, m.size() * 0.42 - 17 * t + burst * 1.2, 0), camera)).rotateY(live.id + t * 7).rotateX(0.35f + t * 5).rotateZ(0.2f).scale(size), look);
+		}
+	}
+
+	/** 칩 기둥: 땅에서 솟구쳤다가 가라앉는다. */
+	private static void tower(GamePainter painter, Live live, Matrix4f view, Vec3d camera, float late) {
+		Mark m = live.mark;
+		if (late < -2 || late > STAY) {
+			return;
+		}
+		float r = m.size() * 0.56f, up = ChipFx.ease((late + 2) / 5f) * (1 - Math.max(0, late - 9) / (STAY - 9)), step = r * 0.235f;
+		for (int i = 0; i < 9; i++) {
+			float wob = 0.05f * (float) Math.sin(i * 2.1f + live.id);
+			ChipDrawer.draw(painter, new Matrix4f(view).translate(ChipFx.relative(m.at().add(wob, (i - 8.6 + 9.1 * up) * step, wob), camera)).rotateY(i * 0.9f + live.id).rotateX((float) Math.PI / 2).scale(r), (live.id + i) % 6, i > 6, 0.35f);
 		}
 	}
 
@@ -454,6 +527,15 @@ public final class CasinoFx {
 		boolean card = m.look() == Mark.Look.CARD, chip = m.look() == Mark.Look.CHIP, hand = m.look() == Mark.Look.HAND, bars = m.look() == Mark.Look.GOLD, bags = m.look() == Mark.Look.LUGGAGE;
 		if (m.look() == Mark.Look.TRAIN) {
 			rush(consumers, live, view, camera, late);
+			return;
+		}
+		if (m.look() == Mark.Look.METEOR || m.look() == Mark.Look.TOWER) {
+			GamePainter near = new GamePainter(consumers, WorldRenderer.getLightmapCoordinates(world, BlockPos.ofFloored(m.at().add(0, 1, 0))), OverlayTexture.DEFAULT_UV, null);
+			if (m.look() == Mark.Look.METEOR) {
+				meteor(near, live, view, camera, late);
+			} else {
+				tower(near, live, view, camera, late);
+			}
 			return;
 		}
 		float lead = card ? 6f : hand ? 11f : 9f;

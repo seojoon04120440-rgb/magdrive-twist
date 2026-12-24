@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RIK",
+    "IDI",
+    "KIR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:red_dye"
+    },
+    "K": {
+      "item": "minecraft:black_dye"
+    },
+    "I": {
+      "item": "trick_casino:invitation_piece"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "item": "trick_casino:joker_card",
+    "count": 1
+  }
+}

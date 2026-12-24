@@ -9,6 +9,7 @@ import com.trick_casino.block.LandmarkBlock;
 import com.trick_casino.block.PatternBlock;
 import com.trick_casino.block.SlotMachineBlock;
 import com.trick_casino.block.SlotMachineEntity;
+import com.trick_casino.kit.StandBlock;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -97,6 +98,7 @@ public final class CasinoBlocks {
 		decor("luggage", 0, wood, new double[] {1, 0, 3, 15, 13, 13});
 		decor("coal_pile", 0, BlockSoundGroup.TUFF, new double[] {0, 0, 0, 16, 9, 16});
 		decor("ghost_lamp", 14, glass);
+		DECOR.put("display_stand", register("display_stand", new StandBlock(settings(metal, 8))));
 	}
 
 	public static final Block SLOT_MACHINE = DECOR.get("slot_machine");
@@ -108,6 +110,8 @@ public final class CasinoBlocks {
 	public static final BlockEntityType<DealerTableEntity> TABLE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, CasinoMod.id("dealer_table"), FabricBlockEntityTypeBuilder.create(DealerTableEntity::new, DEALER_TABLE).build());
 	public static final BlockEntityType<SlotMachineEntity> SLOT_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, CasinoMod.id("slot_machine"), FabricBlockEntityTypeBuilder.create(SlotMachineEntity::new, SLOT_MACHINE).build());
 	public static final BlockEntityType<LandmarkBlock.Landmark> LANDMARK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, CasinoMod.id("landmark"), FabricBlockEntityTypeBuilder.create(LandmarkBlock.Landmark::new, LANDMARK).build());
+
+	public static final BlockEntityType<StandBlock.Stand> STAND_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, CasinoMod.id("display_stand"), FabricBlockEntityTypeBuilder.create(StandBlock.Stand::new, DECOR.get("display_stand")).build());
 
 	private CasinoBlocks() {
 	}

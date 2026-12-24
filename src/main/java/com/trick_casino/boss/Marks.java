@@ -97,6 +97,9 @@ public final class Marks {
 			case GOLD -> CasinoSounds.BAR_FALL;
 			case LUGGAGE -> CasinoSounds.CHIP_CRASH;
 			case TRAIN -> CasinoSounds.TRAIN_ROLL;
+			case METEOR -> CasinoSounds.FLOOR_TURN;
+			case TOWER -> CasinoSounds.CHIP_LAND;
+			case INK -> com.trick_pen.registry.ModSounds.PEN_HIT;
 			default -> CasinoSounds.DICE_BLAST;
 		};
 		live.world.playSound(null, m.at().x, m.at().y, m.at().z, sound, m.mine() ? SoundCategory.PLAYERS : SoundCategory.HOSTILE, 1.1f, 0.94f + live.world.random.nextFloat() * 0.12f);
@@ -110,7 +113,10 @@ public final class Marks {
 			// 보스 기술 카드: 플레이어가 깔았으니 적만 맞는다. 장비와 모멘텀도 그대로 먹는다
 			for (LivingEntity target : world.getEntitiesByClass(LivingEntity.class, new Box(m.at().x - r, m.at().y - 3, m.at().z - r, m.at().x + r, m.at().y + 4, m.at().z + r), t -> Magnetics.canHurt(player, t) && Magnetics.isFoe(player, t) && m.covers(t.getPos(), t.getWidth() / 2))) {
 				Vec3d away = Magnetics.away(m.at(), target, Vec3d.ZERO);
-				Magnetics.strike(player, target, damage, 0.3f, away.multiply(push).add(0, 0.18 + push * 0.25, 0), 2);
+				Magnetics.strike(player, target, damage, 0.3f, away.multiply(push).add(0, m.look() == Mark.Look.TOWER ? 0.72 : 0.18 + push * 0.25, 0), 2);
+				if (m.look() == Mark.Look.TOWER || m.look() == Mark.Look.INK) {
+					Magnetics.lock(player, target, 26);
+				}
 			}
 			return;
 		}

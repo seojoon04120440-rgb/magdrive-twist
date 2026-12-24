@@ -76,13 +76,13 @@ public class BossCardItem extends Item {
 	}
 
 	/** 보는 곳의 바닥. 허공을 보면 앞 9 블록 아래. */
-	private static Vec3d aim(ServerPlayerEntity player) {
+	public static Vec3d aim(ServerPlayerEntity player) {
 		Vec3d eye = player.getEyePos(), end = eye.add(player.getRotationVec(1f).multiply(20));
 		HitResult hit = player.getWorld().raycast(new RaycastContext(eye, end, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
 		return floor(player, hit.getType() == HitResult.Type.MISS ? player.getPos().add(Vec3d.fromPolar(0, player.getYaw()).multiply(9)) : hit.getPos().subtract(player.getRotationVec(1f).multiply(0.3)));
 	}
 
-	private static Vec3d floor(ServerPlayerEntity player, Vec3d at) {
+	public static Vec3d floor(ServerPlayerEntity player, Vec3d at) {
 		BlockPos.Mutable pos = BlockPos.ofFloored(at.x, at.y + 1.2, at.z).mutableCopy();
 		for (int i = 0; i < 12; i++) {
 			if (player.getWorld().getBlockState(pos.down()).isSideSolidFullSquare(player.getWorld(), pos.down(), Direction.UP)) {

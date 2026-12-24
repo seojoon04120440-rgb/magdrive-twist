@@ -52,7 +52,7 @@ public class ShotRunner implements ClientModInitializer {
 		} else if ("pen".equals(what)) {
 			PenShots.write(this);
 		} else {
-			CasinoShots.write(this);
+			KitShots.write(this);
 		}
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}

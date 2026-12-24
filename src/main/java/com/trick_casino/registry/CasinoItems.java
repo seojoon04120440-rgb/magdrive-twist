@@ -12,6 +12,8 @@ import com.trick_casino.item.InvitationItem;
 import com.trick_casino.item.LacquerItem;
 import com.trick_casino.item.NoteItem;
 import com.trick_casino.item.TrainTicketItem;
+import com.trick_casino.kit.Kit;
+import com.trick_casino.kit.KitItem;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
@@ -36,6 +38,8 @@ public final class CasinoItems {
 			BULLION_LACQUER = item("bullion_lacquer", new LacquerItem(Finish.BULLION, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC))), GHOST_LACQUER = item("ghost_lacquer", new LacquerItem(Finish.GHOST, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC)));
 	/** 지하 VIP층으로 가는 카드, 유령 열차를 부르는 표. */
 	public static final Item VIP_CARD = item("vip_card", new NoteItem("vip_card", new FabricItemSettings().maxCount(16).rarity(Rarity.RARE))), TRAIN_TICKET = item("train_ticket", new TrainTicketItem(new FabricItemSettings().maxCount(16).rarity(Rarity.RARE)));
+	/** 트릭 도구와 연습용 더미. */
+	public static final Item MARK_CARD = item("mark_card", new KitItem("mark_card", Kit.Action.MARK, "key.trick_casino.mark", new FabricItemSettings().maxCount(1).rarity(Rarity.RARE))), SMOKE_BOMB = item("smoke_bomb", new KitItem("smoke_bomb", Kit.Action.SMOKE, "key.trick_casino.smoke", new FabricItemSettings().maxCount(16))), JOKER_CARD = item("joker_card", new KitItem("joker_card", null, null, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC).fireproof())), STEP_CARD = item("step_card", new KitItem("step_card", null, null, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE))), TRAINING_DUMMY = item("training_dummy", new KitItem.Dummy(new FabricItemSettings().maxCount(16)));
 	/** 타로 카드 여덟 장 (Tarot 순서)과 보스 기술 카드 다섯 장 (Skill 순서). */
 	public static final List<TarotItem> TAROTS = Arrays.stream(Tarot.values()).map(t -> item("tarot_" + t.key(), new TarotItem(t, new FabricItemSettings().maxCount(1).rarity(Rarity.RARE).fireproof()))).toList();
 	public static final List<BossCardItem> BOSS_CARDS = Arrays.stream(BossCardItem.Skill.values()).map(s -> item("boss_card_" + s.key(), new BossCardItem(s, new FabricItemSettings().maxCount(1).rarity(Rarity.EPIC).fireproof()))).toList();

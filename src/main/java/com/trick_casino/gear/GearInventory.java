@@ -24,6 +24,8 @@ public final class GearInventory extends SimpleInventory {
 	private boolean loading;
 	/** 지하나 유령 열차에 들어오기 전의 자리. 밖에 있으면 null. */
 	public NbtCompound home;
+	/** 무기마다의 숙련 점수 (Weapon 순서, 큐브부터). */
+	public final int[] mastery = new int[6];
 
 	public GearInventory(PlayerEntity owner) {
 		super(SLOTS);
@@ -128,6 +130,7 @@ public final class GearInventory extends SimpleInventory {
 			}
 		}
 		nbt.put("TrickCasinoGear", out);
+		nbt.putIntArray("TrickCasinoMastery", mastery);
 		if (home != null) {
 			nbt.put("TrickCasinoHome", home);
 		}
@@ -136,6 +139,8 @@ public final class GearInventory extends SimpleInventory {
 	public void read(NbtCompound nbt) {
 		NbtCompound in = nbt.getCompound("TrickCasinoGear");
 		home = nbt.contains("TrickCasinoHome") ? nbt.getCompound("TrickCasinoHome") : null;
+		int[] points = nbt.getIntArray("TrickCasinoMastery");
+		System.arraycopy(points, 0, mastery, 0, Math.min(points.length, mastery.length));
 		loading = true;
 		for (int slot = 0; slot < SLOTS; slot++) {
 			ItemStack stack = ItemStack.fromNbt(in.getCompound(NAMES[slot]));
@@ -146,6 +151,7 @@ public final class GearInventory extends SimpleInventory {
 	}
 
 	public void copy(GearInventory other) {
+		System.arraycopy(other.mastery, 0, mastery, 0, mastery.length);
 		loading = true;
 		for (int slot = 0; slot < SLOTS; slot++) {
 			setStack(slot, other.getStack(slot).copy());

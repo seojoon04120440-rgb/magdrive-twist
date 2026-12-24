@@ -1,6 +1,7 @@
 package com.magdrive_twist.client.mixin;
 
 import com.trick_casino.client.fx.FinisherFx;
+import com.trick_casino.client.fx.ShowFx;
 import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
@@ -32,6 +33,9 @@ public abstract class CameraMixin {
 	@Inject(method = "update", at = @At("TAIL"))
 	private void trickCasino$finisher(BlockView area, Entity focused, boolean thirdPerson, boolean inverse, float delta, CallbackInfo ci) {
 		FinisherFx.Shot shot = thirdPerson ? FinisherFx.camera(focused, pos, yaw, pitch) : null;
+		if (shot == null && thirdPerson) {
+			shot = ShowFx.camera(focused, pos, yaw, pitch);
+		}
 		if (shot != null) {
 			setRotation(shot.yaw(), shot.pitch());
 			setPos(shot.at());

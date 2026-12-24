@@ -40,7 +40,13 @@ public record Mark(Shape shape, Look look, Vec3d at, float yaw, float size, floa
 		/** 여행 가방이 떨어진다. */
 		LUGGAGE,
 		/** 유령 기관차가 지나간다. */
-		TRAIN
+		TRAIN,
+		/** 큐브 유성이 떨어진다. */
+		METEOR,
+		/** 칩 기둥이 솟는다. */
+		TOWER,
+		/** 잉크 획이 가시처럼 솟는다. */
+		INK
 	}
 
 	public Mark(Shape shape, Look look, Vec3d at, float yaw, float size, float wide, int ticks) {
