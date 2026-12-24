@@ -359,4 +359,34 @@ public class CasinoGameTest implements FabricGameTest {
 		}
 		context.complete();
 	}
+
+	/** 지형 생성이 쓰는 길 그대로 (직소 구조물) 세워 본다. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "zplace", tickLimit = 200)
+	public void theWorldCanGrowACasino(TestContext context) {
+		ServerWorld world = context.getWorld();
+		BlockPos far = context.getAbsolutePos(BlockPos.ORIGIN).add(400, 0, 400);
+		for (int x = -5; x <= 5; x++) {
+			for (int z = -5; z <= 5; z++) {
+				world.setChunkForced((far.getX() >> 4) + x, (far.getZ() >> 4) + z, true);
+			}
+		}
+		context.runAtTick(60, () -> {
+			world.getServer().getCommandManager().executeWithPrefix(world.getServer().getCommandSource().withWorld(world).withLevel(4), "place structure trick_casino:casino " + far.getX() + " " + far.getY() + " " + far.getZ());
+			var area = new net.minecraft.util.math.Box(far).expand(75, 60, 75);
+			int tables = 0, ground = world.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, far.getX() + 70, far.getZ() + 70);
+			BlockPos table = null;
+			for (BlockPos pos : BlockPos.iterate(far.getX() - 75, ground - 3, far.getZ() - 75, far.getX() + 75, ground + 4, far.getZ() + 75)) {
+				if (world.getBlockState(pos).isOf(CasinoBlocks.DEALER_TABLE)) {
+					tables++;
+					table = pos.toImmutable();
+				}
+			}
+			int mobs = world.getEntitiesByClass(CasinoMob.class, area, e -> true).size();
+			context.assertTrue(tables == 1 && table.getY() == ground, "one table should stand on the ground: " + tables + " at " + table + ", ground " + ground);
+			context.assertTrue(mobs == 13, "thirteen mobs should live inside, got " + mobs);
+			context.assertTrue(world.getBlockEntity(table) instanceof DealerTableEntity, "the table should work");
+			world.getEntitiesByClass(CasinoMob.class, area, e -> true).forEach(LivingEntity::discard);
+			context.complete();
+		});
+	}
 }
