@@ -101,3 +101,7 @@ a = rgb(s) * (1 + .05 * noise(512, 512, .6, .6))[..., None]; atlas[512:1024, 512
 im = Image.fromarray((atlas * 255).astype(np.uint8)).convert('RGBA'); im.save(OUT / 'casino.png'); im.resize((256, 256), Image.LANCZOS).save(OUT / 'casino_far.png')
 for n in ('casino', 'casino_far'): (OUT / f'{n}.png.mcmeta').write_text('{"texture": {"blur": true, "clamp": false}}\n')
 im.convert('RGB').save('/home/claude/prev/atlas.jpg')
+# 금속 반사 (도색용): 스튜디오 조명 두 줄이 비친 매끈한 금속. 어느 방향을 봐도 조금은 빛난다
+S = 256; v, u = np.mgrid[0:S, 0:S] / (S - 1) * 2 - 1; r = np.minimum(1, np.hypot(u, v)); w = v + .32 * u + .10 * np.sin(u * 5)
+m = .05 + .05 * (1 - r) + .85 * np.exp(-((w + .42) / .13) ** 2) + .38 * np.exp(-((w - .10) / .20) ** 2) + .55 * np.exp(-((w - .66) / .10) ** 2) + .42 * r ** 6
+m = np.clip(m, 0, 1); Image.fromarray((np.dstack([m, m, m]) * 255).astype(np.uint8)).save(OUT / 'metal.png'); (OUT / 'metal.png.mcmeta').write_text('{"texture": {"blur": true, "clamp": true}}\n')

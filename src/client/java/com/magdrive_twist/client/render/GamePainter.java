@@ -30,6 +30,7 @@ public final class GamePainter implements Painter {
 	private static final Identifier YOYO_FAR = TrickYoyoMod.id("textures/entity/yoyo_far.png");
 	private static final Identifier BALISONG = BalisongMod.id("textures/entity/balisong.png"), BALISONG_FAR = BalisongMod.id("textures/entity/balisong_far.png");
 	private static final Identifier PEN = TrickPenMod.id("textures/entity/pen.png"), PEN_FAR = TrickPenMod.id("textures/entity/pen_far.png");
+	private static final Identifier METAL = CasinoMod.id("textures/entity/metal.png");
 	public static final Identifier CASINO = CasinoMod.id("textures/entity/casino.png");
 	private static final Identifier CASINO_FAR = CasinoMod.id("textures/entity/casino_far.png");
 	private final VertexConsumerProvider consumers;
@@ -113,6 +114,7 @@ public final class GamePainter implements Painter {
 			case CASINO -> RenderLayer.getEntityCutout(CASINO);
 			case CASINO_FAR -> RenderLayer.getEntityCutout(CASINO_FAR);
 			case GLOVE, BAND -> RenderLayer.getEntityCutoutNoCull(CASINO);
+			case METAL -> RenderLayer.getEyes(METAL);
 			case HOLO -> RenderLayer.getEyes(HOLO);
 		};
 	}
@@ -142,7 +144,7 @@ public final class GamePainter implements Painter {
 				if (texture != Texture.HOLO) {
 					// 무늬 위로 금속빛 한 겹
 					put(mesh, m, texture, tint, power);
-					put(mesh, m, Texture.GLOSS, finish.sheen, finish.metal);
+					put(mesh, m, Texture.METAL, finish.sheen, finish.metal);
 					return;
 				}
 			}
@@ -158,7 +160,7 @@ public final class GamePainter implements Painter {
 	private int cell = -1;
 
 	private void put(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
-		boolean holo = texture == Texture.HOLO, gloss = texture == Texture.GLOSS || holo, glow = texture == Texture.CUBE && power > 0f;
+		boolean holo = texture == Texture.HOLO, gloss = texture == Texture.GLOSS || texture == Texture.METAL || holo, glow = texture == Texture.CUBE && power > 0f;
 		boolean card = !gloss && texture != Texture.CUBE && texture != Texture.SKIN;
 		VertexConsumer out = consumers.getBuffer(layer(texture));
 		float scale = (float) Math.sqrt(m.m00() * m.m00() + m.m01() * m.m01() + m.m02() * m.m02());

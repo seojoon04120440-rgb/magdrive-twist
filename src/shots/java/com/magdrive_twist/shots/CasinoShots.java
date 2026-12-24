@@ -72,7 +72,7 @@ final class CasinoShots {
 
 	static void write(ShotRunner r) {
 		r.at(20, c -> {
-			for (String s : new String[] {"time set 3000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "advancement grant @s everything", "gamerule doMobLoot false", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true"}) {
+			for (String s : new String[] {"time set 3000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "gamerule doMobLoot false", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true"}) {
 				command(c, s);
 			}
 			go(c, 0.5, -60, 0.5, 0, 6);
@@ -162,6 +162,7 @@ final class CasinoShots {
 			}
 			c.player.getInventory().selectedSlot = 0;
 		});
+		r.follow(1231, 1470, c -> c.getToastManager().clear());
 		r.at(1260, c -> shot(c, "17_gloves_cube"));
 		r.at(1262, c -> c.player.getInventory().selectedSlot = 1);
 		r.at(1285, c -> shot(c, "18_gloves_deck"));

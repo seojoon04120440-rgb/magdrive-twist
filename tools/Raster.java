@@ -15,7 +15,7 @@ public class Raster implements Painter {
 	final float[] depth;
 	final float[] color;
 	final Matrix4f projection;
-	BufferedImage cube, gloss, skin, cardFace, cardBack, chip, holo, yoyo, bali, pen, casino;
+	BufferedImage cube, gloss, skin, cardFace, cardBack, chip, holo, yoyo, bali, pen, casino, metal;
 	Vector3f light0 = new Vector3f(0.2f, 1f, -0.7f).normalize(), light1 = new Vector3f(-0.2f, 1f, 0.7f).normalize();
 	float ambient = 0.4f;
 
@@ -46,8 +46,10 @@ public class Raster implements Painter {
 		bali = ImageIO.read(new File("src/main/resources/assets/flipping_balisong/textures/entity/balisong.png"));
 		pen = ImageIO.read(new File("src/main/resources/assets/trick_pen/textures/entity/pen.png"));
 		casino = ImageIO.read(new File("src/main/resources/assets/trick_casino/textures/entity/casino.png"));
+		metal = ImageIO.read(new File("src/main/resources/assets/trick_casino/textures/entity/metal.png"));
 	}
 
+	static String FINISH = System.getenv("FINISH");
 	static int gear = System.getenv("GEAR") == null ? -1 : Integer.parseInt(System.getenv("GEAR"));
 
 	@Override
@@ -65,12 +67,29 @@ public class Raster implements Painter {
 			draw(copy, m, Texture.CASINO_FAR, tint, power);
 			return;
 		}
+		if (FINISH != null && texture != Texture.SKIN && texture != Texture.METAL) {
+			// 도색 미리보기: FINISH=무늬색,반사색,광택배율,금속
+			String[] f = FINISH.split(",");
+			if (texture == Texture.GLOSS) {
+				tint = Integer.parseInt(f[1], 16);
+				power = Math.min(1.1f, power * Float.parseFloat(f[2]) + .05f);
+			} else if (texture != Texture.HOLO) {
+				int b = Integer.parseInt(f[0], 16);
+				tint = (tint >> 16 & 255) * (b >> 16 & 255) / 255 << 16 | (tint >> 8 & 255) * (b >> 8 & 255) / 255 << 8 | (tint & 255) * (b & 255) / 255;
+				String keep = FINISH;
+				FINISH = null;
+				draw(mesh, m, texture, tint, power);
+				draw(mesh, m, Texture.METAL, Integer.parseInt(f[1], 16), Float.parseFloat(f[3]));
+				FINISH = keep;
+				return;
+			}
+		}
 		Matrix3f n = new Matrix3f(m).invert().transpose();
 		float tr = (tint >> 16 & 255) / 255f, tg = (tint >> 8 & 255) / 255f, tb = (tint & 255) / 255f;
 		boolean face = texture == Texture.CARD_FACE || texture == Texture.CARD_FACE_FAR, back = texture == Texture.CARD_BACK || texture == Texture.CARD_BACK_FAR;
 		boolean yoyoTex = texture == Texture.YOYO || texture == Texture.YOYO_FAR, baliTex = texture == Texture.BALISONG || texture == Texture.BALISONG_FAR, casinoTex = texture == Texture.CASINO || texture == Texture.CASINO_FAR, penTex = texture == Texture.PEN || texture == Texture.PEN_FAR, chipTex = texture == Texture.CHIP || texture == Texture.CHIP_FAR;
-		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : face ? cardFace : back ? cardBack : chipTex ? chip : yoyoTex ? yoyo : baliTex ? bali : penTex ? pen : casinoTex ? casino : texture == Texture.HOLO ? holo : cube;
-		boolean add = texture == Texture.GLOSS || texture == Texture.HOLO;
+		BufferedImage tex = texture == Texture.SKIN ? skin : texture == Texture.GLOSS ? gloss : texture == Texture.METAL ? metal : face ? cardFace : back ? cardBack : chipTex ? chip : yoyoTex ? yoyo : baliTex ? bali : penTex ? pen : casinoTex ? casino : texture == Texture.HOLO ? holo : cube;
+		boolean add = texture == Texture.GLOSS || texture == Texture.METAL || texture == Texture.HOLO;
 		boolean cull = add || face || back || chipTex || yoyoTex || baliTex || penTex || texture == Texture.CASINO;
 		float[][] v = new float[4][];
 		for (int q = 0; q < mesh.quads(); q++) {
@@ -89,7 +108,7 @@ public class Raster implements Painter {
 					light = light * (1 - power) + power;
 				}
 				float u = d[at + 6], vv = d[at + 7];
-				if (texture == Texture.GLOSS) {
+				if (texture == Texture.GLOSS || texture == Texture.METAL) {
 					u = 0.5f + 0.49f * nn.x;
 					vv = 0.5f - 0.49f * nn.y;
 					light = 1;

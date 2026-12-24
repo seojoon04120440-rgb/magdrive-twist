@@ -6,9 +6,9 @@ import net.minecraft.item.ItemStack;
 public enum Finish {
 	NONE(0xFFFFFF, 0xFFFFFF, 1f, 0f),
 	/** 검은 바탕에 금빛. 딜러에게서만 나온다. */
-	ALL_IN(0x3A3432, 0xFFB43A, 1.9f, 0.62f),
+	ALL_IN(0x26221F, 0xFFAE32, 1.3f, 1.0f),
 	/** 짙은 붉은색에 장밋빛 금. 버려진 카지노의 상자에서 나온다. */
-	ROULETTE(0x9A2A36, 0xFF8A78, 1.5f, 0.34f);
+	ROULETTE(0x84222E, 0xFF6A52, 1.3f, 0.75f);
 
 	private static final String KEY = "Finish";
 	public final int tint, sheen;

@@ -75,6 +75,8 @@ public class CasinoGameTest implements FabricGameTest {
 	}
 
 	private static void finish(TestContext context, ServerPlayerEntity player) {
+		// 남은 몹이 옆 시험의 플레이어를 찾아가지 않게 치운다
+		context.getWorld().getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(24), mob -> mob instanceof CasinoMob).forEach(LivingEntity::discard);
 		player.getServer().getPlayerManager().remove(player);
 		context.complete();
 	}
