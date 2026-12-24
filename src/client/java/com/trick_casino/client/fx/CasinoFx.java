@@ -359,7 +359,9 @@ public final class CasinoFx {
 			case CUBE -> STICKERS[Math.floorMod(live.id / 2, 5)];
 			default -> RED;
 		};
-		float soft = (0.13f + 0.13f * t) * in * beat, hot = (0.30f + 0.28f * t) * in;
+		// 보라와 청록은 어두운 바닥에서 훨씬 밝아 보여서 한 단계 눌러 둔다
+		float calm = color == VIOLET ? 0.55f : m.look() == Mark.Look.TRAIN ? 0.62f : 1;
+		float soft = (0.13f + 0.13f * t) * in * beat * calm, hot = (0.30f + 0.28f * t) * in * calm;
 		Vector3f c = ChipFx.relative(m.at().add(0, 0.055 + 0.004 * (live.id % 6), 0), camera);
 		if (m.shape() == Mark.Shape.LINE) {
 			Vector3f f = dir(m.yaw()), s = new Vector3f(f.z, 0, -f.x);

@@ -68,6 +68,8 @@ final class CasinoShots {
 		});
 	}
 
+	private static Vec3d home;
+
 	/** 탐험의 다음 방으로. */
 	private static void step(MinecraftClient c, int side, float yaw) {
 		server(c, () -> {
@@ -91,6 +93,7 @@ final class CasinoShots {
 			go(c, 0.5, -60, 0.5, 0, 6);
 		});
 		r.at(40, c -> {
+			c.getServer().getRegistryManager().streamAllRegistries().filter(e -> !e.value().getLifecycle().equals(com.mojang.serialization.Lifecycle.stable())).forEach(e -> System.out.println("LIFECYCLE unstable " + e.key().getValue()));
 			System.out.println("LIFECYCLE " + c.getServer().getSaveProperties().getLifecycle() + " " + c.getServer().getWorld(com.trick_casino.dungeon.Dungeons.UNDERGROUND));
 			c.getToastManager().clear();
 			command(c, "gamemode survival");
@@ -114,7 +117,15 @@ final class CasinoShots {
 				server(c, () -> {
 					var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
 					run.foes().forEach(foe -> {
-						serverPlayer(c).networkHandler.requestTeleport(foe.getX(), foe.getY(), foe.getZ() - 6.5, 0, 0);
+						if (!(foe instanceof com.trick_casino.entity.CasinoBoss)) {
+							return;
+						}
+						if (n == 0) {
+							home = foe.getPos();
+						}
+						// 앞 기술에서 멀리 달려갔을 수 있으니 방 가운데로 되돌린다
+						foe.refreshPositionAndAngles(home.x, home.y, home.z, 180, 0);
+						serverPlayer(c).networkHandler.requestTeleport(home.x, home.y, home.z - 7.5, 0, 0);
 						foe.setYaw(180);
 						((CasinoMob) foe).setTarget(serverPlayer(c));
 						((CasinoMob) foe).act(vault[n]);

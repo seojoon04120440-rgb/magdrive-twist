@@ -5,6 +5,7 @@
 	"compatibilityLevel": "JAVA_17",
 	"mixins": [
 		"DimensionLifecycleMixin",
+		"OwnDataMixin",
 		"MobEntityMixin",
 		"PlayerGearMixin",
 		"LivingGuardMixin"
