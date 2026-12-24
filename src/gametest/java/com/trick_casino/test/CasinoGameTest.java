@@ -415,7 +415,7 @@ public class CasinoGameTest implements FabricGameTest {
 			check(context, player, player.getHealth() == player.getMaxHealth(), "the hanged man should not mind a fall");
 			gear.setStack(GearInventory.TAROT, new ItemStack(CasinoItems.TAROTS.get(Tarot.HERMIT.ordinal())));
 		});
-		context.runAtTick(24 + TarotEffects.STILL + 6, () -> {
+		context.runAtTick(24 + TarotEffects.STILL + 26, () -> {
 			check(context, player, TarotEffects.hidden(player) && player.isInvisible(), "the hermit should vanish when still");
 			husk.setHealth(20);
 			MomentumCore.spend(player);

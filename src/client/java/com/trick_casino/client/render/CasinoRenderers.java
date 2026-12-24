@@ -333,6 +333,16 @@ public final class CasinoRenderers {
 
 		@Override
 		public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, AbstractClientPlayerEntity player, float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+			com.trick_casino.client.fx.FinisherFx.Run finish = com.trick_casino.client.fx.FinisherFx.of(player);
+			if (finish != null && finish.plan == com.trick_casino.finish.FinishPlan.BALISONG) {
+				// 등을 돌리고 칼을 접는다. 다 접히는 순간이 마지막 한 대다
+				matrices.push();
+				getContextModel().rightArm.rotate(matrices);
+				float t = finish.time(), fold = MathHelper.clamp((t - 33) / 11f, 0, 1), flick = (float) Math.sin(fold * Math.PI * 3) * (1 - fold);
+				Matrix4f knife = new Matrix4f(matrices.peek().getPositionMatrix()).translate(-1f / 16f, 10.5f / 16f, -0.05f).rotateX(-(float) Math.PI / 2).rotateY((float) Math.PI / 2).scale(0.085f);
+				com.flipping_balisong.client.render.BalisongDrawer.draw(new GamePainter(consumers, light, OverlayTexture.DEFAULT_UV, null), knife, com.flipping_balisong.item.BalisongData.read(player.getMainHandStack()).finish, 0.6f * flick, fold * fold * (float) Math.PI + 0.8f * flick, 0.8f, true);
+				matrices.pop();
+			}
 			GearInventory gear = GearInventory.of(player);
 			int gloves = gear.look(GearInventory.GLOVES), band = gear.look(GearInventory.BAND);
 			if (gloves < 0 && band < 0 || player.isInvisible()) {

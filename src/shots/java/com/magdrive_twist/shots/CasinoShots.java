@@ -70,7 +70,7 @@ final class CasinoShots {
 
 	static void write(ShotRunner r) {
 		r.at(20, c -> {
-			for (String s : new String[] {"time set 5000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true", "forceload add 90 90 160 190"}) {
+			for (String s : new String[] {"advancement grant @s everything", "recipe give @s *", "time set 5000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true", "forceload add 90 90 160 190"}) {
 				command(c, s);
 			}
 			go(c, 0.5, -60, 0.5, 0, 6);
@@ -98,12 +98,14 @@ final class CasinoShots {
 				}
 			});
 			r.at(at, c -> {
+				c.getToastManager().clear();
 				server(c, () -> com.trick_casino.finish.Finisher.start(serverPlayer(c)));
 				r.record(70, String.format("1%d_finish", n));
 			});
 		}
 		// 맨얼굴
 		r.at(720, c -> {
+			c.getToastManager().clear();
 			go(c, 0.5, -60, 0.5, 0, 0);
 			mobs(c, m -> {
 				m.requestTeleport(0.5, -60, 7.5);
@@ -157,6 +159,7 @@ final class CasinoShots {
 			command(c, "item replace entity @s weapon.mainhand with trick_casino:golden_invitation");
 			command(c, "kill @e[type=husk]");
 		});
+		r.at(1464, c -> c.getToastManager().clear());
 		r.at(1466, c -> c.setScreen(new com.trick_casino.client.gui.StakeScreen(0b01010)));
 		r.at(1490, c -> shot(c, "40_stakes"));
 		r.at(1492, c -> {

@@ -60,7 +60,7 @@ public final class FinisherFx {
 		PlayerEntity player;
 		float born, yaw;
 		Vec3d at;
-		int skin, color, heard = -1;
+		int skin, color, side, heard = -1;
 
 		public float time() {
 			return ClientCube.now() - born;
@@ -130,6 +130,36 @@ public final class FinisherFx {
 			before = client.options.getPerspective();
 			client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
 		}
+	}
+
+	/** 카메라 한 장. */
+	public record Shot(Vec3d at, float yaw, float pitch) {
+	}
+
+	/** 옆에서 천천히 돌며 둘을 비춘다. 마지막 한 대에는 훅 다가갔다가 물러난다. 벽이 막으면 그 앞에서 멈춘다. */
+	public static Shot camera(Entity focused, Vec3d from, float yaw, float pitch) {
+		Run run = focused == null ? null : of(focused);
+		if (run == null) {
+			return null;
+		}
+		float t = run.time(), k = Math.min(1, t / run.plan.total), in = ease(t / 9f) * Math.min(1, Math.max(0, (run.plan.total - t) / 6f));
+		Vec3d f = Vec3d.fromPolar(0, run.yaw), mid = run.at.subtract(f.multiply(1.25)).add(0, 1.35, 0);
+		float push = Math.max(0, 1 - Math.abs(t - run.plan.last + 1) / 5f), far = 6.0f + 0.7f * k - 0.9f * push;
+		Vec3d best = null;
+		for (int side : run.side == 0 ? new int[] {1, -1} : new int[] {run.side}) {
+			Vec3d dir = f.multiply(-1).rotateY((float) Math.toRadians(side * (46 + 42 * k))), to = mid.add(dir.multiply(far)).add(0, 0.75 + 0.5 * k, 0);
+			var hit = focused.getWorld().raycast(new net.minecraft.world.RaycastContext(mid, to, net.minecraft.world.RaycastContext.ShapeType.VISUAL, net.minecraft.world.RaycastContext.FluidHandling.NONE, focused));
+			Vec3d at = hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? to : hit.getPos().subtract(to.subtract(mid).normalize().multiply(0.35));
+			if (best == null || at.distanceTo(mid) > best.distanceTo(mid) + 0.5) {
+				best = at;
+				if (run.side == 0 || best == at) {
+					run.side = side;
+				}
+			}
+		}
+		Vec3d look = mid.subtract(best);
+		float wantYaw = (float) Math.toDegrees(Math.atan2(look.z, look.x)) - 90f, wantPitch = (float) -Math.toDegrees(Math.atan2(look.y, Math.hypot(look.x, look.z)));
+		return new Shot(from.lerp(best, in), yaw + net.minecraft.util.math.MathHelper.wrapDegrees(wantYaw - yaw) * in, pitch + (wantPitch - pitch) * in);
 	}
 
 	/** 궁극기 키를 피니시가 가져가는가. 한 번 가져가면 손을 뗄 때까지 무기의 궁극기가 나가지 않는다. */
