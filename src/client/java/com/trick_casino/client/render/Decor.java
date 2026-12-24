@@ -6,7 +6,7 @@ import static com.trick_casino.client.render.Sculpt.*;
 public final class Decor {
 	/** 한 블록보다 큰 것들이 있어서 이름으로 찾는다. */
 	public static final String[] NAMES = {"column_base", "column", "column_top", "pilaster", "wainscot", "cornice", "sconce", "chandelier", "ceiling_lamp", "marquee", "slot_machine", "poker_table", "stool", "armchair", "sofa", "bar", "bottle_shelf", "rope_post", "planter", "cashier", "vault_door", "chip_pile", "gold_pile", "curtain",
-			"spade_statue", "sunburst", "grand_door", "fallen_chandelier", "rubble", "piano", "railing", "gears", "lattice", "sign_safe", "sign_risk", "fish_tank", "lift_panel", "train_seat", "train_window", "luggage", "coal_pile", "ghost_lamp", "display_stand"};
+			"spade_statue", "sunburst", "grand_door", "fallen_chandelier", "rubble", "piano", "railing", "gears", "lattice", "sign_safe", "sign_risk", "fish_tank", "lift_panel", "train_seat", "train_window", "luggage", "coal_pile", "ghost_lamp", "display_stand", "girder", "truss", "conveyor", "pipe", "robot_arm", "hook", "factory_lamp", "cube_crate", "control_desk", "press", "assembler", "theatre_seat", "footlight", "spotlight", "hanging_puppet", "prop_tree", "prop_cloud", "opera_box", "bunting", "balloons", "stage_box", "ring_curb"};
 
 	private Decor() {
 	}
@@ -169,6 +169,201 @@ public final class Decor {
 				s.loft(VELVET, 32, 2f, r(1.034f, .35f), r(1.05f, .33f), r(1.055f, 0)).loft(OPAL, 32, 2f, 0, 360, true, r(1.034f, .405f), r(1.05f, .395f), r(1.05f, .37f), r(1.034f, .36f));
 				for (int i = 0; i < 4; i++) {
 					s.reset().turn(0, i * 90, 0).move(0, .55f, -.262f).plate(BRASS, suit(i), .11f, .014f);
+				}
+			}
+			case "girder" -> {
+				// H 형강 기둥: 리벳 줄과 양쪽 날개
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(0, .5f, k * .20f).box(STEEL, .24f, .501f, .035f, .010f);
+					for (int i = 0; i < 4; i++) {
+						for (int j = -1; j <= 1; j += 2) {
+							s.reset().move(j * .17f, .12f + i * .25f, k * .240f).ball(STEEL, .024f, .024f, .014f, 6, false);
+						}
+					}
+				}
+				s.reset().move(0, .5f, 0).box(DARK, .035f, .501f, .19f, .006f);
+			}
+			case "truss" -> {
+				// 천장을 가로지르는 트러스 (x 방향)
+				for (int k = 0; k < 2; k++) {
+					s.reset().move(0, .08f + k * .84f, 0).box(STEEL, .501f, .055f, .09f, .012f);
+				}
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().tube(STEEL, 6, .036f, .036f, false, new float[] {k * .5f, .10f, 0}, new float[] {0, .90f, 0});
+					s.reset().move(k * .25f, .50f, -.045f).ball(BRASS, .035f, .035f, .02f, 8, false);
+				}
+			}
+			case "conveyor" -> {
+				// 고무 띠와 굴림대 (z 방향)
+				s.move(0, .58f, 0).box(PATENT, .36f, .035f, .501f, .008f).reset().move(0, .40f, 0).box(PATENT, .36f, .025f, .501f, .008f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .42f, .52f, 0).box(STEEL, .05f, .12f, .501f, .012f).reset().move(k * .38f, .20f, 0).box(DARK, .05f, .20f, .06f, .010f).reset().move(k * .475f, .54f, 0).box(BRASS, .008f, .03f, .45f, .004f);
+				}
+				for (int i = -1; i <= 1; i++) {
+					s.reset().move(0, .49f, i * .33f).turn(0, 0, 90).loft(CHROME, 12, 2f, r(-.37f, .055f), r(.37f, .055f));
+				}
+			}
+			case "pipe" -> {
+				s.loft(BRASS, 18, 2f, r(0, .17f), r(1, .17f)).loft(STEEL, 18, 2f, r(.40f, .17f), r(.40f, .225f), r(.60f, .225f), r(.60f, .17f));
+				for (int i = 0; i < 6; i++) {
+					s.reset().turn(0, i * 60, 0).move(0, .5f, -.225f).box(BRASS, .022f, .06f, .014f, .006f);
+				}
+			}
+			case "robot_arm" -> {
+				// 바닥에 박힌 조립 팔. 집게에 큐브 조각 하나
+				s.loft(DARK, 26, 2f, r(0, .42f), r(.10f, .42f), r(.14f, .34f), r(.34f, .30f), r(.38f, .22f)).loft(BRASS, 26, 2f, r(.105f, .40f), r(.11f, .435f), r(.135f, .435f), r(.14f, .36f));
+				s.reset().move(0, .52f, 0).turn(0, 0, 90).loft(AMBER, 20, 2f, r(-.20f, .19f), r(.20f, .19f));
+				s.reset().tube(STEEL, 12, .13f, .10f, false, new float[] {0, .52f, 0}, new float[] {0, 1.10f, .26f}, new float[] {0, 1.62f, .20f}).move(0, 1.62f, .20f).turn(0, 0, 90).loft(AMBER, 18, 2f, r(-.15f, .15f), r(.15f, .15f));
+				s.reset().tube(STEEL, 12, .10f, .07f, false, new float[] {0, 1.62f, .20f}, new float[] {0, 1.86f, -.22f}, new float[] {0, 1.72f, -.66f}).tube(BRASS, 6, .022f, .022f, false, new float[] {.10f, .70f, .12f}, new float[] {.13f, 1.30f, .34f}, new float[] {.10f, 1.72f, .06f});
+				s.reset().move(0, 1.70f, -.68f).box(BRASS, .13f, .05f, .10f, .02f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().tube(CHROME, 8, .034f, .022f, false, new float[] {k * .10f, 1.68f, -.68f}, new float[] {k * .20f, 1.52f, -.68f}, new float[] {k * .15f, 1.36f, -.68f});
+				}
+				s.reset().move(0, 1.40f, -.68f).turn(0, 24, 0);
+				sticker(s, .13f);
+			}
+			case "hook" -> {
+				s.loft(DARK, 14, 2f, r(.90f, .10f), r(1f, .12f));
+				for (int i = 0; i < 6; i++) {
+					s.reset().move(0, .92f - i * .105f, 0).turn(0, i * 90, 0).tube(STEEL, 6, .016f, .016f, false, new float[] {-.03f, .05f, 0}, new float[] {.03f, .03f, 0}, new float[] {.03f, -.05f, 0}, new float[] {-.03f, -.06f, 0}, new float[] {-.03f, .05f, 0});
+				}
+				s.reset().move(0, .28f, 0).box(BRASS, .07f, .07f, .05f, .02f).reset().tube(STEEL, 10, .040f, .020f, false, new float[] {0, .24f, 0}, new float[] {.10f, .10f, 0}, new float[] {.02f, -.04f, 0}, new float[] {-.12f, .02f, 0}, new float[] {-.12f, .10f, 0});
+			}
+			case "factory_lamp" -> s.loft(DARK, 10, 2f, r(.62f, .022f), r(1f, .022f)).loft(LACQUER, 26, 2f, r(.30f, .40f), r(.34f, .40f), r(.50f, .22f), r(.62f, .10f), r(.66f, 0)).loft(BRASS, 26, 2f, r(.285f, .385f), r(.29f, .415f), r(.31f, .415f), r(.315f, .39f)).loft(OPAL, 18, 2f, 0, 360, true, r(.20f, 0), r(.22f, .11f), r(.32f, .17f), r(.36f, .15f));
+			case "cube_crate" -> {
+				s.move(0, .04f, 0).box(WOOD, .46f, .04f, .46f, .010f);
+				for (int i = 0; i < 4; i++) {
+					s.reset().turn(0, i * 90, 0).move(0, .28f, -.44f).box(WOOD, .46f, .11f, .025f, .008f).move(0, .28f, 0).box(WOOD, .46f, .10f, .025f, .008f).reset().turn(0, i * 90 + 45, 0).move(0, .36f, -.60f).box(DARK, .05f, .36f, .05f, .010f);
+				}
+				int[] at = {-2, -2, 1, -2, 2, 1, -1, 2, 2, 2, 0, 0, -2, 0};
+				for (int i = 0; i < 7; i++) {
+					s.reset().move(at[i * 2] * .12f, .62f + .09f * (i % 3), at[i * 2 + 1] * .12f).turn(i * 23, i * 47, i * 31);
+					sticker(s, .13f);
+				}
+			}
+			case "control_desk" -> {
+				s.move(0, .40f, .10f).box(DARK, .47f, .40f, .30f, .03f).reset().move(0, .86f, .02f).turn(-32, 0, 0).box(STEEL, .47f, .05f, .30f, .02f);
+				for (int i = 0; i < 4; i++) {
+					s.reset().move(-.33f + i * .22f, .93f, -.06f).turn(-32, 0, 0).loft(BRASS, 14, 2f, r(0, .06f), r(.03f, .06f), r(.035f, .05f)).loft(i % 2 == 0 ? NEON_RED : NEON_GOLD, 12, 2f, 0, 360, true, r(.03f, .042f), r(.06f, .03f), r(.065f, 0));
+				}
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .22f, 1.02f, .16f).turn(-32, 0, 0).loft(BRASS, 18, 2f, r(0, .12f), r(.04f, .12f), r(.045f, .10f)).loft(IVORY, 16, 2f, r(.042f, .10f), r(.044f, 0)).move(.02f, .05f, .02f).turn(0, k * 40, 0).box(LACQUER, .008f, .004f, .07f, .002f);
+				}
+				s.reset().tube(CHROME, 7, .02f, .02f, false, new float[] {.40f, .84f, -.10f}, new float[] {.42f, 1.10f, -.16f}).move(.42f, 1.12f, -.165f).ball(VELVET, .05f, .05f, .05f, 10, false);
+			}
+			case "press" -> {
+				// 스티커 찍는 프레스 (키 3)
+				s.move(0, .22f, 0).box(DARK, .62f, .22f, .48f, .03f).reset().move(0, .48f, 0).box(STEEL, .46f, .05f, .40f, .02f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .54f, 1.45f, 0).loft(CHROME, 16, 2f, r(-1.05f, .075f), r(1.05f, .075f)).loft(BRASS, 16, 2f, r(-1.05f, .12f), r(-.95f, .12f)).loft(BRASS, 16, 2f, r(.95f, .12f), r(1.05f, .12f));
+				}
+				s.reset().move(0, 2.62f, 0).box(DARK, .70f, .26f, .46f, .05f).reset().move(0, 2.92f, 0).loft(BRASS, 20, 2f, r(0, .24f), r(.12f, .22f), r(.16f, 0));
+				s.reset().move(0, 1.95f, 0).loft(CHROME, 20, 2f, r(-.50f, .14f), r(.45f, .14f)).reset().move(0, 1.34f, 0).box(BRASS, .46f, .12f, .40f, .03f);
+				s.reset().move(0, .66f, 0).turn(0, 20, 0);
+				sticker(s, .15f);
+				s.reset().move(0, 2.62f, -.47f).plate(BRASS, suit(1), .16f, .02f);
+			}
+			case "assembler" -> {
+				// 조립대: 네 기둥 사이에 떠 있는 빈 틀. 불안정한 코어를 끼우면 골렘이 깨어난다
+				s.loft(DARK, 8, 6f, new float[] {0, .48f, .48f}, new float[] {.16f, .48f, .48f}, new float[] {.20f, .42f, .42f}, new float[] {.20f, 0, 0}).loft(BRASS, 32, 2f, r(.195f, .36f), r(.23f, .34f), r(.23f, .28f), r(.20f, .27f)).loft(NEON_BLUE, 28, 2f, 0, 360, true, r(.205f, .265f), r(.215f, .26f), r(.215f, 0));
+				for (int i = 0; i < 4; i++) {
+					s.reset().turn(0, i * 90 + 45, 0).tube(STEEL, 8, .050f, .030f, false, new float[] {0, .18f, -.56f}, new float[] {0, .66f, -.62f}, new float[] {0, 1.12f, -.42f}).move(0, 1.14f, -.41f).ball(NEON_BLUE, .055f, .055f, .055f, 10, true).reset().turn(0, i * 90 + 45, 0).move(0, .62f, -.60f).box(BRASS, .07f, .05f, .05f, .015f);
+				}
+			}
+			case "theatre_seat" -> {
+				s.move(0, .40f, -.02f).box(TUFT, .36f, .09f, .32f, .05f).reset().move(0, .80f, .30f).turn(-8, 0, 0).box(TUFT, .37f, .42f, .07f, .05f).reset().move(0, 1.22f, .24f).turn(-8, 0, 0).box(WOOD, .39f, .035f, .085f, .02f).reset().move(0, 1.27f, .23f).plate(BRASS, suit(1), .07f, .02f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .43f, .30f, .06f).box(BRASS, .035f, .30f, .20f, .015f).reset().move(k * .43f, .62f, .02f).box(WOOD, .050f, .030f, .27f, .018f);
+				}
+			}
+			case "footlight" -> {
+				s.move(0, .06f, .10f).box(BRASS, .501f, .06f, .14f, .02f);
+				for (int i = -1; i <= 1; i++) {
+					s.reset().move(i * .333f, .10f, .06f).turn(-50, 0, 0).loft(BRASS, 16, 2f, r(0, .06f), r(.10f, .13f), r(.12f, .13f), r(.10f, .11f)).ball(BULB, .085f, .085f, .085f, 12, true);
+				}
+			}
+			case "spotlight" -> {
+				s.loft(DARK, 10, 2f, r(.80f, .05f), r(1f, .05f)).move(0, .80f, 0).box(DARK, .20f, .025f, .04f, .01f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .19f, .64f, 0).box(DARK, .015f, .17f, .035f, .008f);
+				}
+				s.reset().move(0, .50f, 0).turn(-128, 0, 0).loft(PATENT, 20, 2f, r(-.24f, 0), r(-.22f, .12f), r(.02f, .15f), r(.20f, .19f), r(.24f, .19f)).loft(BRASS, 20, 2f, r(.20f, .19f), r(.205f, .205f), r(.24f, .205f), r(.245f, .17f)).loft(OPAL, 18, 2f, 0, 360, true, r(.20f, .175f), r(.215f, 0));
+			}
+			case "hanging_puppet" -> {
+				// 줄에 걸려 늘어진 인형
+				s.move(0, .97f, 0).box(WOOD, .20f, .018f, .02f, .006f).reset().move(0, .97f, 0).box(WOOD, .02f, .018f, .16f, .006f);
+				float[][] to = {{-.17f, .36f}, {.19f, .52f}, {0, .62f}};
+				for (int i = 0; i < 3; i++) {
+					s.reset().tube(IVORY, 4, .006f, .006f, false, new float[] {(i - 1) * .16f, .96f, 0}, new float[] {to[i][0], to[i][1], 0});
+				}
+				s.reset().move(0, .50f, -.01f).turn(24, 14, 10).ball(WOOD, .10f, .11f, .10f, 16, false).loft(VELVET, 14, 2f, r(.06f, .10f), r(.20f, .03f), r(.24f, 0)).move(-.035f, .02f, -.09f).ball(PATENT, .018f, .022f, .012f, 8, false).move(.07f, 0, 0).ball(PATENT, .018f, .022f, .012f, 8, false);
+				s.reset().loft(VELVET, 16, 2.2f, r(.06f, .15f), r(.20f, .09f), r(.38f, .12f), r(.42f, .05f)).loft(GOLD, 16, 2.2f, r(.19f, .092f), r(.195f, .102f), r(.225f, .102f), r(.23f, .092f));
+				s.reset().tube(WOOD, 7, .028f, .022f, false, new float[] {-.12f, .37f, 0}, new float[] {-.20f, .28f, -.02f}, new float[] {-.17f, .34f, -.05f}).tube(WOOD, 7, .028f, .022f, false, new float[] {.12f, .37f, 0}, new float[] {.22f, .42f, -.02f}, new float[] {.20f, .53f, -.02f}).tube(WOOD, 7, .032f, .024f, false, new float[] {-.05f, .08f, 0}, new float[] {-.07f, -.10f, -.04f}, new float[] {-.05f, -.28f, .02f}).tube(WOOD, 7, .032f, .024f, false, new float[] {.05f, .08f, 0}, new float[] {.08f, -.08f, -.06f}, new float[] {.09f, -.26f, -.02f});
+			}
+			case "prop_tree" -> {
+				// 합판으로 오려 만든 나무 (키 3)
+				float[][] crown = new float[36][];
+				for (int i = 0; i < 36; i++) {
+					double a = i * Math.PI / 18;
+					float w = 1 + .14f * (float) Math.sin(a * 6);
+					crown[i] = new float[] {(float) Math.sin(a) * w, (float) Math.cos(a) * w * 1.15f};
+				}
+				s.move(0, .75f, 0).box(WOOD, .11f, .75f, .03f, .01f).reset().move(0, 2.0f, 0).plate(LEAF, crown, .82f, .035f).reset().move(-.12f, 2.1f, -.055f).plate(GREEN, crown, .55f, .012f).reset().move(0, .05f, .16f).box(WOOD, .30f, .04f, .22f, .01f);
+				for (int i = 0; i < 5; i++) {
+					s.reset().move(-.45f + i * .23f, 1.75f + .36f * (i * 2 % 3), -.075f).plate(VELVET, suit(1), .09f, .012f);
+				}
+			}
+			case "prop_cloud" -> {
+				float[][] puff = {{-1f, -.3f}, {-1.05f, 0}, {-.8f, .22f}, {-.55f, .22f}, {-.45f, .5f}, {-.1f, .62f}, {.2f, .48f}, {.35f, .3f}, {.65f, .36f}, {.95f, .18f}, {1.05f, -.08f}, {.95f, -.3f}};
+				float[][] back = new float[puff.length][];
+				for (int i = 0; i < puff.length; i++) {
+					back[i] = new float[] {-puff[i][0], puff[i][1]};
+				}
+				s.move(0, .5f, 0).plate(SHIRT, back, .72f, .03f).reset().move(.12f, .44f, -.045f).plate(PORCELAIN, puff, .46f, .012f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().tube(IVORY, 4, .008f, .008f, false, new float[] {k * .4f, .7f, 0}, new float[] {k * .4f, 2f, 0});
+				}
+			}
+			case "opera_box" -> {
+				// 특별석의 배부른 앞판
+				s.loft(LACQUER, 16, 2f, -90, 90, false, new float[] {0, .50f, .14f, .34f}, new float[] {.18f, .501f, .40f, .34f}, new float[] {.55f, .501f, .52f, .34f}, new float[] {.86f, .501f, .44f, .34f}, new float[] {.92f, .501f, .48f, .34f});
+				s.loft(BRASS, 16, 2f, -90, 90, false, new float[] {.86f, .501f, .45f, .34f}, new float[] {.88f, .501f, .52f, .34f}, new float[] {.97f, .501f, .52f, .34f}, new float[] {1.0f, .501f, .42f, .34f});
+				s.reset().move(0, .56f, -.19f).plate(BRASS, suit(2), .16f, .02f).reset().tube(BRASS, 6, .022f, .022f, false, new float[] {-.42f, .74f, .06f}, new float[] {-.26f, .46f, -.10f}, new float[] {0, .30f, -.17f}, new float[] {.26f, .46f, -.10f}, new float[] {.42f, .74f, .06f});
+			}
+			case "bunting" -> {
+				s.tube(IVORY, 5, .012f, .012f, false, new float[] {-.5f, .92f, 0}, new float[] {0, .76f, 0}, new float[] {.5f, .92f, 0});
+				float[][] flag = {{-1, 1}, {1, 1}, {0, -1.3f}};
+				for (int i = 0; i < 4; i++) {
+					float x = -.375f + i * .25f;
+					s.reset().move(x, .66f + .12f * Math.abs(x) * 1.6f, 0).plate(i % 2 == 0 ? VELVET : SHIRT, flag, .11f, .010f);
+				}
+			}
+			case "balloons" -> {
+				int[] skins = {VELVET, GOLD, PATENT, GREEN, SHIRT};
+				float[][] at = {{0, 1.75f, 0}, {.24f, 1.52f, .08f}, {-.24f, 1.56f, .04f}, {.10f, 1.40f, -.20f}, {-.12f, 1.36f, .20f}};
+				for (int i = 0; i < 5; i++) {
+					s.reset().move(at[i][0], at[i][1], at[i][2]).loft(skins[i], 18, 2f, r(-.21f, .02f), r(-.16f, .07f), r(-.04f, .15f), r(.08f, .165f), r(.17f, .11f), r(.20f, 0));
+					s.reset().tube(IVORY, 4, .006f, .006f, false, new float[] {at[i][0], at[i][1] - .20f, at[i][2]}, new float[] {at[i][0] * .4f, .8f, at[i][2] * .4f}, new float[] {0, .16f, 0});
+				}
+				s.reset().loft(GOLD, 16, 2f, r(0, .10f), r(.08f, .11f), r(.16f, .06f), r(.17f, 0));
+			}
+			case "stage_box" -> {
+				// 인형극 상자: 막이 열린 작은 무대. 입장권을 넣으면 인형술사가 나온다
+				s.move(0, .34f, 0).box(WOOD, .46f, .34f, .40f, .03f).reset().move(0, .70f, 0).box(BRASS, .49f, .03f, .43f, .012f);
+				for (int k = -1; k <= 1; k += 2) {
+					s.reset().move(k * .42f, 1.12f, 0).box(LACQUER, .05f, .40f, .34f, .015f).reset().move(k * .42f, 1.12f, -.35f).loft(BRASS, 12, 2f, r(-.40f, .05f), r(-.38f, .045f), r(.38f, .045f), r(.40f, .05f));
+					s.reset().move(k * .28f, 1.10f, -.26f).loft(VELVET, 12, 3f, new float[] {-.36f, .09f, .05f}, new float[] {-.05f, .06f, .04f}, new float[] {.36f, .13f, .05f});
+				}
+				s.reset().move(0, 1.56f, 0).box(LACQUER, .50f, .07f, .40f, .02f).reset().move(0, 1.70f, -.30f).loft(BRASS, 24, 2f, new float[] {-.08f, .40f, .06f}, new float[] {.02f, .34f, .05f}, new float[] {.14f, .14f, .04f}, new float[] {.18f, 0, 0}).reset().move(0, 1.68f, -.37f).plate(VELVET, suit(0), .09f, .015f);
+				s.reset().move(0, 1.12f, .30f).box(PATENT, .40f, .40f, .02f, .008f).reset().move(0, .78f, -.38f).box(BULB, .30f, .02f, .02f, .006f);
+				for (int i = 0; i < 4; i++) {
+					s.reset().move(-.24f + i * .16f, .36f, -.41f).plate(BRASS, suit(i), .055f, .012f);
+				}
+			}
+			case "ring_curb" -> {
+				s.move(0, .20f, 0).box(VELVET, .501f, .20f, .26f, .05f).reset().move(0, .42f, 0).box(BRASS, .501f, .030f, .29f, .02f);
+				for (int i = -1; i <= 1; i += 2) {
+					s.reset().move(i * .25f, .21f, -.262f).plate(i < 0 ? GOLD : SHIRT, new float[][] {{0, 1}, {.29f, .29f}, {1, 0}, {.29f, -.29f}, {0, -1}, {-.29f, -.29f}, {-1, 0}, {-.29f, .29f}}, .13f, .014f);
 				}
 			}
 			case "rope_post" -> {
@@ -390,6 +585,16 @@ public final class Decor {
 	}
 
 	// ---- 되풀이되는 조각 -----------------------------------------------------------
+
+	/** 큐브 조각 하나: 검은 몸에 여섯 색 딱지. */
+	private static void sticker(Sculpt s, float half) {
+		s.box(PATENT, half, half, half, half * .22f);
+		int[] skins = {LEAF, IVORY, VELVET, SHIRT, GOLD, GREEN};
+		for (int i = 0; i < 6; i++) {
+			float x = i == 4 ? 90 : i == 5 ? -90 : 0, y = i < 4 ? i * 90 : 0;
+			s.turn(x, y, 0).move(0, 0, -half * .98f).box(skins[i], half * .74f, half * .74f, half * .06f, half * .05f).move(0, 0, half * .98f).turn(0, -y, 0).turn(-x, 0, 0);
+		}
+	}
 
 	private static void frame(Sculpt s, float x, float y, float z, float w, float h, float t) {
 		for (int k = -1; k <= 1; k += 2) {

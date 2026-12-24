@@ -40,6 +40,8 @@ import net.minecraft.world.gen.structure.Structure;
 /** 카지노 몹의 공통 몸체: 이름 붙은 동작 하나씩, 자석에 잡히면 하던 동작을 놓친다, 죽으면 장비를 떨어뜨린다. */
 public abstract class CasinoMob extends HostileEntity {
 	public static final RegistryKey<Structure> CASINO = RegistryKey.of(RegistryKeys.STRUCTURE, com.trick_casino.CasinoMod.id("casino"));
+	/** 우리 몹이 밝아도 나오는 건물들: 카지노, 폐공장, 극장. */
+	private static final java.util.List<RegistryKey<Structure>> PLACES = java.util.List.of(CASINO, RegistryKey.of(RegistryKeys.STRUCTURE, com.trick_casino.CasinoMod.id("factory")), RegistryKey.of(RegistryKeys.STRUCTURE, com.trick_casino.CasinoMod.id("theatre")));
 	/** 아래 8비트 = 동작 번호, 위 = 몇 번째 동작인지. 같은 동작을 잇달아 해도 화면이 다시 시작한다. */
 	private static final TrackedData<Integer> ACTION = DataTracker.registerData(CasinoMob.class, TrackedDataHandlerRegistry.INTEGER);
 	protected static final TrackedData<Integer> LOOK = DataTracker.registerData(CasinoMob.class, TrackedDataHandlerRegistry.INTEGER);
@@ -224,7 +226,12 @@ public abstract class CasinoMob extends HostileEntity {
 	}
 
 	public static boolean inCasino(ServerWorldAccess world, BlockPos pos) {
-		return world.toServerWorld().getStructureAccessor().getStructureContaining(pos, CASINO).hasChildren();
+		for (RegistryKey<Structure> place : PLACES) {
+			if (world.toServerWorld().getStructureAccessor().getStructureContaining(pos, place).hasChildren()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** 장비가 나올 확률과 등급의 덤. */

@@ -13,6 +13,7 @@ import com.magdrive_twist.client.render.GamePainter;
 import com.magdrive_twist.cube.SolveScript;
 import com.trick_casino.boss.Mark;
 import com.trick_casino.client.render.GearDrawer;
+import com.trick_casino.client.render.PerformerDrawer;
 import com.trick_casino.network.CasinoPackets.Fx;
 import com.trick_casino.registry.CasinoSounds;
 import com.trick_chip.client.fx.ChipFx;
@@ -60,12 +61,19 @@ public final class CasinoFx {
 		int skin, age, life;
 	}
 
+	/** 조커가 남긴 깜짝 상자. */
+	private record Surprise(Vec3d at, float yaw, float born, float fuse) {
+	}
+
+	private static final List<Surprise> BOXES = new ArrayList<>();
+
 	private CasinoFx() {
 	}
 
 	public static void clear() {
 		MARKS.clear();
 		CHIPS.clear();
+		BOXES.clear();
 	}
 
 	/** 크기 0 인 표시는 취소다. */
@@ -129,6 +137,17 @@ public final class CasinoFx {
 			}
 			case REROLL -> ChipFx.sparks(at, 22, 0.32f, GearDrawer.GLOW[MathHelper.clamp(Math.round(a), 0, 3)]);
 			case DASH -> streak(at, a, b);
+			case SURPRISE -> {
+				BOXES.add(new Surprise(at, a, ClientCube.now(), b));
+				CardFx.puff(at.add(0, 1.2, 0), 4, 30);
+				ChipFx.sparks(at.add(0, 1.0, 0), 18, 0.34f, 0x6CFF9A);
+			}
+			case STICKERS -> {
+				for (int i = 0; i < 6; i++) {
+					ChipFx.sparks(at, Math.max(1, Math.round(a / 5)), 0.3f, STICKERS[i]);
+				}
+				ChipFx.flash(at, 0x6FC8FF, 0.8f);
+			}
 			case TAROT -> {
 				int color = TAROT[MathHelper.clamp(Math.round(a), 0, TAROT.length - 1)];
 				ChipFx.impact(at, color, 0.8f + 0.35f * b);
@@ -209,6 +228,7 @@ public final class CasinoFx {
 				land(world, live.mark);
 			}
 		}
+		BOXES.removeIf(box -> now - box.born > box.fuse + 16 || now < box.born - 50);
 		CHIPS.removeIf(c -> ++c.age > c.life);
 		for (Chip c : CHIPS) {
 			c.prev = c.pos;
@@ -422,7 +442,7 @@ public final class CasinoFx {
 	}
 
 	public static void render(WorldRenderContext context) {
-		if (MARKS.isEmpty() && CHIPS.isEmpty() && !KitFx.glowing() || context.world() == null) {
+		if (MARKS.isEmpty() && CHIPS.isEmpty() && BOXES.isEmpty() && !KitFx.glowing() || context.world() == null) {
 			return;
 		}
 		VertexConsumerProvider.Immediate consumers = MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
@@ -431,6 +451,14 @@ public final class CasinoFx {
 		float now = ClientCube.now(), delta = context.tickDelta();
 		for (Live live : MARKS) {
 			falling(consumers, context.world(), live, view, camera, now - live.born - live.mark.ticks());
+		}
+		for (Surprise box : BOXES) {
+			float age = now - box.born, open = MathHelper.clamp((age - box.fuse + 2) / 3f, 0, 1), size = MathHelper.clamp(age / 3f, 0, 1) * MathHelper.clamp((box.fuse + 16 - age) / 4f, 0, 1);
+			if (size > 0.01f) {
+				// 뚜껑이 열리며 용수철이 튀어나와 흔들린다
+				float spring = open * (1 + 0.25f * (float) (Math.exp(-Math.max(0, age - box.fuse) * 0.25) * Math.sin(Math.max(0, age - box.fuse) * 1.3)));
+				PerformerDrawer.surprise(new GamePainter(consumers, WorldRenderer.getLightmapCoordinates(context.world(), BlockPos.ofFloored(box.at.add(0, 0.5, 0))), OverlayTexture.DEFAULT_UV, null), new Matrix4f(view).translate(ChipFx.relative(box.at, camera)).rotateY((float) Math.toRadians(180 - box.yaw)).scale(1.15f * size), spring, age, true);
+			}
 		}
 		for (Chip c : CHIPS) {
 			Vec3d at = c.prev.lerp(c.pos, delta);

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:joker_mask"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.joker"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.joker.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:joker"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "trick_casino:beat_dealer"
+}

@@ -270,3 +270,55 @@ for k in range(4):
     for f in range(4): a[f * 16:f * 16 + 16] = col(0xFFF6D8) if (f + k) % 4 < 2 else col(0x7A5A2C)
     cube(f'lamp_{k}', a); (BL / f'lamp_{k}.png.mcmeta').write_text('{"animation": {"frametime": 6}}\n')
 for old in ('bulbs.png', 'bulbs.png.mcmeta', 'walnut_old.png'): (BL / old).unlink(missing_ok=True)
+# ---- 폐공장, 극장, 조커의 서커스 ------------------------------------------------
+rs = np.random.default_rng(12)
+def brick():
+    a = np.zeros((N, N, 3)); a[:] = col(0x3A322E); h = 16
+    for r in range(8):
+        for k in range(-1, 5):
+            x0 = k * 32 + (16 if r % 2 else 0); t = col(0x7A3A2C) * (.78 + .44 * rs.random()) * (1, .96 + .08 * rs.random(), .94 + .1 * rs.random())
+            ys, xs = slice(r * h + 1, r * h + h - 1), slice(max(0, x0 + 1), min(N, max(0, x0 + 31)))
+            a[ys, xs] = t; a[r * h + 1, xs] = t * 1.3; a[r * h + h - 2, xs] = t * .66
+    return a * (1 + .10 * fine() + .12 * noise(N, N, 3, 3))[..., None]
+cube('factory_brick', brick())
+def plate_(base, seed, stripes=False):
+    a = flat(base, (.06, noise(N, N, 8, 8)), (.05, fine()))
+    d = np.zeros((N, N))
+    for y in range(0, N, 16):
+        for x in range(0, N, 16):
+            s = 1 if (x // 16 + y // 16) % 2 else -1; u, w = (xx - x - 8) * .707 + s * (yy - y - 8) * .707, -(xx - x - 8) * s * .707 + (yy - y - 8) * .707; d = np.maximum(d, np.exp(-(u / 5.) ** 4 - (w / 1.6) ** 4))
+    a = a * (1 + .5 * d)[..., None]
+    if stripes:
+        m = ((xx + yy) % 64 < 32) & (yy > 40) & (yy < 88); a[(yy > 40) & (yy < 88)] = col(0x18181A) * 1.2; a[m] = col(0xE8B020) * (.86 + .2 * rs.random((N, N)))[m][:, None]
+    return bevel(a, 3, .35)
+cube('steel_plate', plate_(0x565C66, 1)); cube('hazard_plate', plate_(0x565C66, 2, True))
+cr = np.abs(noise(N, N, 5, 5)); a = flat(0x77736C, (.10, noise(N, N, 3, 3)), (.07, fine())); a *= (1 - .55 * np.exp(-(cr / .035) ** 2) * (noise(N, N, 2, 2) > .2))[..., None]; cube('factory_floor', bevel(a, 1, .3))
+cg = .70 + .5 * np.abs(np.sin(xx / N * math.pi * 8)); rust = np.clip(noise(N, N, 4, 4) * .9 - .15, 0, 1)[..., None]; cube('sheet_roof', (flat(0x4E6670, (.05, fine())) * (1 - rust) + col(0x8A4A24) * rust) * cg[..., None])
+def fglass(c):
+    bg(c, (0, 0xFFD890), (.5, 0xF0A850), (1, 0xC87830))
+    for i in range(4):
+        for j in range(4):
+            if (i * 7 + j * 5) % 9 == 0: src(c, 0x2A2420); c.rectangle(i * 32, j * 32, 32, 32); c.fill()
+            elif (i * 3 + j * 11) % 7 == 0: src(c, 0xFFF0C8, .8); c.rectangle(i * 32, j * 32, 32, 32); c.fill()
+    src(c, 0x24282E); c.set_line_width(5); [(c.move_to(p, 0), c.line_to(p, N), c.stroke(), c.move_to(0, p), c.line_to(N, p), c.stroke()) for p in range(0, N + 1, 32)]; c.set_line_width(9); c.rectangle(0, 0, N, N); c.stroke()
+cube('factory_glass', paint(fglass))
+def twall(c):
+    bg(c, (0, 0x6A1022), (1, 0x540A1A)); src(c, 0xD9A24C)
+    for x, y in ((64, 64), (0, 0), (128, 0), (0, 128), (128, 128)):
+        c.save(); c.translate(x, y)
+        for k in range(8): c.save(); c.rotate(k * math.pi / 4); c.new_path(); c.move_to(0, -14); c.curve_to(10, -22, 8, -36, 0, -44); c.curve_to(-8, -36, -10, -22, 0, -14); (c.set_line_width(1.6), c.stroke()); c.restore()
+        c.arc(0, 0, 9, 0, 7); c.fill(); c.restore()
+    c.set_line_width(1.4); [(c.move_to(p, 0), c.line_to(p + 128, 128), c.stroke(), c.move_to(p, 128), c.line_to(p + 128, 0), c.stroke()) for p in (-64, 64)]
+cube('theatre_wall', paint(twall) * (1 + .05 * fine())[..., None])
+pl = cell(9) * np.array([1.5, 1.35, 1.1]); gap = np.minimum(yy % 32, 31 - yy % 32); pl = pl * (1 - .75 * np.exp(-(gap / 1.3) ** 2))[..., None]; pl *= (.82 + .30 * ((yy // 32 * 37 % 5) / 5.))[..., None]; cube('stage_planks', pl)
+def cream(c):
+    src(c, 0xD8A850); c.set_line_width(3); c.rectangle(9, 9, 110, 110); c.stroke(); c.set_line_width(1.4); c.rectangle(16, 16, 96, 96); c.stroke()
+    for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        c.save(); c.translate(64, 64); c.scale(sx, sy); c.new_path(); c.move_to(0, 6); c.curve_to(16, 8, 30, 14, 34, 30); c.curve_to(26, 26, 22, 34, 30, 40); c.set_line_width(4); c.stroke(); c.arc(34, 30, 4, 0, 7); c.fill(); c.restore()
+    c.arc(64, 64, 8, 0, 7); c.fill()
+cube('gilded_plaster', bevel(over(flat(0xEDE2CC, (.03, soft()), (.03, fine())), cream), 2, .16))
+st_ = (np.floor(xx / 32) % 2 == 0); a = np.where(st_[..., None], col(0xB01A28), col(0xF2E6CC)); fold_ = .80 + .24 * np.abs(np.sin(xx / 32 * math.pi)); cube('tent_stripe', a * (fold_ * (1 + .05 * fine()))[..., None])
+def sand(c):
+    src(c, 0xE8C060, .8)
+    for i in range(10): suit(c, i % 4, rs.integers(8, 120), rs.integers(8, 120), 4); c.fill()
+cube('ring_sand', over(flat(0xB98A52, (.10, noise(N, N, 5, 5)), (.12, fine())), sand))

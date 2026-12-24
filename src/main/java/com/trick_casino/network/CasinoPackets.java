@@ -77,7 +77,11 @@ public final class CasinoPackets {
 		/** 숙련도가 올랐다. a = 무기, b = 단계 */
 		LEVEL,
 		/** 쇼타임. a = 플레이어 번호, b = 시간 */
-		SHOWTIME;
+		SHOWTIME,
+		/** 깜짝 상자. a = 방향, b = 열리기까지 */
+		SURPRISE,
+		/** 큐브 스티커가 흩어진다. a = 개수 */
+		STICKERS;
 
 		private static final Fx[] ALL = values();
 

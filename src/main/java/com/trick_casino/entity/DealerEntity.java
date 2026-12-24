@@ -649,6 +649,7 @@ public class DealerEntity extends CasinoMob implements Finishable {
 		}
 		// 하나는 영웅 이상, 어려움은 하나가 전설로 확정된다. 판돈을 걸수록 덤이 붙는다
 		int count = Integer.bitCount(stakes);
+		dropStack(new ItemStack(CasinoItems.DEALER_SHARD));
 		boolean truth = phase() == 4;
 		dropStack(CasinoItems.GLOVES.rolled(random.nextInt(100) < (hard() || truth ? 100 : 30 + count * 14) ? GearRarity.LEGENDARY : GearRarity.EPIC, random));
 		dropGear(hard() ? 1f : 0.55f + count * 0.09f);

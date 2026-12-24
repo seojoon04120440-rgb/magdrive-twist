@@ -6,8 +6,11 @@ import com.trick_casino.entity.CasinoBoss;
 import com.trick_casino.entity.CasinoMob;
 import com.trick_casino.entity.ChipGolemEntity;
 import com.trick_casino.entity.ConductorEntity;
+import com.trick_casino.entity.CubeletEntity;
 import com.trick_casino.entity.DiceBombEntity;
 import com.trick_casino.entity.JackpotMimicEntity;
+import com.trick_casino.entity.JokerEntity;
+import com.trick_casino.entity.PuppetEntity;
 import com.trick_casino.entity.VaultKeeperEntity;
 import com.trick_casino.network.CasinoPackets;
 import com.trick_casino.network.CasinoPackets.Fx;
@@ -45,7 +48,9 @@ import net.minecraft.util.math.random.Random;
 public final class Run {
 	/** 방의 폭과 높이, 문이 뚫린 x 자리들. 구조물 파일과 같은 숫자다 (tools/gen_dungeon_world.py). */
 	public enum Kind {
-		VIP(21, 11, new int[] {4, 14}, "vip_lobby", "vip_boss", 5), TRAIN(13, 9, new int[] {5}, "train_1", "train_5", 3);
+		VIP(21, 11, new int[] {4, 14}, "vip_lobby", "vip_boss", 5), TRAIN(13, 9, new int[] {5}, "train_1", "train_5", 3),
+		/** 조커의 천막: 대기실, 무대 뒤, 원형 무대. */
+		JOKER(21, 11, new int[] {9}, "joker_1", "joker_boss", 1);
 
 		final int width, height;
 		final int[] doors;
@@ -94,6 +99,8 @@ public final class Run {
 		if (kind == Kind.VIP) {
 			plan.addAll(List.of(VIP_ROOMS));
 			Collections.shuffle(plan, new java.util.Random(random.nextLong()));
+		} else if (kind == Kind.JOKER) {
+			plan.add("joker_2");
 		} else {
 			plan.addAll(List.of("train_2", "train_3", "train_4"));
 		}
@@ -299,10 +306,12 @@ public final class Run {
 				player.teleport(world, first.getX(), first.getY(), first.getZ(), player.getYaw(), player.getPitch());
 			}
 		}
-		waves = boss ? 1 : kind == Kind.TRAIN ? 2 : room.risky ? 2 : 1;
+		waves = boss ? 1 : kind == Kind.JOKER ? 3 : kind == Kind.TRAIN ? 2 : room.risky ? 2 : 1;
 		pause = boss ? 30 : 12;
 		if (kind == Kind.VIP) {
 			tell(boss ? "vip_boss" : room.risky ? "vip_risky" : "vip_safe", current, plan.size() - 1);
+		} else if (kind == Kind.JOKER) {
+			tell(boss ? "joker_boss" : "joker_back");
 		}
 	}
 
@@ -311,8 +320,24 @@ public final class Run {
 		int crowd = Math.min(2, Math.max(0, here.size() - 1)), depth = current;
 		if (current == plan.size() - 1) {
 			Vec3d center = new Vec3d(at.getX() + kind.width / 2.0, at.getY() + 1, room.z + room.length * 0.62);
-			CasinoBoss boss = CasinoBoss.summon(kind == Kind.VIP ? new VaultKeeperEntity(CasinoEntities.VAULT_KEEPER, world) : new ConductorEntity(CasinoEntities.CONDUCTOR, world), center, 180, risk + crowd);
+			CasinoBoss boss = CasinoBoss.summon(switch (kind) {
+				case VIP -> new VaultKeeperEntity(CasinoEntities.VAULT_KEEPER, world);
+				case TRAIN -> new ConductorEntity(CasinoEntities.CONDUCTOR, world);
+				case JOKER -> new JokerEntity(CasinoEntities.JOKER, world);
+			}, center, 180, risk + crowd);
 			foes.add(boss);
+			return;
+		}
+		if (kind == Kind.JOKER) {
+			// 카지노, 공장, 극장의 부하가 차례로 나온다
+			for (int i = 0; i < 4 + crowd; i++) {
+				spawn(switch (waves) {
+					case 2 -> i == 0 ? new ChipGolemEntity(CasinoEntities.CHIP_GOLEM, world) : new CardSoldierEntity(CasinoEntities.CARD_SOLDIER, world);
+					case 1 -> i == 0 ? new DiceBombEntity(CasinoEntities.DICE_BOMB, world) : new CubeletEntity(CasinoEntities.CUBELET, world);
+					default -> new PuppetEntity(CasinoEntities.PUPPET, world);
+				}, here);
+			}
+			sound(CasinoSounds.JOKER_LAUGH, 0.8f, 1.1f + 0.1f * waves);
 			return;
 		}
 		int soldiers, dice, golems = 0, mimics = 0;
@@ -389,8 +414,8 @@ public final class Run {
 		} else if (kind == Kind.VIP && !room.risky) {
 			here.forEach(p -> p.heal(8));
 		}
-		chest(room, kind == Kind.TRAIN ? "train" : boss || room.risky ? "vip_risk" : "vip_safe", boss ? 1 + (risk + 1) / 2 : 1);
-		tell(boss ? kind == Kind.TRAIN ? "train_done" : "vip_done" : "room_clear");
+		chest(room, kind == Kind.JOKER ? boss ? "joker" : "vip_risk" : kind == Kind.TRAIN ? "train" : boss || room.risky ? "vip_risk" : "vip_safe", boss ? kind == Kind.JOKER ? 3 : 1 + (risk + 1) / 2 : 1);
+		tell(boss ? kind == Kind.TRAIN ? "train_done" : kind == Kind.JOKER ? "joker_done" : "vip_done" : "room_clear");
 		sound(CasinoSounds.SLOT_WIN, 0.8f, boss ? 0.9f : 1.2f);
 		open(room);
 	}
@@ -413,7 +438,7 @@ public final class Run {
 
 	/** 치우고 자리를 비운다. */
 	void close() {
-		world.getEntitiesByClass(Entity.class, new Box(at, at.add(kind.width, 20, 190)).expand(4), e -> !(e instanceof PlayerEntity)).forEach(Entity::discard);
+		world.getEntitiesByClass(Entity.class, new Box(at, at.add(kind.width, 26, 190)).expand(12), e -> !(e instanceof PlayerEntity)).forEach(Entity::discard);
 		force(false);
 	}
 }

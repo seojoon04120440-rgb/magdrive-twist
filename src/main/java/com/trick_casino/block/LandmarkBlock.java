@@ -13,7 +13,7 @@ import net.minecraft.util.math.BlockPos;
 
 /** 한 블록 자리에서 크게 그리는 상징물: 룰렛 간판, 네온, 돔, 바닥, 거대한 카드, 큰 샹들리에. */
 public class LandmarkBlock extends DecorBlock implements BlockEntityProvider {
-	public static final IntProperty KIND = IntProperty.of("kind", 0, 9);
+	public static final IntProperty KIND = IntProperty.of("kind", 0, 15);
 
 	public LandmarkBlock(Settings settings) {
 		super("landmark", settings, List.of(), false);

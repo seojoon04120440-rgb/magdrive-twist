@@ -9,7 +9,7 @@ import org.joml.Matrix4f;
 
 /** 한 블록 자리에서 크게 그리는 것들: 도는 룰렛 간판, 네온 글씨, 색유리 돔, 룰렛 바닥, 거대한 카드, 큰 샹들리에. 앞 = z- */
 public final class LandmarkDrawer {
-	public static final int WHEEL = 0, NEON = 1, DOME = 2, FLOOR = 3, SPADE = 4, HEART = 5, CROWN = 6, SCENERY = 7, VAULT = 8, FIREBOX = 9, KINDS = 10;
+	public static final int WHEEL = 0, NEON = 1, DOME = 2, FLOOR = 3, SPADE = 4, HEART = 5, CROWN = 6, SCENERY = 7, VAULT = 8, FIREBOX = 9, BIG_CUBE = 10, BIG_GEARS = 11, MASKS = 12, MOON = 13, BIGTOP = 14, JOKER = 15, KINDS = 16;
 	private static final CardMesh CARDS = new CardMesh();
 	/** 글자를 이루는 관: 칸 좌표 0~2 x 0~3 */
 	private static final String LETTERS = "CASINO";
@@ -56,8 +56,153 @@ public final class LandmarkDrawer {
 			case SCENERY -> scenery(painter, m, time);
 			case VAULT -> bigVault(painter, m, time);
 			case FIREBOX -> firebox(painter, m, time);
+			case BIG_CUBE -> {
+				// 쇠사슬에 매달려 저 혼자 맞춰지는 큐브. 한 변 4 블록
+				com.magdrive_twist.client.render.CubeLook look = new com.magdrive_twist.client.render.CubeLook().progress(com.magdrive_twist.cube.SolveScript.LENGTH * (.5f - .5f * (float) Math.cos(time * .006f)));
+				look.glow = .4f;
+				look.highDetail = fine;
+				Matrix4f hung = new Matrix4f(m).rotateZ(.03f * (float) Math.sin(time * .03f)).rotateY(time * .008f);
+				com.magdrive_twist.client.render.CubeDrawer.draw(painter, new Matrix4f(hung).translate(0, -2.6f, 0).scale(1.30f), look);
+				if (chain == null) {
+					chain = new Sculpt();
+					for (int i = 0; i < 9; i++) {
+						chain.reset().move(0, 4.2f - i * .52f, 0).turn(0, i * 90, 0).tube(STEEL, 7, .07f, .07f, false, new float[] {-.15f, .22f, 0}, new float[] {.15f, .16f, 0}, new float[] {.15f, -.22f, 0}, new float[] {-.15f, -.26f, 0}, new float[] {-.15f, .22f, 0});
+					}
+					chain.done();
+				}
+				chain.draw(painter, hung, true, 0xFFFFFF, 0, 0);
+			}
+			case BIG_GEARS -> gears(painter, new Matrix4f(m).translate(0, -1.2f, 0).scale(1.35f), time);
+			case MASKS -> masks(painter, m, time);
+			case MOON -> moon(painter, new Matrix4f(m).scale(1.55f, 1.4f, 1.2f), time);
+			case BIGTOP -> bigtop(painter, m, time);
+			case JOKER -> JokerDrawer.card(painter, new Matrix4f(m).translate(0, 5.2f + .15f * (float) Math.sin(time * .04f), 0).rotateY(.16f * (float) Math.sin(time * .02f)).scale(5.6f), .7f + .3f * (float) Math.sin(time * .1f), true);
 			default -> {
 			}
+		}
+	}
+
+	private static Sculpt chain, smile, frown, glint, disc, waves, stars, canopy, lights[];
+	private static Sculpt[] cogs;
+
+	/** 벽 하나를 채우는 맞물린 톱니 셋. 가운데 톱니의 반지름 2.6 블록. */
+	private static void gears(Painter painter, Matrix4f m, float time) {
+		if (cogs == null) {
+			cogs = new Sculpt[3];
+			int[] teeth = {26, 16, 12};
+			for (int g = 0; g < 3; g++) {
+				float radius = teeth[g] * .1f;
+				cogs[g] = new Sculpt().turn(-90, 0, 0).loft(g == 1 ? BRASS : STEEL, teeth[g] * 2, 2f, r(-.16f, radius * .70f), r(-.16f, radius * .96f), r(.16f, radius * .96f), r(.16f, radius * .70f), r(-.16f, radius * .70f)).loft(BRASS, 24, 2f, r(-.24f, 0), r(-.24f, radius * .20f), r(.24f, radius * .24f), r(.24f, 0));
+				for (int i = 0; i < teeth[g]; i++) {
+					cogs[g].reset().turn(0, 0, 360f * i / teeth[g]).move(0, radius * .96f + .10f, 0).box(g == 1 ? BRASS : STEEL, .085f, .14f, .15f, .02f);
+				}
+				for (int i = 0; i < 6; i++) {
+					cogs[g].reset().turn(0, 0, i * 60).move(0, radius * .46f, 0).box(g == 1 ? BRASS : DARK, radius * .06f, radius * .28f, .07f, .02f);
+				}
+				cogs[g].done();
+			}
+		}
+		float a = time * .012f;
+		cogs[0].draw(painter, new Matrix4f(m).translate(0, 3f, 0).rotateZ(a), true, 0xFFFFFF, 0, 0);
+		cogs[1].draw(painter, new Matrix4f(m).translate(-3.55f, 5.0f, 0).rotateZ(-a * 26 / 16f + .1f), true, 0xFFFFFF, 0, 0);
+		cogs[2].draw(painter, new Matrix4f(m).translate(3.40f, 5.0f, 0).rotateZ(-a * 26 / 12f), true, 0xFFFFFF, 0, 0);
+	}
+
+	/** 극장 정면의 웃는 가면과 우는 가면. */
+	private static void masks(Painter painter, Matrix4f m, float time) {
+		if (smile == null) {
+			smile = face(true);
+			frown = face(false);
+			glint = new Sculpt();
+			for (int k = -1; k <= 1; k += 2) {
+				glint.reset().move(k * .36f, .30f, -.30f).ball(SPOT, .10f, .07f, .04f, 14, true);
+			}
+			glint.done();
+		}
+		for (int k = -1; k <= 1; k += 2) {
+			Matrix4f f = new Matrix4f(m).translate(k * 2.25f, 3.0f + .06f * (float) Math.sin(time * .04f + k), -.2f - .1f * k).rotateZ(k * -.16f).scale(2.4f);
+			(k > 0 ? smile : frown).draw(painter, f, true, k > 0 ? 0xFFF4D8 : 0xC8B8F0, 0, 0);
+			glint.draw(painter, f, true, 0xFFFFFF, k > 0 ? 0xFFC65A : 0x9A6CFF, .8f + .2f * (float) Math.sin(time * .09f + k));
+		}
+	}
+
+	private static Sculpt face(boolean happy) {
+		float s = happy ? 1 : -1;
+		Sculpt out = new Sculpt().loft(PORCELAIN, 40, 2.2f, -100, 100, false, new float[] {-1.0f, .06f, .10f}, new float[] {-.86f, .36f, .20f}, new float[] {-.40f, .72f, .30f}, new float[] {.20f, .84f, .34f}, new float[] {.66f, .76f, .30f}, new float[] {.86f, .60f, .22f});
+		for (int k = -1; k <= 1; k += 2) {
+			out.reset().move(k * .36f, .28f, -.265f).turn(0, -k * 16, k * s * 16).ball(PATENT, .20f, .11f, .06f, 20, false);
+			out.reset().tube(GOLD, 8, .045f, .02f, false, new float[] {k * .14f, .46f - s * .02f, -.33f}, new float[] {k * .38f, .58f + s * .04f, -.29f}, new float[] {k * .62f, .46f - s * .06f, -.18f});
+			// 양옆으로 날리는 리본
+			out.reset().tube(happy ? VELVET : LACQUER, 8, .07f, .03f, false, new float[] {k * .76f, .40f, -.05f}, new float[] {k * 1.05f, .20f, -.10f}, new float[] {k * .95f, -.20f, -.05f}, new float[] {k * 1.20f, -.62f, -.10f});
+		}
+		out.reset().tube(PORCELAIN, 10, .06f, .10f, false, new float[] {0, .36f, -.33f}, new float[] {0, .12f, -.42f}, new float[] {0, 0, -.40f});
+		out.reset().tube(PATENT, 10, .075f, .075f, false, new float[] {-.42f, -.36f + s * .14f, -.20f}, new float[] {-.20f, -.42f - s * .06f, -.28f}, new float[] {0, -.44f - s * .10f, -.29f}, new float[] {.20f, -.42f - s * .06f, -.28f}, new float[] {.42f, -.36f + s * .14f, -.20f});
+		out.reset().loft(GOLD, 40, 2.2f, -100, 100, false, new float[] {.80f, .64f, .25f}, new float[] {.84f, .70f, .30f}, new float[] {.98f, .66f, .28f}, new float[] {1.0f, .56f, .20f});
+		return out.done();
+	}
+
+	/** 무대 뒤의 달밤: 큰 초승달, 줄에 매달린 별, 번갈아 움직이는 물결. */
+	private static void moon(Painter painter, Matrix4f m, float time) {
+		if (disc == null) {
+			
+			disc = new Sculpt().turn(0, 0, 20).tube(GOLD, 18, .06f, .56f, false, arc(1.55f, 30, 180)).tube(GOLD, 18, .56f, .06f, false, arc(1.55f, 180, 330)).tube(NEON_GOLD, 8, .05f, .05f, true, arc(2.16f, 60, 300));
+			for (int i = 0; i < 9; i++) {
+				double a = Math.toRadians(60 + i * 30);
+				disc.reset().turn(0, 0, 20).move(-1.55f * (float) Math.sin(a), 1.55f * (float) Math.cos(a), -.56f * (float) Math.sin(a * .5)).plate(BRASS, suit(i % 4), .16f, .03f);
+			}
+			disc.done();
+			waves = new Sculpt();
+			for (int i = -9; i <= 9; i++) {
+				waves.reset().move(i * .62f, 0, 0).tube(SHIRT, 10, .34f, .20f, false, new float[] {-.34f, -.2f, 0}, new float[] {-.10f, .24f, 0}, new float[] {.22f, .34f, 0}, new float[] {.36f, .12f, -.02f}).tube(BRASS, 6, .035f, .015f, false, new float[] {-.10f, .52f, -.26f}, new float[] {.20f, .62f, -.24f}, new float[] {.48f, .36f, -.16f}, new float[] {.36f, .18f, -.18f});
+			}
+			waves.done();
+			stars = new Sculpt();
+			float[][] star = {{0, 1}, {.24f, .3f}, {1, .3f}, {.4f, -.14f}, {.62f, -.85f}, {0, -.42f}, {-.62f, -.85f}, {-.4f, -.14f}, {-1, .3f}, {-.24f, .3f}};
+			for (int i = 0; i < 11; i++) {
+				float x = -5.5f + i * 1.1f, y = 4.6f + 1.3f * (float) Math.sin(i * 2.3f);
+				stars.reset().move(x, y, 0).plate(GOLD, star, .20f + .05f * (i % 3), .03f).reset().tube(IVORY, 4, .010f, .010f, false, new float[] {x, y + .2f, 0}, new float[] {x, 8, 0});
+			}
+			stars.done();
+		}
+		disc.draw(painter, new Matrix4f(m).translate(1.6f, 4.0f + .10f * (float) Math.sin(time * .03f), .2f).rotateZ(.05f * (float) Math.sin(time * .02f)), true, 0xFFFFFF, 0xFFD87A, .9f);
+		stars.draw(painter, new Matrix4f(m).translate(0, .06f * (float) Math.sin(time * .05f), 0), true, 0xFFFFFF, 0, 0);
+		for (int k = 0; k < 2; k++) {
+			waves.draw(painter, new Matrix4f(m).translate((k == 0 ? 1 : -1) * .35f * (float) Math.sin(time * .035f + k), .35f + k * .38f + .05f * (float) Math.sin(time * .05f + k * 2), k * .45f - .3f), true, k == 0 ? 0x3F78D8 : 0x2A4FA0, 0, 0);
+		}
+	}
+
+	private static float[][] arc(float radius, float from, float to) {
+		float[][] p = new float[14][];
+		for (int i = 0; i < 14; i++) {
+			double a = Math.toRadians(from + (to - from) * i / 13);
+			p[i] = new float[] {-radius * (float) Math.sin(a), radius * (float) Math.cos(a), 0};
+		}
+		return p;
+	}
+
+	/** 서커스 천막의 천장: 가운데로 모이는 붉고 흰 천과 번갈아 켜지는 전구 줄. 반지름 17, 원점 = 꼭대기 아래 8 블록. */
+	private static void bigtop(Painter painter, Matrix4f m, float time) {
+		if (canopy == null) {
+			canopy = new Sculpt();
+			lights = new Sculpt[] {new Sculpt(), new Sculpt()};
+			for (int i = 0; i < 24; i++) {
+				canopy.reset().turn(0, i * 15, 0).loft(i % 2 == 0 ? VELVET : SHIRT, 4, 2f, -7.6f, 7.6f, false, r(8f, .3f), r(5.6f, 3.2f), r(3.4f, 7.5f), r(1.5f, 12.5f), r(0, 17.2f), r(-1.2f, 17.2f));
+				canopy.reset().turn(0, i * 15 + 7.5f, 0).tube(BRASS, 5, .07f, .05f, false, new float[] {0, 0, -17.0f}, new float[] {0, 1.4f, -12.4f}, new float[] {0, 3.3f, -7.4f}, new float[] {0, 7.8f, -.4f});
+				for (int k = 1; k < 9; k++) {
+					float u = k / 9f, rad = 17f * (1 - u), y = -.9f + 7.5f * u * u + .5f * (float) Math.abs(Math.sin(u * 9));
+					if (i % 3 == 0) {
+						lights[k % 2].reset().turn(0, i * 15 + 7.5f, 0).move(0, y - .3f, -rad).ball(BULB, .13f, .15f, .13f, 8, true);
+					}
+				}
+			}
+			canopy.done();
+			lights[0].done();
+			lights[1].done();
+		}
+		canopy.draw(painter, m, true, 0xFFFFFF, 0, 0);
+		int on = (int) (time / 10) % 2;
+		for (int k = 0; k < 2; k++) {
+			lights[k].draw(painter, m, true, 0xFFFFFF, k == on ? 0xFFF2C8 : 0x8A6A3A, k == on ? 1f : .1f);
 		}
 	}
 

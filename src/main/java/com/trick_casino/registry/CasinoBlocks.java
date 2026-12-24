@@ -1,6 +1,7 @@
 package com.trick_casino.registry;
 
 import com.trick_casino.CasinoMod;
+import com.trick_casino.block.AltarBlock;
 import com.trick_casino.block.DealerTableBlock;
 import com.trick_casino.block.DealerTableEntity;
 import com.trick_casino.block.DecorBlock;
@@ -98,13 +99,52 @@ public final class CasinoBlocks {
 		decor("luggage", 0, wood, new double[] {1, 0, 3, 15, 13, 13});
 		decor("coal_pile", 0, BlockSoundGroup.TUFF, new double[] {0, 0, 0, 16, 9, 16});
 		decor("ghost_lamp", 14, glass);
+		// 폐공장
+		BlockSoundGroup steel = BlockSoundGroup.NETHERITE;
+		cube("factory_brick", 0, BlockSoundGroup.DEEPSLATE_BRICKS);
+		cube("steel_plate", 0, steel);
+		cube("hazard_plate", 0, steel);
+		cube("factory_floor", 0, BlockSoundGroup.DEEPSLATE_TILES);
+		cube("sheet_roof", 0, metal);
+		cube("factory_glass", 10, glass);
+		add("steel_stairs", new StairsBlock(DECOR.get("steel_plate").getDefaultState(), stone(steel)) {
+		});
+		decor("girder", 0, steel, new double[] {4, 0, 4, 12, 16, 12});
+		decor("truss", 0, steel, new double[] {0, 0, 6, 16, 16, 10});
+		decor("conveyor", 0, metal, new double[] {1, 0, 0, 15, 10, 16});
+		decor("pipe", 0, metal, new double[] {4, 0, 4, 12, 16, 12});
+		decor("robot_arm", 0, steel, new double[] {2, 0, 2, 14, 10, 14}, new double[] {5, 10, 4, 11, 30, 12});
+		decor("hook", 0, BlockSoundGroup.CHAIN);
+		decor("factory_lamp", 15, glass);
+		decor("cube_crate", 0, wood, new double[] {0.5, 0, 0.5, 15.5, 14, 15.5});
+		decor("control_desk", 9, metal, new double[] {0.5, 0, 0, 15.5, 14, 15});
+		decor("press", 0, steel, new double[] {-6, 0, 1, 22, 9, 15}, new double[] {-6, 36, 1, 22, 48, 15});
+		DECOR.put("assembler", register("assembler", new AltarBlock("assembler", settings(steel, 13), List.of(new double[] {0, 0, 0, 16, 4, 16}), "unstable_core", world -> new com.trick_casino.entity.CubeGolemEntity(CasinoEntities.CUBE_GOLEM, world))));
+		// 버려진 극장
+		cube("theatre_wall", 0, wool);
+		cube("stage_planks", 0, wood);
+		cube("gilded_plaster", 0, BlockSoundGroup.CALCITE);
+		decor("theatre_seat", 0, wool, new double[] {1.5, 0, 1, 14.5, 8, 14}, new double[] {1.5, 8, 11.5, 14.5, 20, 15});
+		decor("footlight", 13, glass);
+		decor("spotlight", 14, glass);
+		decor("hanging_puppet", 0, wood);
+		decor("prop_tree", 0, wood, new double[] {3, 0, 6, 13, 48, 12});
+		decor("prop_cloud", 0, wood);
+		decor("opera_box", 0, wood, new double[] {0, 0, 0, 16, 16, 6});
+		DECOR.put("stage_box", register("stage_box", new AltarBlock("stage_box", settings(wood, 9), List.of(new double[] {0.5, 0, 1, 15.5, 27, 15}), "stage_ticket", world -> new com.trick_casino.entity.PuppeteerEntity(CasinoEntities.PUPPETEER, world))));
+		// 조커의 천막
+		cube("tent_stripe", 0, wool);
+		cube("ring_sand", 0, BlockSoundGroup.SAND);
+		decor("ring_curb", 0, wool, new double[] {0, 0, 3, 16, 7.5, 13});
+		decor("bunting", 0, wool);
+		decor("balloons", 0, wool);
 		DECOR.put("display_stand", register("display_stand", new StandBlock(settings(metal, 8))));
 	}
 
 	public static final Block SLOT_MACHINE = DECOR.get("slot_machine");
 	/** 크게 그리는 상징물. 아이템은 없다. */
 	public static final Block LANDMARK = register("landmark", new LandmarkBlock(FabricBlockSettings.create().strength(2f, 1200f).noCollision().nonOpaque().dropsNothing().luminance(state -> switch (state.get(LandmarkBlock.KIND)) {
-		case 0, 1, 6 -> 15;
+		case 0, 1, 6, 12, 13, 14, 15 -> 15;
 		default -> 0;
 	})));
 	public static final BlockEntityType<DealerTableEntity> TABLE_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, CasinoMod.id("dealer_table"), FabricBlockEntityTypeBuilder.create(DealerTableEntity::new, DEALER_TABLE).build());

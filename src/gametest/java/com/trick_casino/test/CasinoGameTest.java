@@ -74,7 +74,7 @@ public class CasinoGameTest implements FabricGameTest {
 		}
 	}
 
-	private static ServerPlayerEntity player(TestContext context, double x, double z) {
+	static ServerPlayerEntity player(TestContext context, double x, double z) {
 		floor(context);
 		ServerPlayerEntity player = context.createMockCreativeServerPlayerInWorld();
 		Vec3d at = context.getAbsolute(new Vec3d(x, 1, z));
@@ -82,14 +82,14 @@ public class CasinoGameTest implements FabricGameTest {
 		return player;
 	}
 
-	private static void check(TestContext context, ServerPlayerEntity player, boolean ok, String message) {
+	static void check(TestContext context, ServerPlayerEntity player, boolean ok, String message) {
 		if (!ok) {
 			player.getServer().getPlayerManager().remove(player);
 		}
 		context.assertTrue(ok, message);
 	}
 
-	private static void finish(TestContext context, ServerPlayerEntity player) {
+	static void finish(TestContext context, ServerPlayerEntity player) {
 		// 남은 몹이 옆 시험의 플레이어를 찾아가지 않게 치운다
 		context.getWorld().getEntitiesByClass(MobEntity.class, player.getBoundingBox().expand(24), mob -> mob instanceof CasinoMob).forEach(LivingEntity::discard);
 		player.getServer().getPlayerManager().remove(player);
@@ -456,10 +456,10 @@ public class CasinoGameTest implements FabricGameTest {
 	}
 
 	/** 방마다 몹을 치우고 문을 골라 끝까지 간다. */
-	private static void explore(TestContext context, Run.Kind kind, int side, java.util.function.BiConsumer<ServerPlayerEntity, Run> end) {
+	static void explore(TestContext context, Run.Kind kind, int side, java.util.function.BiConsumer<ServerPlayerEntity, Run> end) {
 		ServerPlayerEntity player = player(context, 4, 4);
 		Vec3d home = player.getPos();
-		BlockPos base = context.getAbsolutePos(new BlockPos(0, 0, 0)).add(3000, 60, kind == Run.Kind.VIP ? 3000 : 6000);
+		BlockPos base = context.getAbsolutePos(new BlockPos(0, 0, 0)).add(3000, 60, 3000 + 3000 * kind.ordinal());
 		Run run = Dungeons.start(kind, List.of(player), context.getWorld(), base);
 		check(context, player, run.has(player) && player.getPos().distanceTo(home) > 1000 && run.stage() == 0, "the player should be taken inside");
 		int[] seen = {0};
@@ -513,7 +513,7 @@ public class CasinoGameTest implements FabricGameTest {
 		player.changeGameMode(GameMode.SURVIVAL);
 		player.getInventory().setStack(3, new ItemStack(CasinoItems.VIP_CARD, 2));
 		Vec3d home = player.getPos();
-		Run run = Dungeons.start(Run.Kind.TRAIN, List.of(player), context.getWorld(), context.getAbsolutePos(new BlockPos(0, 0, 0)).add(3000, 60, 9000));
+		Run run = Dungeons.start(Run.Kind.TRAIN, List.of(player), context.getWorld(), context.getAbsolutePos(new BlockPos(0, 0, 0)).add(3000, 60, 15000));
 		context.runAtTick(30, () -> {
 			player.timeUntilRegen = 0;
 			player.damage(context.getWorld().getDamageSources().genericKill(), 9999);

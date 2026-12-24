@@ -595,5 +595,106 @@
         "attenuation_distance": 32
       }
     ]
+  },
+  "golem_wake": {
+    "subtitle": "subtitles.trick_casino.golem_wake",
+    "sounds": [
+      {
+        "name": "trick_casino:golem_wake",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "cube_hurt": {
+    "subtitle": "subtitles.trick_casino.cube_hurt",
+    "sounds": [
+      "trick_casino:cube_hurt_1",
+      "trick_casino:cube_hurt_2",
+      "trick_casino:cube_hurt_3"
+    ]
+  },
+  "curtain": {
+    "subtitle": "subtitles.trick_casino.curtain",
+    "sounds": [
+      {
+        "name": "trick_casino:curtain",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "puppet_string": {
+    "subtitle": "subtitles.trick_casino.puppet_string",
+    "sounds": [
+      "trick_casino:puppet_string_1",
+      "trick_casino:puppet_string_2"
+    ]
+  },
+  "puppet_hurt": {
+    "subtitle": "subtitles.trick_casino.puppet_hurt",
+    "sounds": [
+      "trick_casino:puppet_hurt_1",
+      "trick_casino:puppet_hurt_2",
+      "trick_casino:puppet_hurt_3"
+    ]
+  },
+  "puppet_fall": {
+    "subtitle": "subtitles.trick_casino.puppet_fall",
+    "sounds": [
+      "trick_casino:puppet_fall"
+    ]
+  },
+  "joker_laugh": {
+    "subtitle": "subtitles.trick_casino.joker_laugh",
+    "sounds": [
+      {
+        "name": "trick_casino:joker_laugh",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "surprise": {
+    "subtitle": "subtitles.trick_casino.surprise",
+    "sounds": [
+      {
+        "name": "trick_casino:surprise",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "music_golem": {
+    "subtitle": "subtitles.trick_casino.music_golem",
+    "sounds": [
+      {
+        "name": "trick_casino:music_golem",
+        "stream": true
+      }
+    ]
+  },
+  "music_puppet": {
+    "subtitle": "subtitles.trick_casino.music_puppet",
+    "sounds": [
+      {
+        "name": "trick_casino:music_puppet",
+        "stream": true
+      }
+    ]
+  },
+  "music_joker": {
+    "subtitle": "subtitles.trick_casino.music_joker",
+    "sounds": [
+      {
+        "name": "trick_casino:music_joker",
+        "stream": true
+      }
+    ]
+  },
+  "music_encore": {
+    "subtitle": "subtitles.trick_casino.music_encore",
+    "sounds": [
+      {
+        "name": "trick_casino:music_encore",
+        "stream": true
+      }
+    ]
   }
 }

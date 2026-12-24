@@ -4,6 +4,6 @@
 	"version": "1.0.0",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": ["com.magdrive_twist.test.TwistGameTest", "com.cardistry_deck.test.DeckGameTest", "com.trick_chip.test.ChipGameTest", "com.trick_yoyo.test.YoyoGameTest", "com.flipping_balisong.test.BalisongGameTest", "com.trick_pen.test.PenGameTest", "com.trick_casino.test.CasinoGameTest", "com.trick_casino.test.KitGameTest"]
+		"fabric-gametest": ["com.magdrive_twist.test.TwistGameTest", "com.cardistry_deck.test.DeckGameTest", "com.trick_chip.test.ChipGameTest", "com.trick_yoyo.test.YoyoGameTest", "com.flipping_balisong.test.BalisongGameTest", "com.trick_pen.test.PenGameTest", "com.trick_casino.test.CasinoGameTest", "com.trick_casino.test.KitGameTest", "com.trick_casino.test.TroupeGameTest"]
 	}
 }

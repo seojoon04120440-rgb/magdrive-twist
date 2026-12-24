@@ -14,7 +14,13 @@ public enum Finish {
 	/** 통째로 순금. 금고지기에게서. */
 	BULLION(0xE8B23A, 0xFFD870, 1.5f, 1.0f),
 	/** 비치는 듯한 청록빛. 유령 열차의 차장에게서. */
-	GHOST(0x8FE0DA, 0x5AF0E0, 1.3f, 0.8f);
+	GHOST(0x8FE0DA, 0x5AF0E0, 1.3f, 0.8f),
+	/** 주황 스티커에 파란 자석빛. 큐브 골렘에게서. */
+	STICKER(0xFF8A2A, 0x3FA8FF, 1.4f, 0.75f),
+	/** 막이 내린 극장의 밤: 짙은 남보라에 금빛. 인형술사에게서. */
+	CURTAIN(0x40307E, 0xFFC860, 1.4f, 0.8f),
+	/** 조커의 초록과 보라. 조커에게서만. */
+	JOKER(0x35D070, 0xC84CFF, 1.5f, 1.0f);
 
 	private static final String KEY = "Finish";
 	public final int tint, sheen;

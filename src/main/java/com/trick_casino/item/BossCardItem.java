@@ -45,7 +45,13 @@ public class BossCardItem extends Item {
 		/** 금고지기의 금괴 비와 빨아들이기. */
 		VAULT(300),
 		/** 유령 기관차를 달리게 한다. */
-		TRAIN(280);
+		TRAIN(280),
+		/** 큐브 골렘의 유성. */
+		GOLEM(300),
+		/** 인형술사의 줄: 걸린 적을 코앞으로 끌어온다. */
+		PUPPET(240),
+		/** 조커의 앙코르: 여섯 무기가 차례로 터진다. */
+		JOKER(420);
 
 		public final int rest;
 
@@ -140,6 +146,42 @@ public class BossCardItem extends Item {
 			case TRAIN -> {
 				Marks.place(player, Mark.line(Mark.Look.TRAIN, floor(player, here.subtract(Vec3d.fromPolar(0, player.getYaw()).multiply(3))), player.getYaw(), 26, 2.0f, 18).byPlayer(), 24, 1.1f);
 				world.playSound(null, player.getBlockPos(), CasinoSounds.TRAIN_WHISTLE, SoundCategory.PLAYERS, 1.1f, 1.2f);
+			}
+			case GOLEM -> {
+				for (int i = 0; i < 6; i++) {
+					double a = random.nextDouble() * Math.PI * 2, r = i == 0 ? 0 : 1.5 + random.nextDouble() * 3.5;
+					Marks.place(player, Mark.circle(Mark.Look.METEOR, floor(player, at.add(Math.cos(a) * r, 0, Math.sin(a) * r)), i == 0 ? 3f : 2f, 18 + i * 5).byPlayer(), i == 0 ? 18 : 10, 0.5f);
+				}
+				world.playSound(null, player.getBlockPos(), CasinoSounds.CUBE_RISE, SoundCategory.PLAYERS, 1.1f, 0.9f);
+			}
+			case PUPPET -> {
+				Vec3d dir = Vec3d.fromPolar(0, player.getYaw());
+				Mark line = Mark.line(Mark.Look.VOID, floor(player, here), player.getYaw(), 16, 1.6f, 4).byPlayer();
+				for (LivingEntity foe : Magnetics.around(player, here.add(dir.multiply(8)), 10, 4, false)) {
+					if (line.covers(foe.getPos(), foe.getWidth() / 2)) {
+						Magnetics.lock(player, foe, 40);
+						if (!Magnetics.isBoss(foe)) {
+							Vec3d pull = here.add(dir.multiply(2.6)).subtract(foe.getPos()).multiply(1, 0, 1);
+							Magnetics.setMotion(foe, pull.multiply(0.18).add(0, 0.3, 0));
+						}
+					}
+				}
+				Marks.place(player, line, 8, 0f);
+				Marks.place(player, Mark.circle(Mark.Look.SLAM, floor(player, here.add(dir.multiply(2.6))), 3.8f, 22).byPlayer(), 18, 0.8f);
+				world.playSound(null, player.getBlockPos(), CasinoSounds.PUPPET_STRING, SoundCategory.PLAYERS, 1.1f, 1f);
+			}
+			case JOKER -> {
+				Vec3d dir = Vec3d.fromPolar(0, player.getYaw());
+				Marks.place(player, Mark.circle(Mark.Look.METEOR, at, 3.2f, 18).byPlayer(), 18, 0.6f);
+				for (int i = 0; i < 4; i++) {
+					Marks.place(player, Mark.circle(Mark.Look.TOWER, floor(player, at.add(Vec3d.fromPolar(0, i * 90).multiply(2.6))), 1.7f, 26).byPlayer(), 9, 0.1f);
+					Marks.place(player, Mark.circle(Mark.Look.CARD, floor(player, at.add(Vec3d.fromPolar(0, 45 + i * 90).multiply(3))), 1.8f, 36).byPlayer(), 9, 0.2f);
+				}
+				for (int i = 0; i < 3; i++) {
+					Marks.place(player, Mark.line(Mark.Look.INK, floor(player, at.subtract(Vec3d.fromPolar(0, i * 60).multiply(6))), i * 60, 12, 1.1f, 48).byPlayer(), 11, 0.3f);
+				}
+				Marks.place(player, Mark.circle(Mark.Look.CHIP, at, 4.6f, 66).byPlayer(), 26, 1.0f);
+				world.playSound(null, player.getBlockPos(), CasinoSounds.JOKER_LAUGH, SoundCategory.PLAYERS, 1.1f, 1f);
 			}
 			case JACKPOT -> {
 				world.playSound(null, player.getBlockPos(), CasinoSounds.SLOT_STOP, SoundCategory.PLAYERS, 1f, 1f);

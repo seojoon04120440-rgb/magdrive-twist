@@ -3,7 +3,7 @@ import json, math, pathlib, cairocffi as cairo
 ROOT = pathlib.Path(__file__).resolve().parent.parent / 'src/main/resources'; A = ROOT / 'assets/trick_casino'; DATA = ROOT / 'data/trick_casino'
 def js(p, d): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
 M = 'trick_casino:'
-TAROT = ('fool', 'magician', 'hermit', 'wheel', 'hanged', 'death', 'tower', 'sun'); SKILL = ('drop', 'rain', 'spin', 'hands', 'jackpot', 'vault', 'train')
+TAROT = ('fool', 'magician', 'hermit', 'wheel', 'hanged', 'death', 'tower', 'sun'); SKILL = ('drop', 'rain', 'spin', 'hands', 'jackpot', 'vault', 'train', 'golem', 'puppet', 'joker')
 # ---- 전리품 ------------------------------------------------------------------
 def item(name, w=1, n=None, f=None, chance=None):
     e = {'type': 'minecraft:item', 'name': name if ':' in name else 'minecraft:' + name, 'weight': w}; fs = []
@@ -41,6 +41,16 @@ ent('card_soldier', pool(1, item('paper', 1, (0, 2), loot)), pool(1, item(M + 'i
 ent('dice_bomb', pool(1, item('gunpowder', 1, (1, 2), loot)), pool(1, item(M + 'invitation_piece'), cond=chance(.22, .05)))
 ent('chip_golem', pool(1, item('gold_nugget', 1, (4, 11), loot)), pool(1, item(M + 'invitation_piece', 1, (1, 2)), cond=chance(.85, .05)), pool(1, item('gold_ingot', 1, (1, 2)), cond=chance(.35)))
 for n in ('vault_keeper', 'conductor'): ent(n, pool(1, item('gold_ingot', 1, (12, 24))), pool(1, item('diamond', 1, (3, 7))), pool(1, item('emerald', 1, (6, 14))), pool(1, item('enchanted_golden_apple', 1), item('golden_apple', 4, (2, 4))))
+for n in ('cube_golem', 'puppeteer', 'joker'): ent(n, pool(1, item('gold_ingot', 1, (12, 24))), pool(1, item('diamond', 1, (4, 9))), pool(1, item('emerald', 1, (6, 14))), pool(1, item('enchanted_golden_apple', 2 if n == 'joker' else 1), item('golden_apple', 3, (2, 4))), *([pool(1, item('netherite_ingot', 1, (1, 2)))] if n == 'joker' else []))
+ent('cubelet', pool(1, item(M + 'cube_part'), cond=chance(.42, .06)), pool(1, item('redstone', 1, (0, 2), loot)), pool(1, item('iron_nugget', 1, (1, 4)), cond=chance(.4)))
+ent('puppet', pool(1, item(M + 'puppet_thread'), cond=chance(.42, .06)), pool(1, item('stick', 1, (0, 2), loot)), pool(1, item('string', 1, (1, 2)), cond=chance(.4)))
+def place(name, part, common, lacquer):
+    js(DATA / f'loot_tables/chests/{name}.json', {'type': 'minecraft:chest', 'pools': [pool((3, 6), *common, item('bread', 6, (1, 4)), item('experience_bottle', 4, (1, 3)), item('emerald', 4, (1, 3))), pool(1, item(M + part, 1, (1, 2))), pool(1, item(M + 'smoke_bomb', 1, (1, 3)), empty(2)), pool(1, gear('gloves', 0, 4), gear('band', 0, 4), gear('gloves', 1, 4), gear('band', 1, 4), empty(10))]})
+    js(DATA / f'loot_tables/chests/{name}_vault.json', {'type': 'minecraft:chest', 'pools': [pool((4, 7), item('gold_ingot', 10, (2, 8)), item('emerald', 8, (2, 7)), item('diamond', 4, (1, 3)), item('golden_carrot', 6, (3, 8)), item('golden_apple', 4), *common), pool(1, item(M + part, 1, (2, 3))), pool(1, gear('gloves', 1, 7), gear('band', 1, 7), gear('gloves', 2, 5), gear('band', 2, 5), gear('gloves', 3, 1), gear('band', 3, 1)), pool(1, *[item(M + 'tarot_' + t) for t in TAROT], empty(20)), pool(1, item(M + lacquer, 1), empty(9))]})
+place('factory', 'cube_part', [item('iron_ingot', 12, (2, 7)), item('redstone', 10, (3, 10)), item('copper_ingot', 8, (3, 9)), item('coal', 8, (2, 8))], 'sticker_lacquer')
+place('theatre', 'puppet_thread', [item('gold_nugget', 10, (4, 14)), item('string', 10, (2, 7)), item('paper', 6, (1, 5)), item('red_wool', 5, (1, 4)), item('candle', 5, (1, 4))], 'curtain_lacquer')
+js(DATA / 'loot_tables/chests/joker.json', {'type': 'minecraft:chest', 'pools': [pool((5, 8), item('gold_ingot', 10, (4, 12)), item('emerald', 8, (4, 10)), item('diamond', 8, (2, 6)), item('netherite_scrap', 3, (1, 2)), item('golden_apple', 6, (1, 3)), item('enchanted_golden_apple', 1), item('experience_bottle', 6, (6, 14))),
+    pool(1, gear('gloves', 2, 4), gear('band', 2, 4), gear('gloves', 3, 4), gear('band', 3, 4), *[item(M + k, 2, f=[{'function': 'minecraft:set_nbt', 'tag': '{Rarity:3,Curse:"?"}'}]) for k in ('gloves', 'band')]), pool(1, *[item(M + 'tarot_' + t) for t in TAROT]), pool(1, *[item(M + k) for k in ('all_in_lacquer', 'roulette_lacquer', 'house_lacquer', 'bullion_lacquer', 'ghost_lacquer', 'sticker_lacquer', 'curtain_lacquer')], empty(3)), pool(1, item(M + 'joker_card', 2), item(M + 'smoke_bomb', 3, (3, 6)))]})
 ent('dealer', pool(1, item('gold_ingot', 1, (8, 16))), pool(1, item('diamond', 1, (2, 5))), pool(1, item('emerald', 1, (5, 12))), pool(1, item('enchanted_golden_apple', 1), item('golden_apple', 5, (1, 3))))
 js(DATA / 'loot_tables/blocks/dealer_table.json', {'type': 'minecraft:block', 'pools': [pool(1, item(M + 'dealer_table'), cond=[{'condition': 'minecraft:survives_explosion'}])]})
 js(ROOT / 'data/minecraft/tags/blocks/mineable/axe.json', {'replace': False, 'values': [M + 'dealer_table']})
@@ -56,6 +66,9 @@ shaped('joker_card', ['RIK', 'IDI', 'KIR'], R='red_dye', K='black_dye', I=M + 'i
 shaped('step_card', ['PFP', 'GSG', 'PFP'], P='paper', F='feather', G='gold_ingot', S='slime_ball')
 shaped('training_dummy', [' H ', 'SWS', ' I '], H='hay_block', S='stick', W='red_wool', I='iron_ingot')
 shaped('display_stand', ['GGG', ' Q ', 'BBB'], G='gold_ingot', Q='quartz_pillar', B='polished_blackstone')
+def shapeless(name, *parts): js(DATA / f'recipes/{name}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'item': v if ':' in v else 'minecraft:' + v} for v in parts], 'result': {'item': M + name, 'count': 1}})
+shaped('unstable_core', [' P ', 'PRP', ' P '], P=M + 'cube_part', R='redstone_block'); shapeless('stage_ticket', 'paper', *[M + 'puppet_thread'] * 4)
+shapeless('blueprint', 'paper', 'redstone', 'iron_ingot'); shapeless('playbill', 'paper', 'string', 'gold_nugget'); shapeless('joker_mask', M + 'dealer_shard', M + 'cube_shard', M + 'puppet_shard')
 # ---- 업적 --------------------------------------------------------------------
 def adv(name, icon, parent, frame, crit, nbt=None):
     d = {'display': {'icon': {'item': icon, **({'nbt': nbt} if nbt else {})}, 'title': {'translate': f'advancement.trick_casino.{name}'}, 'description': {'translate': f'advancement.trick_casino.{name}.desc'}, 'frame': frame}, 'criteria': {'done': crit}}
@@ -70,25 +83,30 @@ adv('vault_keeper', M + 'bullion_lacquer', M + 'vip', 'challenge', kill('vault_k
 adv('conductor', M + 'train_ticket', M + 'vip', 'challenge', kill('conductor'))
 adv('true_dealer', M + 'house_lacquer', M + 'beat_dealer', 'challenge', {'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': [M + 'house_lacquer']}]}})
 adv('beat_dealer', M + 'invitation', M + 'find_casino', 'challenge', {'trigger': 'minecraft:player_killed_entity', 'conditions': {'entity': player({'type': M + 'dealer'})}})
+adv('find_factory', M + 'blueprint', M + 'find_casino', 'task', {'trigger': 'minecraft:location', 'conditions': {'player': player({'location': {'structure': M + 'factory'}})}}); adv('find_theatre', M + 'playbill', M + 'find_casino', 'task', {'trigger': 'minecraft:location', 'conditions': {'player': player({'location': {'structure': M + 'theatre'}})}})
+adv('cube_golem', M + 'unstable_core', M + 'find_factory', 'challenge', kill('cube_golem')); adv('puppeteer', M + 'stage_ticket', M + 'find_theatre', 'challenge', kill('puppeteer')); adv('joker', M + 'joker_mask', M + 'beat_dealer', 'challenge', kill('joker'))
 # ---- 모델 --------------------------------------------------------------------
 for n in ('gloves', 'band', 'dealer_table'): js(A / f'models/item/{n}.json', {'parent': 'builtin/entity', 'gui_light': 'front'})
-for n in ('invitation_piece', 'invitation', 'golden_invitation', 'flyer', 'all_in_lacquer', 'roulette_lacquer', 'house_lacquer', 'bullion_lacquer', 'ghost_lacquer', 'vip_card', 'train_ticket', 'mark_card', 'smoke_bomb', 'joker_card', 'step_card', 'training_dummy', *('tarot_' + t for t in TAROT), *('boss_card_' + k for k in SKILL)): js(A / f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': M + 'item/' + n}})
-for n in ('card_soldier', 'chip_golem', 'dice_bomb'): js(A / f'models/item/{n}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+for n in ('blueprint', 'playbill', 'cube_part', 'puppet_thread', 'unstable_core', 'stage_ticket', 'dealer_shard', 'cube_shard', 'puppet_shard', 'joker_mask', 'sticker_lacquer', 'curtain_lacquer', 'joker_lacquer', 'invitation_piece', 'invitation', 'golden_invitation', 'flyer', 'all_in_lacquer', 'roulette_lacquer', 'house_lacquer', 'bullion_lacquer', 'ghost_lacquer', 'vip_card', 'train_ticket', 'mark_card', 'smoke_bomb', 'joker_card', 'step_card', 'training_dummy', *('tarot_' + t for t in TAROT), *('boss_card_' + k for k in SKILL)): js(A / f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': M + 'item/' + n}})
+for n in ('card_soldier', 'chip_golem', 'dice_bomb', 'cubelet', 'puppet', 'cube_golem', 'puppeteer', 'joker'): js(A / f'models/item/{n}_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
 js(A / 'blockstates/dealer_table.json', {'variants': {'': {'model': M + 'block/dealer_table'}}})
 js(A / 'models/block/dealer_table.json', {'textures': {'particle': 'minecraft:block/dark_oak_planks'}})
 # ---- 건축 블록과 가구 ----------------------------------------------------------
 DECOR = dict(dark_marble=('검은 대리석', 'Dark Marble'), light_marble=('크림 대리석', 'Cream Marble'), deco_floor=('별무늬 대리석 바닥', 'Starburst Marble Floor'), casino_carpet=('공작무늬 융단', 'Peacock Carpet'), damask=('다마스크 벽지', 'Damask Wall'), walnut=('호두나무 판', 'Walnut'), walnut_panel=('호두나무 장식판', 'Walnut Panel'), gold_frieze=('금장식 띠', 'Gold Frieze'), coffer=('우물천장', 'Coffered Ceiling'), facade_stone=('석회암 외벽', 'Limestone Facade'), facade_flute=('홈이 팬 외벽', 'Fluted Facade'), copper_scale=('비늘 구리 지붕', 'Copper Scale Roof'), stained_window=('색유리 창', 'Stained Window'), marble_stairs=('검은 대리석 계단', 'Dark Marble Stairs'), marble_slab=('검은 대리석 반 블록', 'Dark Marble Slab'),
     column_base=('기둥 받침', 'Column Base'), column=('대리석 기둥', 'Marble Column'), column_top=('기둥머리', 'Column Capital'), pilaster=('금줄 벽기둥', 'Gilded Pilaster'), wainscot=('호두나무 허리벽', 'Walnut Wainscot'), cornice=('천장 돌림띠', 'Cornice'), railing=('금 난간', 'Gold Railing'), sunburst=('햇살 장식', 'Sunburst Ornament'), grand_door=('활짝 열린 대문', 'Grand Door'), curtain=('붉은 휘장', 'Red Curtain'), marquee=('전구 간판띠', 'Marquee Lights'), sconce=('부채꼴 벽등', 'Fan Sconce'), ceiling_lamp=('천장등', 'Ceiling Lamp'), chandelier=('샹들리에', 'Chandelier'),
     slot_machine=('슬롯머신', 'Slot Machine'), poker_table=('포커 테이블', 'Poker Table'), stool=('벨벳 스툴', 'Velvet Stool'), armchair=('벨벳 안락의자', 'Velvet Armchair'), sofa=('벨벳 소파', 'Velvet Sofa'), bar=('바 카운터', 'Bar Counter'), bottle_shelf=('술병 선반', 'Bottle Shelf'), cashier=('환전 창구', 'Cashier Window'), piano=('그랜드 피아노', 'Grand Piano'), rope_post=('벨벳 줄 기둥', 'Velvet Rope'), planter=('야자 화분', 'Potted Palm'), spade_statue=('스페이드 상', 'Spade Statue'), vault_door=('금고문', 'Vault Door'), chip_pile=('칩 더미', 'Pile of Chips'), gold_pile=('금괴 더미', 'Pile of Gold Bars'), gears=('톱니 장식', 'Wall Gears'), fallen_chandelier=('떨어진 샹들리에', 'Fallen Chandelier'), rubble=('무너진 조각', 'Rubble'),
-    noir_damask=('검은 다마스크 벽지', 'Noir Damask Wall'), malachite=('공작석', 'Malachite'), gold_tile=('금 타일', 'Gold Tile'), train_lacquer=('청록 옻칠판', 'Teal Lacquer Panel'), lattice=('접이식 살문', 'Lift Lattice'), sign_safe=('초록 하트 표지', 'Green Heart Sign'), sign_risk=('붉은 다이아 표지', 'Red Diamond Sign'), fish_tank=('수조', 'Fish Tank'), lift_panel=('승강기 단추', 'Lift Panel'), train_seat=('열차 좌석', 'Train Seat'), train_window=('열차 창', 'Train Window'), luggage=('여행 가방 더미', 'Pile of Luggage'), coal_pile=('석탄 더미', 'Pile of Coal'), ghost_lamp=('차장의 등', "Conductor's Lamp"), display_stand=('무기 진열대', 'Weapon Stand'))
-CUBES = list(DECOR)[:15] + ['noir_damask', 'malachite', 'gold_tile', 'train_lacquer']; ALL6 = lambda t: {'parent': 'minecraft:block/cube_all', 'textures': {'all': M + 'block/' + t}}
+    noir_damask=('검은 다마스크 벽지', 'Noir Damask Wall'), malachite=('공작석', 'Malachite'), gold_tile=('금 타일', 'Gold Tile'), train_lacquer=('청록 옻칠판', 'Teal Lacquer Panel'), lattice=('접이식 살문', 'Lift Lattice'), sign_safe=('초록 하트 표지', 'Green Heart Sign'), sign_risk=('붉은 다이아 표지', 'Red Diamond Sign'), fish_tank=('수조', 'Fish Tank'), lift_panel=('승강기 단추', 'Lift Panel'), train_seat=('열차 좌석', 'Train Seat'), train_window=('열차 창', 'Train Window'), luggage=('여행 가방 더미', 'Pile of Luggage'), coal_pile=('석탄 더미', 'Pile of Coal'), ghost_lamp=('차장의 등', "Conductor's Lamp"), display_stand=('무기 진열대', 'Weapon Stand'),
+    factory_brick=('그을린 벽돌', 'Sooty Brick'), steel_plate=('강철판', 'Steel Plate'), hazard_plate=('경고 줄무늬 강철판', 'Hazard Steel Plate'), factory_floor=('금 간 콘크리트', 'Cracked Concrete'), sheet_roof=('녹슨 골함석', 'Rusty Sheet Roof'), factory_glass=('공장 유리창', 'Factory Window'), steel_stairs=('강철 계단', 'Steel Stairs'), girder=('H 형강', 'Girder'), truss=('트러스', 'Truss'), conveyor=('컨베이어', 'Conveyor'), pipe=('황동 관', 'Brass Pipe'), robot_arm=('조립 팔', 'Assembly Arm'), hook=('사슬 갈고리', 'Chain Hook'), factory_lamp=('갓등', 'Factory Lamp'), cube_crate=('큐브 상자', 'Crate of Cubes'), control_desk=('조종대', 'Control Desk'), press=('스티커 프레스', 'Sticker Press'), assembler=('큐브 조립대', 'Cube Assembler'),
+    theatre_wall=('극장 벽지', 'Theatre Wall'), stage_planks=('무대 마루', 'Stage Planks'), gilded_plaster=('금박 회벽', 'Gilded Plaster'), theatre_seat=('극장 의자', 'Theatre Seat'), footlight=('무대 앞 조명', 'Footlights'), spotlight=('스포트라이트', 'Spotlight'), hanging_puppet=('매달린 인형', 'Hanging Puppet'), prop_tree=('합판 나무', 'Stage Tree'), prop_cloud=('합판 구름', 'Stage Cloud'), opera_box=('특별석 난간', 'Opera Box'), stage_box=('인형극 상자', 'Puppet Stage'), tent_stripe=('천막 줄무늬 천', 'Striped Canvas'), ring_sand=('서커스 모래', 'Circus Sand'), ring_curb=('원형 무대 턱', 'Ring Curb'), bunting=('삼각 깃발', 'Bunting'), balloons=('풍선 다발', 'Balloons'))
+CUBES = list(DECOR)[:15] + ['noir_damask', 'malachite', 'gold_tile', 'train_lacquer', 'factory_brick', 'steel_plate', 'hazard_plate', 'factory_floor', 'sheet_roof', 'factory_glass', 'steel_stairs', 'theatre_wall', 'stage_planks', 'gilded_plaster', 'tent_stripe', 'ring_sand']; ALL6 = lambda t: {'parent': 'minecraft:block/cube_all', 'textures': {'all': M + 'block/' + t}}
 for n in CUBES:
     if n in ('deco_floor', 'casino_carpet'):
         parts = 4 if n == 'deco_floor' else 16
         for k in range(parts): js(A / f'models/block/{n}_{k}.json', ALL6(f'{n}_{k}'))
         js(A / f'blockstates/{n}.json', {'variants': {f'part={k}': {'model': M + f'block/{n}_{k}'} for k in range(parts)}}); js(A / f'models/item/{n}.json', {'parent': M + f'block/{n}_0'})
-    elif n == 'marble_stairs':
-        for suf, par in (('', 'stairs'), ('_inner', 'inner_stairs'), ('_outer', 'outer_stairs')): js(A / f'models/block/{n}{suf}.json', {'parent': 'minecraft:block/' + par, 'textures': {k: M + 'block/dark_marble' for k in ('bottom', 'top', 'side')}})
+    elif n in ('marble_stairs', 'steel_stairs'):
+        skin = 'dark_marble' if n == 'marble_stairs' else 'steel_plate'
+        for suf, par in (('', 'stairs'), ('_inner', 'inner_stairs'), ('_outer', 'outer_stairs')): js(A / f'models/block/{n}{suf}.json', {'parent': 'minecraft:block/' + par, 'textures': {k: M + 'block/' + skin for k in ('bottom', 'top', 'side')}})
         v = {}; Y = dict(east=0, south=90, west=180, north=270)
         for f, y in Y.items():
             for half in ('bottom', 'top'):
@@ -177,9 +195,70 @@ T = [
 ('mastery.trick_casino.pen', '시그니처', 'Signature'), ('mastery.trick_casino.pen.desc', '앞으로 잉크 획을 그어 가시처럼 솟게 한다', 'A stroke of ink runs ahead and spikes up'), ('mastery.trick_casino.pen.grown', '세 갈래로 긋는다', 'Splits into three strokes'),
 ('key.trick_casino.mark', '표식 카드 던지기 · 순간이동', 'Mark Card: throw / blink'), ('key.trick_casino.smoke', '연막탄', 'Smoke Bomb'), ('key.trick_casino.skill', '숙련 기술', 'Mastery Skill'), ('key.trick_casino.show', '자랑 모션', 'Flourish'),
 ('key.trick_casino.gear', '장갑·손목 밴드 화면', 'Gloves & Wristband'),
+('item.trick_casino.blueprint', '공장 설계도', 'Factory Blueprint'),
+('tooltip.trick_casino.blueprint', '우클릭하면 가장 가까운 폐공장의 지도가 된다', 'Right-click to turn it into a map to the nearest derelict factory'),
+('item.trick_casino.factory_map', '폐공장 지도', 'Derelict Factory Map'),
+('item.trick_casino.playbill', '극장 포스터', 'Playbill'),
+('tooltip.trick_casino.playbill', '우클릭하면 가장 가까운 버려진 극장의 지도가 된다', 'Right-click to turn it into a map to the nearest abandoned theatre'),
+('item.trick_casino.theatre_map', '버려진 극장 지도', 'Abandoned Theatre Map'),
+('item.trick_casino.cube_part', '큐브 부품', 'Cube Part'),
+('tooltip.trick_casino.cube_part', '폐공장의 큐브 조각이 떨어뜨린다. 넷에 레드스톤 블록을 더하면 불안정한 코어', 'Dropped by Cubelets in the factory. Four and a redstone block make an Unstable Core'),
+('item.trick_casino.puppet_thread', '인형 실', 'Puppet Thread'),
+('tooltip.trick_casino.puppet_thread', '극장의 꼭두각시가 떨어뜨린다. 넷에 종이를 더하면 공연 입장권', 'Dropped by Puppets in the theatre. Four and a sheet of paper make a Stage Ticket'),
+('item.trick_casino.unstable_core', '불안정한 코어', 'Unstable Core'),
+('tooltip.trick_casino.unstable_core', '폐공장 맨 뒤의 큐브 조립대에 끼우면 큐브 골렘이 깨어난다', 'Fit it in the Cube Assembler at the back of the factory to wake the Cube Golem'),
+('item.trick_casino.stage_ticket', '공연 입장권', 'Stage Ticket'),
+('tooltip.trick_casino.stage_ticket', '극장 무대의 인형극 상자에 넣으면 인형술사가 나온다', 'Put it in the Puppet Stage on the theatre stage to call the Puppeteer'),
+('item.trick_casino.dealer_shard', '가면 조각 · 딜러', 'Mask Shard · Dealer'),
+('item.trick_casino.cube_shard', '가면 조각 · 골렘', 'Mask Shard · Golem'),
+('item.trick_casino.puppet_shard', '가면 조각 · 인형술사', 'Mask Shard · Puppeteer'),
+('tooltip.trick_casino.dealer_shard', '딜러, 큐브 골렘, 인형술사의 조각 셋을 맞추면 조커의 가면이 된다', 'The shards of the Dealer, the Cube Golem and the Puppeteer make the Joker’s Mask'),
+('tooltip.trick_casino.cube_shard', '딜러, 큐브 골렘, 인형술사의 조각 셋을 맞추면 조커의 가면이 된다', 'The shards of the Dealer, the Cube Golem and the Puppeteer make the Joker’s Mask'),
+('tooltip.trick_casino.puppet_shard', '딜러, 큐브 골렘, 인형술사의 조각 셋을 맞추면 조커의 가면이 된다', 'The shards of the Dealer, the Cube Golem and the Puppeteer make the Joker’s Mask'),
+('item.trick_casino.joker_mask', '조커의 가면', 'The Joker’s Mask'),
+('tooltip.trick_casino.joker_mask', '우클릭하면 조커의 천막으로 간다. 가까이 있는 사람도 함께 간다', 'Right-click to enter the Joker’s tent with anyone nearby'),
+('item.trick_casino.sticker_lacquer', '스티커 도색', 'Sticker Lacquer'),
+('tooltip.trick_casino.sticker_lacquer', '주황에 파란 자석빛. 큐브 골렘이 떨어뜨린다', 'Orange with a blue magnetic sheen. Dropped by the Cube Golem'),
+('item.trick_casino.curtain_lacquer', '막간 도색', 'Curtain Lacquer'),
+('tooltip.trick_casino.curtain_lacquer', '짙은 남보라에 금빛. 인형술사가 떨어뜨린다', 'Midnight violet and gold. Dropped by the Puppeteer'),
+('item.trick_casino.joker_lacquer', '조커 도색', 'Joker Lacquer'),
+('tooltip.trick_casino.joker_lacquer', '초록에 보랏빛. 조커만 떨어뜨린다', 'Green and violet. Only the Joker drops it'),
+('item.trick_casino.boss_card_golem', '보스 카드 · 큐브 유성우', 'Boss Card · Cube Shower'),
+('tooltip.trick_casino.skill.golem', '보는 곳에 큐브가 여섯 개 떨어진다', 'Six cubes crash down where you look'),
+('item.trick_casino.boss_card_puppet', '보스 카드 · 줄 당기기', 'Boss Card · Pull the Strings'),
+('tooltip.trick_casino.skill.puppet', '앞의 적을 줄에 묶어 코앞으로 끌어와 내리찍는다', 'Ties up foes ahead, drags them in and slams'),
+('item.trick_casino.boss_card_joker', '보스 카드 · 앙코르', 'Boss Card · Encore'),
+('tooltip.trick_casino.skill.joker', '큐브, 칩, 카드, 펜이 차례로 터지고 거대한 칩이 덮친다', 'Cube, chips, cards and ink go off in turn, then a giant chip lands'),
+('entity.trick_casino.cube_golem', '큐브 골렘', 'The Cube Golem'),
+('entity.trick_casino.puppeteer', '인형술사', 'The Puppeteer'),
+('entity.trick_casino.joker', '조커', 'The Joker'),
+('entity.trick_casino.cubelet', '큐브 조각', 'Cubelet'),
+('entity.trick_casino.puppet', '꼭두각시', 'Puppet'),
+('item.trick_casino.cube_golem_spawn_egg', '큐브 골렘 생성 알', 'Cube Golem Spawn Egg'),
+('item.trick_casino.puppeteer_spawn_egg', '인형술사 생성 알', 'Puppeteer Spawn Egg'),
+('item.trick_casino.joker_spawn_egg', '조커 생성 알', 'Joker Spawn Egg'),
+('item.trick_casino.cubelet_spawn_egg', '큐브 조각 생성 알', 'Cubelet Spawn Egg'),
+('item.trick_casino.puppet_spawn_egg', '꼭두각시 생성 알', 'Puppet Spawn Egg'),
+('message.trick_casino.assembler', '불안정한 코어를 끼우면 깨어날 것 같아요', 'An Unstable Core would fit here'),
+('message.trick_casino.stage_box', '공연 입장권을 넣으면 막이 오를 것 같아요', 'A Stage Ticket would start the show'),
+('message.trick_casino.altar_busy', '이미 싸우는 중이에요', 'A fight is already on'),
+('message.trick_casino.no_place', '가까운 곳에 없어요', 'There is none nearby'),
+('message.trick_casino.joker_back', '무대 뒤 · 손님을 다 내보내자', 'Backstage · clear them out'),
+('message.trick_casino.joker_boss', '오늘의 주인공', 'The star of the show'),
+('message.trick_casino.joker_done', '조커를 이겼어요. 무대 옆의 승강기 단추로 나가요', 'The Joker is beaten. Use a lift panel by the stage to leave'),
+('advancement.trick_casino.find_factory', '멈춘 조립 라인', 'The Line Has Stopped'),
+('advancement.trick_casino.find_factory.desc', '폐공장을 찾아내자', 'Find the derelict factory'),
+('advancement.trick_casino.find_theatre', '빈 객석', 'An Empty House'),
+('advancement.trick_casino.find_theatre.desc', '버려진 극장을 찾아내자', 'Find the abandoned theatre'),
+('advancement.trick_casino.cube_golem', '다 맞췄다', 'Solved'),
+('advancement.trick_casino.cube_golem.desc', '큐브 골렘을 쓰러뜨리자', 'Defeat the Cube Golem'),
+('advancement.trick_casino.puppeteer', '줄을 끊다', 'No Strings Attached'),
+('advancement.trick_casino.puppeteer.desc', '인형술사를 쓰러뜨리자', 'Defeat the Puppeteer'),
+('advancement.trick_casino.joker', '마지막 웃음', 'The Last Laugh'),
+('advancement.trick_casino.joker.desc', '가면 조각 셋을 모아 조커를 쓰러뜨리자', 'Gather the three shards and defeat the Joker'),
 ('advancement.trick_casino.find_casino', '불 꺼진 간판', 'The Lights Are Out'), ('advancement.trick_casino.find_casino.desc', '버려진 카지노를 찾아내자', 'Find the abandoned casino'), ('advancement.trick_casino.beat_dealer', '하우스는 항상 이긴다?', 'The House Always Wins?'), ('advancement.trick_casino.beat_dealer.desc', '딜러를 쓰러뜨리자', 'Defeat the Dealer'),
 ]
-S = [('smoke', '연막이 터짐', 'Smoke bursts'), ('blink', '카드로 옮겨 감', 'Blink'), ('joker', '조커가 웃음', 'The Joker laughs'), ('step_card', '카드를 밟음', 'Card step'), ('dummy_hit', '더미가 맞음', 'Dummy hit'), ('level', '숙련도가 오름', 'Mastery up'), ('showtime', '쇼타임', 'Showtime'), ('card_throw', '카드가 날아옴', 'Cards fly'), ('card_land', '카드가 꽂힘', 'Card lands'), ('card_stab', '큰 카드가 내리꽂힘', 'Giant card stabs'), ('card_vanish', '카드로 흩어짐', 'Scatters into cards'), ('chip_land', '칩이 떨어짐', 'Chip lands'), ('chip_roll', '큰 칩이 굴러옴', 'Giant chip rolls'), ('chip_fall', '머리 위에서 무언가 떨어짐', 'Something falls from above'), ('chip_crash', '거대한 칩이 내리꽂힘', 'Giant chip crashes'), ('soldier_step', '카드 병정이 바스락거림', 'Card Soldier rustles'), ('soldier_hurt', '카드 병정이 맞음', 'Card Soldier hurts'), ('soldier_death', '카드 병정이 흩어짐', 'Card Soldier scatters'), ('spear', '창을 겨눔', 'Spear readied'), ('golem_step', '칩 골렘이 걸음', 'Chip Golem steps'), ('golem_hurt', '칩 골렘이 맞음', 'Chip Golem hurts'), ('golem_death', '칩 더미가 무너짐', 'Chips collapse'), ('golem_raise', '칩 골렘이 팔을 치켜듦', 'Chip Golem raises its fists'), ('golem_slam', '칩 골렘이 내리침', 'Chip Golem slams'), ('dice_hop', '주사위가 구름', 'Die rolls'), ('dice_fuse', '심지가 탐', 'Fuse burns'), ('dice_blast', '주사위가 터짐', 'Die explodes'), ('dealer_bow', '딜러가 인사함', 'The Dealer bows'), ('dealer_windup', '딜러가 패를 섞음', 'The Dealer shuffles'), ('dealer_hurt', '딜러가 맞음', 'The Dealer hurts'), ('dealer_shift', '판이 바뀜', 'The game changes'), ('dealer_all_in', '올인', 'All in'), ('dealer_break', '딜러의 자세가 무너짐', 'The Dealer staggers'), ('dealer_fall', '딜러가 무너짐', 'The Dealer falls'), ('finger_snap', '손가락을 튕김', 'Fingers snap'), ('knife_open', '발리송이 펼쳐짐', 'Balisong opens'), ('blade_rush', '칼날이 지나감', 'Blade rushes past'), ('cube_rise', '큐브가 떠오름', 'Cube rises'), ('floor_turn', '바닥이 돌아감', 'Floor turns'), ('gear_wear', '장비를 낌', 'Gear worn'), ('gear_reroll', '룰렛 구슬이 멈춤', 'Roulette ball settles'), ('table_spin', '룰렛이 돌아감', 'Roulette spins'), ('lacquer', '도색을 입힘', 'Lacquer applied'), ('crit', '치명타', 'Critical hit'), ('gear_fuse', '장비가 합쳐짐', 'Gear fuses'), ('finish_open', '보스를 붙잡음', 'Finisher begins'), ('finish_hit', '피니시', 'Finisher lands'), ('tarot', '타로 카드를 뒤집음', 'Tarot card turns'), ('mask_crack', '가면에 금이 감', 'Mask cracks'), ('unmask', '가면이 깨짐', 'Mask shatters'), ('unmask_wind', '어둠이 술렁임', 'Darkness stirs'), ('hand_slam', '큰 손이 내리침', 'Giant hand slams'), ('void_rise', '바닥이 솟음', 'The floor surges'), ('lift', '승강기가 내려감', 'Lift descends'), ('gate', '살문이 움직임', 'Lattice gate rattles'), ('vault_open', '금고문이 열림', 'Vault door swings open'), ('vault_suck', '금고가 빨아들임', 'The vault inhales'), ('vault_shut', '금고문이 쾅 닫힘', 'Vault door slams'), ('vault_hurt', '금고지기가 맞음', 'Vault Keeper hurts'), ('bar_throw', '금괴가 날아옴', 'Gold bars fly'), ('bar_fall', '금괴가 떨어짐', 'Gold bars drop'), ('train_whistle', '기적 소리', 'Train whistle'), ('train_roll', '열차가 달림', 'Train rolls'), ('train_brake', '열차가 멈춤', 'Train brakes'), ('lantern', '등불을 휘두름', 'Lantern swings'), ('ghost_hurt', '차장이 맞음', 'Conductor hurts'), ('music_vault', '♪ 대금고', '♪ The Grand Vault'), ('music_train', '♪ 종착역', '♪ Last Stop'), ('slot_spin', '릴이 돌아감', 'Reels spin'), ('slot_stop', '릴이 멈춤', 'Reels stop'), ('slot_win', '잭팟', 'Jackpot'), ('mimic_wake', '슬롯머신이 벌떡 일어남', 'Slot machine awakens'), ('mimic_tired', '잭팟 미믹이 헐떡임', 'Jackpot Mimic pants'), ('music_dealer_1', '♪ 첫 번째 패', '♪ First Hand'), ('music_dealer_2', '♪ 판돈을 올려라', '♪ Raise the Stakes'), ('music_dealer_3', '♪ 올인', '♪ All In'), ('music_dealer_4', '♪ 하우스는 항상 이긴다', '♪ The House Always Wins')]
+S = [('golem_wake', '큐브 골렘이 깨어남', 'The Cube Golem wakes'), ('cube_hurt', '큐브가 부딪힘', 'Cube clacks'), ('curtain', '막이 오름', 'The curtain rises'), ('puppet_string', '줄이 당겨짐', 'Strings pull taut'), ('puppet_hurt', '나무 인형이 맞음', 'Wooden puppet hurts'), ('puppet_fall', '인형이 무너짐', 'Puppet collapses'), ('joker_laugh', '조커가 웃음', 'The Joker laughs'), ('surprise', '깜짝 상자가 열림', 'A jack-in-the-box springs'), ('music_golem', '폐공장의 박자', 'Factory rhythm'), ('music_puppet', '태엽 왈츠', 'Clockwork waltz'), ('music_joker', '조커의 행진', 'The Joker’s march'), ('music_encore', '앙코르', 'Encore'), ('smoke', '연막이 터짐', 'Smoke bursts'), ('blink', '카드로 옮겨 감', 'Blink'), ('joker', '조커가 웃음', 'The Joker laughs'), ('step_card', '카드를 밟음', 'Card step'), ('dummy_hit', '더미가 맞음', 'Dummy hit'), ('level', '숙련도가 오름', 'Mastery up'), ('showtime', '쇼타임', 'Showtime'), ('card_throw', '카드가 날아옴', 'Cards fly'), ('card_land', '카드가 꽂힘', 'Card lands'), ('card_stab', '큰 카드가 내리꽂힘', 'Giant card stabs'), ('card_vanish', '카드로 흩어짐', 'Scatters into cards'), ('chip_land', '칩이 떨어짐', 'Chip lands'), ('chip_roll', '큰 칩이 굴러옴', 'Giant chip rolls'), ('chip_fall', '머리 위에서 무언가 떨어짐', 'Something falls from above'), ('chip_crash', '거대한 칩이 내리꽂힘', 'Giant chip crashes'), ('soldier_step', '카드 병정이 바스락거림', 'Card Soldier rustles'), ('soldier_hurt', '카드 병정이 맞음', 'Card Soldier hurts'), ('soldier_death', '카드 병정이 흩어짐', 'Card Soldier scatters'), ('spear', '창을 겨눔', 'Spear readied'), ('golem_step', '칩 골렘이 걸음', 'Chip Golem steps'), ('golem_hurt', '칩 골렘이 맞음', 'Chip Golem hurts'), ('golem_death', '칩 더미가 무너짐', 'Chips collapse'), ('golem_raise', '골렘이 팔을 치켜듦', 'Golem raises its fists'), ('golem_slam', '칩 골렘이 내리침', 'Chip Golem slams'), ('dice_hop', '주사위가 구름', 'Die rolls'), ('dice_fuse', '심지가 탐', 'Fuse burns'), ('dice_blast', '주사위가 터짐', 'Die explodes'), ('dealer_bow', '딜러가 인사함', 'The Dealer bows'), ('dealer_windup', '딜러가 패를 섞음', 'The Dealer shuffles'), ('dealer_hurt', '딜러가 맞음', 'The Dealer hurts'), ('dealer_shift', '판이 바뀜', 'The game changes'), ('dealer_all_in', '올인', 'All in'), ('dealer_break', '딜러의 자세가 무너짐', 'The Dealer staggers'), ('dealer_fall', '딜러가 무너짐', 'The Dealer falls'), ('finger_snap', '손가락을 튕김', 'Fingers snap'), ('knife_open', '발리송이 펼쳐짐', 'Balisong opens'), ('blade_rush', '칼날이 지나감', 'Blade rushes past'), ('cube_rise', '큐브가 떠오름', 'Cube rises'), ('floor_turn', '바닥이 돌아감', 'Floor turns'), ('gear_wear', '장비를 낌', 'Gear worn'), ('gear_reroll', '룰렛 구슬이 멈춤', 'Roulette ball settles'), ('table_spin', '룰렛이 돌아감', 'Roulette spins'), ('lacquer', '도색을 입힘', 'Lacquer applied'), ('crit', '치명타', 'Critical hit'), ('gear_fuse', '장비가 합쳐짐', 'Gear fuses'), ('finish_open', '보스를 붙잡음', 'Finisher begins'), ('finish_hit', '피니시', 'Finisher lands'), ('tarot', '타로 카드를 뒤집음', 'Tarot card turns'), ('mask_crack', '가면에 금이 감', 'Mask cracks'), ('unmask', '가면이 깨짐', 'Mask shatters'), ('unmask_wind', '어둠이 술렁임', 'Darkness stirs'), ('hand_slam', '큰 손이 내리침', 'Giant hand slams'), ('void_rise', '바닥이 솟음', 'The floor surges'), ('lift', '승강기가 내려감', 'Lift descends'), ('gate', '살문이 움직임', 'Lattice gate rattles'), ('vault_open', '금고문이 열림', 'Vault door swings open'), ('vault_suck', '금고가 빨아들임', 'The vault inhales'), ('vault_shut', '금고문이 쾅 닫힘', 'Vault door slams'), ('vault_hurt', '금고지기가 맞음', 'Vault Keeper hurts'), ('bar_throw', '금괴가 날아옴', 'Gold bars fly'), ('bar_fall', '금괴가 떨어짐', 'Gold bars drop'), ('train_whistle', '기적 소리', 'Train whistle'), ('train_roll', '열차가 달림', 'Train rolls'), ('train_brake', '열차가 멈춤', 'Train brakes'), ('lantern', '등불을 휘두름', 'Lantern swings'), ('ghost_hurt', '차장이 맞음', 'Conductor hurts'), ('music_vault', '♪ 대금고', '♪ The Grand Vault'), ('music_train', '♪ 종착역', '♪ Last Stop'), ('slot_spin', '릴이 돌아감', 'Reels spin'), ('slot_stop', '릴이 멈춤', 'Reels stop'), ('slot_win', '잭팟', 'Jackpot'), ('mimic_wake', '슬롯머신이 벌떡 일어남', 'Slot machine awakens'), ('mimic_tired', '잭팟 미믹이 헐떡임', 'Jackpot Mimic pants'), ('music_dealer_1', '♪ 첫 번째 패', '♪ First Hand'), ('music_dealer_2', '♪ 판돈을 올려라', '♪ Raise the Stakes'), ('music_dealer_3', '♪ 올인', '♪ All In'), ('music_dealer_4', '♪ 하우스는 항상 이긴다', '♪ The House Always Wins')]
 for i, lang in ((1, 'ko_kr'), (2, 'en_us')): js(A / f'lang/{lang}.json', {**{t[0]: t[i] for t in T}, **{'subtitles.trick_casino.' + s[0]: s[i] for s in S}, **{'block.trick_casino.' + n: v[i - 1] for n, v in DECOR.items()}, 'block.trick_casino.landmark': ('카지노 상징물', 'Casino Landmark')[i - 1]})
 # ---- 아이콘 -------------------------------------------------------------------
 OUT = A / 'textures/item'; OUT.mkdir(parents=True, exist_ok=True)
@@ -302,6 +381,67 @@ def s_train(c):
     dot(c, 64, 60, 34, 0x1C5A5E, .8); c.new_path(); c.arc(64, 60, 21, 0, 7); hx(c, 0x0C1418); c.fill(); grad(c, 40, 36, 88, 84, *GOLD); c.set_line_width(3); c.new_path(); c.arc(64, 60, 21, 0, 7); c.stroke(); hx(c, 0x8CFFF0); spade(c, 64, 60, 11); c.fill(); poly(c, 0x0C1418, (57, 40), (54, 22), (74, 22), (71, 40)); poly(c, 0xF0BC48, (52, 22), (76, 22), (74, 27), (54, 27)); [line(c, 0xF0BC48, 2.6, (64 + i * 4, 84), (64 + i * 7.5, 98)) for i in range(-3, 4)]; dot(c, 64, 35, 5, 0xE8FFFC)
 for n, f, col in (('vault', s_vault, 0x4A3408), ('train', s_train, 0x0A3438)): icon('boss_card_' + n, lambda c, f=f, col=col: (frame(c, ((0, 0x141218), (.5, col), (1, 0x0C0B0F)), GOLD), f(c), plate(c, 'BOSS', GOLD)))
 
+
+# ---- 폐공장, 극장, 조커 --------------------------------------------------------
+STK = (0xE02030, 0xFF8A1E, 0xFFD21E, 0x1FA14A, 0x1F62D8, 0xF4F4F4)
+def iso(c, x, y, r, cols, n=1):
+    """아이소메트릭 큐브. cols(face, i, j) = 색"""
+    a, b = r * .866, r * .5; dot(c, x, y, r * 1.02, 0x17151B, 0); poly(c, 0x17151B, (x, y - r), (x + a, y - b), (x + a, y + b), (x, y + r), (x - a, y + b), (x - a, y - b))
+    for f, (o, u, v, sh) in enumerate((((x, y - r), (a, b), (-a, b), 1.), ((x - a, y - b), (a, b), (0, r), .86), ((x, y), (a, -b), (0, r), .68))):
+        for i in range(n):
+            for j in range(n):
+                g = .09 if n > 1 else .10; h = cols(f, i, j); h = sum(int((h >> k & 255) * sh) << k for k in (16, 8, 0)); P = lambda s_, t_: (o[0] + u[0] * (i + s_) / n + v[0] * (j + t_) / n, o[1] + u[1] * (i + s_) / n + v[1] * (j + t_) / n)
+                poly(c, h, P(g, g), P(1 - g, g), P(1 - g, 1 - g), P(g, 1 - g)); poly(c, 0xFFFFFF, P(g, g), P(1 - g, g), P(1 - g, g + .12), P(g, g + .12), a=.28)
+icon('cube_part', lambda c: iso(c, 64, 64, 54, lambda f, i, j: (0xFF8A1E, 0x1F62D8, 0xF4F4F4)[f]))
+def core(c):
+    for k in range(6): dot(c, 64, 64, 62 - k * 7, 0x3FA8FF, .10)
+    rays(c, 64, 64, 20, 62, 10, 0x9ADCFF, .06, .8); iso(c, 64, 64, 40, lambda f, i, j: STK[(f * 7 + i * 5 + j * 3 + i * j) % 6], 3)
+    [line(c, 0xE8FAFF, 2.4, *q) for q in (((26, 40), (36, 48), (32, 56), (44, 62)), ((100, 84), (90, 78), (96, 70), (84, 66)), ((60, 14), (66, 24), (60, 30)))]
+icon('unstable_core', core)
+def thread(c):
+    grad(c, 40, 0, 88, 0, (0, 0x7A4A22), (.4, 0xC88A4A), (1, 0x5A3214)); rr(c, 34, 14, 60, 13, 4); c.fill(); rr(c, 34, 101, 60, 13, 4); c.fill(); grad(c, 42, 0, 86, 0, (0, 0x9A8AC0), (.4, 0xF4F0FF), (1, 0x7A6AA8)); rr(c, 42, 27, 44, 74, 3); c.fill()
+    [line(c, 0x6A5A98, 1.3, (42, 31 + i * 6.2), (86, 35 + i * 6.2), a=.7) for i in range(11)]; hx(c, 0xEDE6FF); c.set_line_width(3); c.new_path(); c.move_to(86, 92); c.curve_to(118, 88, 98, 58, 114, 46); c.curve_to(124, 36, 108, 28, 104, 38); c.stroke()
+icon('puppet_thread', thread)
+def blueprint(c):
+    c.save(); c.translate(64, 64); c.rotate(-.12); c.translate(-64, -64); rr(c, 14, 22, 100, 84, 3); grad(c, 14, 22, 114, 106, (0, 0x2E6EC8), (1, 0x16407E)); c.fill(); [line(c, 0x9AC8FF, .7, (14 + i * 10, 24), (14 + i * 10, 104), a=.35) for i in range(1, 10)]; [line(c, 0x9AC8FF, .7, (16, 22 + i * 10), (112, 22 + i * 10), a=.35) for i in range(1, 8)]
+    W_ = 0xF0F8FF; line(c, W_, 2.6, (26, 92), (26, 58), (40, 48), (40, 58), (54, 48), (54, 58), (68, 48), (68, 92), (26, 92)); line(c, W_, 2.2, (74, 92), (74, 36), (82, 36), (82, 92)); line(c, W_, 2, (40, 92), (40, 76), (54, 76), (54, 92))
+    a, b = 13, 7.5; X, Y = 97, 62; line(c, W_, 2, (X, Y - 15), (X + a, Y - b), (X + a, Y + b), (X, Y + 15), (X - a, Y + b), (X - a, Y - b), (X, Y - 15)); line(c, W_, 2, (X - a, Y - b), (X, Y), (X + a, Y - b)); line(c, W_, 2, (X, Y), (X, Y + 15)); c.restore()
+    grad(c, 0, 16, 0, 30, (0, 0xF4F8FF), (1, 0x7A9AC8)); c.save(); c.translate(64, 64); c.rotate(-.12); c.translate(-64, -64); rr(c, 10, 16, 108, 11, 5.5); c.fill(); c.restore()
+icon('blueprint', blueprint)
+def halfmask(c, x, y, k, face, ink, joy=True):
+    c.save(); c.translate(x, y); c.scale(k, k); c.new_path(); c.move_to(-24, -22); c.curve_to(-10, -28, 10, -28, 24, -22); c.curve_to(27, 6, 16, 26, 0, 32); c.curve_to(-16, 26, -27, 6, -24, -22); c.close_path(); hx(c, face); c.fill_preserve(); hx(c, ink, .5); c.set_line_width(1.4); c.stroke(); s_ = 1 if joy else -1
+    for d in (-1, 1): c.save(); c.translate(d * 11, -6); c.rotate(d * s_ * .25); c.scale(1, .55); dot(c, 0, 0, 7, ink); c.restore()
+    hx(c, ink); c.set_line_width(4); c.set_line_cap(1); c.new_path(); c.move_to(-12, 11 + 3 * (1 - s_)); c.curve_to(-5, 11 + 10 * s_ + 3 * (1 - s_), 5, 11 + 10 * s_ + 3 * (1 - s_), 12, 11 + 3 * (1 - s_)); c.stroke(); c.restore()
+def playbill(c):
+    c.save(); c.translate(64, 64); c.rotate(.10); c.translate(-64, -64); rr(c, 24, 8, 80, 112, 3); grad(c, 24, 8, 104, 120, (0, 0x7A1428), (1, 0x3E0812)); c.fill(); grad(c, 24, 8, 104, 120, *GOLD); c.set_line_width(2.4); rr(c, 29, 13, 70, 102, 2); c.stroke()
+    halfmask(c, 76, 62, .80, 0xB8A8E8, 0x1E1430, False); halfmask(c, 53, 54, .92, 0xFFF4DC, 0x2A1410); rays(c, 64, 26, 3, 10, 8, 0xFFE08A, .3); c.select_font_face('DejaVu Serif', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(11); hx(c, 0xFFE08A); c.move_to(35, 107); c.show_text('TONIGHT'); c.restore()
+icon('playbill', playbill)
+def stage_ticket(c):
+    c.save(); c.translate(64, 64); c.rotate(-.2); c.translate(-64, -64); c.new_path(); c.move_to(8, 34); c.line_to(120, 34); c.line_to(120, 54); c.arc_negative(120, 64, 8, -math.pi / 2, math.pi / 2); c.line_to(120, 94); c.line_to(8, 94); c.line_to(8, 72); c.arc_negative(8, 64, 8, math.pi / 2, -math.pi / 2); c.close_path(); grad(c, 8, 34, 120, 94, (0, 0xFFF0CC), (.5, 0xEBC88A), (1, 0xC8984E)); c.fill()
+    hx(c, 0x6A1020); c.set_line_width(1.8); rr(c, 22, 40, 84, 48, 3); c.stroke(); line(c, 0x6A1020, 1.4, (82, 42), (82, 86)); c.select_font_face('DejaVu Serif', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(13); c.move_to(27, 58); c.show_text('ADMIT'); c.move_to(34, 74); c.show_text('ONE'); halfmask(c, 94, 63, .42, 0x6A1020, 0xFFF0CC); c.restore()
+icon('stage_ticket', stage_ticket)
+def jokermask(c):
+    for d, h, h2 in ((-1, 0x2FA860, 0x166A38), (1, 0x8A34D0, 0x4A1480)):   # 뿔 둘
+        c.new_path(); c.move_to(64, 40); c.curve_to(64 + d * 14, 8, 64 + d * 48, 2, 64 + d * 54, 40); c.curve_to(64 + d * 44, 26, 64 + d * 32, 34, 64 + d * 34, 52); c.close_path(); grad(c, 64, 6, 64, 56, (0, h), (1, h2)); c.fill(); dot(c, 64 + d * 54, 45, 7, 0xE8B040); dot(c, 64 + d * 54 - 2, 43, 2.4, 0xFFF4C8)
+    c.new_path(); c.move_to(34, 46); c.curve_to(50, 38, 78, 38, 94, 46); c.curve_to(98, 78, 82, 108, 64, 122); c.curve_to(46, 108, 30, 78, 34, 46); c.close_path(); c.save(); c.clip(); grad(c, 34, 40, 94, 120, (0, 0xFFFFFF), (1, 0xCFC4E0)); c.paint(); poly(c, 0x35D070, (64, 36), (100, 36), (100, 126), (64, 126), a=.30); c.restore()
+    grad(c, 34, 36, 94, 52, *GOLD); c.set_line_width(6); c.new_path(); c.move_to(33, 48); c.curve_to(50, 39, 78, 39, 95, 48); c.stroke()
+    for d in (-1, 1): X = 64 + d * 14; poly(c, 0x1A1024, (X - d * 9, 70), (X, 60), (X + d * 11, 62), (X + d * 3, 74)); poly(c, 0x8A34D0 if d < 0 else 0x1F8A48, (X, 78), (X + 3.4, 88), (X, 100), (X - 3.4, 88)); dot(c, X + d * 1.5, 67.5, 2.2, 0xFFE27A)
+    dot(c, 64, 82, 5.4, 0xD8202E); dot(c, 62.4, 80.4, 1.7, 0xFFB0B0); hx(c, 0xB01624); c.set_line_width(4.4); c.set_line_cap(1); c.new_path(); c.move_to(43, 90); c.curve_to(50, 108, 78, 108, 85, 90); c.stroke(); [line(c, 0xFFFFFF, 1.4, (64 + i * 7, 101 - abs(i) * 1.6), (64 + i * 7, 105 - abs(i) * 1.6)) for i in range(-2, 3)]
+icon('joker_mask', jokermask)
+def shard(name, tint, *cut):
+    def d(c):
+        X = sum(p_[0] for p_ in cut) / len(cut); Y = sum(p_[1] for p_ in cut) / len(cut)
+        c.translate(64 - X, 64 - Y); c.translate(X, Y); c.scale(1.28, 1.28); c.translate(-X, -Y); c.save(); c.new_path(); [c.line_to(*q) for q in cut]; c.close_path(); c.clip(); jokermask(c); c.restore()
+        line(c, tint, 2.6, *[q for q in cut if 24 < q[0] < 104 and 30 < q[1] < 120], a=.9)
+    icon(name, d)
+shard('dealer_shard', 0xFF6A6A, (0, 0), (64, 0), (64, 40), (58, 52), (68, 62), (60, 74), (44, 70), (36, 80), (0, 78)); shard('cube_shard', 0x6FC8FF, (128, 0), (64, 0), (64, 40), (58, 52), (68, 62), (60, 74), (76, 82), (86, 76), (98, 84), (128, 80)); shard('puppet_shard', 0xC89AFF, (0, 78), (36, 80), (44, 70), (60, 74), (76, 82), (86, 76), (98, 84), (128, 80), (128, 128), (0, 128))
+icon('sticker_lacquer', can((0xFFB060, 0xE8701A, 0xFFD8A0, 0x8A3A08), (0x9ADCFF, 0x1F62D8), 0xFF8A2A)); icon('curtain_lacquer', can((0x6A54B8, 0x2E2060, 0x9A84E0, 0x140C30), (0xFFE08A, 0xB07A20), 0x6A54B8)); icon('joker_lacquer', can((0x5AF090, 0x1F9A50, 0xB0FFD0, 0x0C4A24), (0xD8A0FF, 0x7A20C8), 0x35D070))
+def s_golem(c): [line(c, 0x9ADCFF, 2.2, (x, 18), (x + 6, 18 + h), a=.8) for x, h in ((40, 16), (52, 12), (78, 14), (88, 20))]; iso(c, 64, 58, 27, lambda f, i, j: STK[(f * 7 + i * 5 + j * 3 + i * j) % 6], 3); iso(c, 42, 88, 10, lambda f, i, j: STK[f]); iso(c, 86, 90, 11, lambda f, i, j: STK[f + 3])
+def s_puppet(c):
+    line(c, 0xC88A4A, 5, (44, 22), (84, 22)); line(c, 0xC88A4A, 5, (64, 15), (64, 30)); [line(c, 0xEDE6FF, 1.4, (46 + i * 12, 23), (x, y)) for i, (x, y) in enumerate(((40, 60), (58, 46), (70, 46), (88, 56)))]; dot(c, 64, 50, 9, 0xD89A5A); poly(c, 0xB81624, (54, 45), (74, 45), (64, 30)); dot(c, 60.5, 50, 1.6, 0x1A1024); dot(c, 67.5, 50, 1.6, 0x1A1024); poly(c, 0xB81624, (56, 60), (72, 60), (77, 80), (51, 80))
+    for q in (((56, 62), (44, 68), (40, 60)), ((72, 62), (82, 66), (88, 56)), ((58, 80), (54, 90), (58, 98)), ((70, 80), (76, 89), (72, 98))): line(c, 0xD89A5A, 4.4, *q)
+def s_joker(c): rays(c, 64, 58, 18, 40, 12, 0xC84CFF, .12, .7); c.save(); c.translate(64, 60); c.scale(.62, .62); c.translate(-64, -64); jokermask(c); c.restore()
+for n, f, col in (('golem', s_golem, 0x0A2A4A), ('puppet', s_puppet, 0x2A1650), ('joker', s_joker, 0x0E3A20)): icon('boss_card_' + n, lambda c, f=f, col=col: (frame(c, ((0, 0x141218), (.5, col), (1, 0x0C0B0F)), GOLD), f(c), plate(c, 'BOSS', GOLD)))
 # ---- 트릭 도구 ----------------------------------------------------------------
 def mark_card(c):
     c.save(); c.translate(64, 64); c.rotate(.42); c.translate(-64, -64); [(hx(c, 0xB070FF, .10), rr(c, 30 - i * 3, 14 - i * 3, 68 + i * 6, 100 + i * 6, 10 + i * 2), c.fill()) for i in range(1, 5)]

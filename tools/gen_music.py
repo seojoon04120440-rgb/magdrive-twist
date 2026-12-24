@@ -142,6 +142,68 @@ def song(part):
             for beat, g in (((0, 1.), (2.5, .8)) if bar % 2 == 0 else ((1.5, .9), (3.5, .7))): chord(b, bar, beat, i, .13, .15 * g)
             if bar % 8 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.6, 1.2), .22, -.4, .25)
         return b.master(-15.5)
+    if part == 'golem':   # 폐공장: 기계처럼 딱딱 끊는 저음과 망치질. 스윙 없이 똑바로
+        b = Band(126, 32, .5); RIFF = (0, 0, 12, 0, 3, 0, 5, 6)
+        for bar in range(32):
+            i = bar % 16; root = CH[i][1]; root = root - 12 if root > 43 else root
+            for k in range(8): b.add(bar, k * .5, cello('Sforzando', root + RIFF[k], b.q * .34, 1 + k % 2, .05), .46 * (1.25 if k % 4 == 0 else .85), -.15 + .1 * (k % 2), .12)
+            for beat in (0, 1, 2, 3): b.add(bar, beat, drum('karoryfer_drums/kick_big.ogg', 0, .3, .2), .62, 0, .08)
+            for beat in (1, 3): b.add(bar, beat, drum('karoryfer_drums/snare.ogg', -2, .3, .2), .42, -.1, .28)
+            for k in range(16): b.add(bar, k * .25, drum('karoryfer_drums/hat_tight.ogg', (0, 5, 3, 7)[k % 4], .07, .04), (.50, .20, .34, .20)[k % 4], .45 if k % 2 else -.45, .08)   # 톱니가 맞물리는 소리
+            for beat in ((.75, 2.75) if bar % 2 else (1.5, 3.25)): b.add(bar, beat, drum('karoryfer_drums/ride.ogg', 7, .16, .2), .42, -.5, .4)
+            if bar >= 4: tune(b, bar, i, .42, 0, 'Sustain', .15)
+            if bar >= 16: tune(b, bar, i, .24, 12, 'Sustain', -.35)
+            for beat, g in (((0, 1.), (2.5, .8)) if bar % 2 == 0 else ((0, .8), (1.5, .9), (3, .9))): horns(b, bar, beat, i, .16, .22 * g); chord(b, bar, beat, i, .13, .17 * g)
+            if bar % 4 == 3: [b.add(bar, 3 + k * .25, drum('karoryfer_drums/tom_lo.ogg', -3 + k, .2, .15), .34, .3 - .2 * k, .2) for k in range(4)]
+            if bar % 8 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', -1, 1.8, 1.4), .28, -.4, .3)
+        return b.master(-15.5)
+    if part == 'puppet':   # 버려진 극장: 태엽 상자 같은 왈츠. 3박자라 4박 마디 48개 = 왈츠 64마디
+        b = Band(168, 48, .5); P = [(0, 'Dm'), (0, 'Dm'), (5, 'Gm'), (7, 'A7'), (0, 'Dm'), (8, 'Bb'), (2, 'Em'), (7, 'A7')]; TRI = {'Dm': (62, 65, 69), 'Gm': (62, 67, 70), 'A7': (61, 64, 67), 'Bb': (62, 65, 70), 'Em': (64, 67, 70)}
+        W1 = [[(0, 2, 69), (2, 1, 68)], [(0, 1, 69), (1, 1, 74), (2, 1, 77)], [(0, 2, 74), (2, 1, 70)], [(0, 3, 73)], [(0, 1, 74), (1, 1, 69), (2, 1, 65)], [(0, 2, 70), (2, 1, 74)], [(0, 1, 76), (1, 1, 74), (2, 1, 70)], [(0, 2, 69), (2, 1, 61)]]
+        W2 = [[(0, 1, 62), (1, 1, 65), (2, 1, 69)], [(0, 2, 74), (2, .5, 73), (2.5, .5, 74)], [(0, 1, 79), (1, 1, 77), (2, 1, 74)], [(0, 2, 76), (2, 1, 73)], [(0, 1.5, 77), (1.5, .5, 76), (2, 1, 74)], [(0, 1, 74), (1, 1, 70), (2, 1, 65)], [(0, 1, 67), (1, 1, 70), (2, 1, 76)], [(0, 1, 74), (1, 1, 73), (2, 1, 69)]]
+        for w in range(64):
+            at = w * 3; deg, name = P[w % 8]; root = 38 + deg; root = root if root < 44 else root - 12; loud = 1. if w >= 8 else .7; line = (W1 if w // 8 % 2 == 0 else W2)[w % 8]
+            b.add(0, at, cello('Pluck', root, b.q * .9, 1 + w % 2, .1), .75 * loud, -.05, .12); b.add(0, at, drum('karoryfer_drums/kick.ogg', 0, .3, .2), .42 * loud, 0, .1)
+            for k in (1, 2):
+                for q, m in enumerate(TRI[name]): b.add(0, at + k, cello('Pluck', m - 0, b.q * .4, 1 + (w + q) % 2, .05), .22 * loud, -.5 + .3 * q, .22)
+                b.add(0, at + k, drum('karoryfer_drums/hat_tight.ogg', 2, .08, .05), .36 * loud, .35, .12)
+            for beat, d, m in line:
+                b.add(0, at + beat, cello('Pluck', m + 12, d * b.q * .8, 1, .12), .34, .35, .5)   # 태엽 상자
+                if w >= 16:
+                    x = cello('Sustain', m, d * b.q * .95, 1, .1, .03); b.add(0, at + beat, x, .40, .1, .34)
+                if w >= 32: b.add(0, at + beat, sax(m, d * b.q * .8) if 60 <= m <= 72 else cello('Sustain', m - 12, d * b.q * .95, 1, .1, .03), .20, -.35, .34)
+            if w >= 32:
+                b.add(0, at, drum('karoryfer_drums/kick_big.ogg', 0, .3, .25), .40, 0, .1); [b.add(0, at + k, drum('karoryfer_drums/snare_small.ogg', 0, .12, .1), .22, -.1, .2) for k in (1, 2)]
+                for k in range(6): b.add(0, at + k * .5, cello('Sforzando', TRI[name][(0, 1, 2, 1, 2, 1)[k]] - 12, b.q * .3, 1 + k % 2, .05), .16, -.4, .2)
+            if w % 16 == 0: b.add(0, at, drum('karoryfer_drums/crash.ogg', 0, 1.6, 1.3), .20 if w < 32 else .28, -.4, .3)
+            if w % 8 == 7: [b.add(0, at + k * .5, drum('karoryfer_drums/tom_hi.ogg', 4 - k, .2, .15), .16 + .03 * k, .3 - .12 * k, .25) for k in range(6)]
+        return b.master(-16.)
+    if part in ('joker', 'encore'):   # 조커: 비틀거리며 뛰는 서커스 행진. 앙코르는 한 음 높이, 더 빠르고 전부 함께
+        hot = part == 'encore'; b = Band(188 if hot else 164, 32, .5); up = 2 if hot else 0
+        J = [('Dm', 38), ('A7', 45), ('Dm', 38), ('Bb', 46), ('Gm', 43), ('Dm', 38), ('Em7b5', 40), ('A7', 45), ('F', 41), ('C7', 36), ('F', 41), ('Bb', 46), ('Gm', 43), ('Dm', 38), ('A7', 45), ('Dm', 38)]
+        TR = {'Dm': (62, 65, 69), 'A7': (61, 64, 67), 'Bb': (62, 65, 70), 'Gm': (62, 67, 70), 'Em7b5': (64, 67, 70), 'F': (60, 65, 69), 'C7': (60, 64, 70)}
+        T = [[(0, .5, 74), (.5, .5, 73), (1, .5, 74), (1.5, .5, 69), (2, 1, 65), (3, .5, 66), (3.5, .5, 67)], [(0, .5, 69), (.5, .5, 68), (1, .5, 69), (1.5, .5, 73), (2, 1.5, 76), (3.5, .5, 75)], [(0, .5, 74), (.5, .5, 77), (1, .5, 76), (1.5, .5, 74), (2, 1, 69), (3, 1, 62)], [(0, 1, 70), (1, .5, 69), (1.5, .5, 68), (2, 1.5, 65), (3.5, .5, 66)],
+             [(0, .5, 67), (.5, .5, 66), (1, .5, 67), (1.5, .5, 70), (2, 1, 74), (3, 1, 70)], [(0, .5, 69), (.5, .5, 70), (1, .5, 69), (1.5, .5, 65), (2, 2, 62)], [(0, .5, 64), (.5, .5, 67), (1, .5, 70), (1.5, .5, 74), (2, .5, 76), (2.5, .5, 74), (3, .5, 70), (3.5, .5, 67)], [(0, 1, 69), (1, 1, 73), (2, 1, 69), (3, .5, 70), (3.5, .5, 71)],
+             [(0, 1.5, 72), (1.5, .5, 69), (2, 1, 65), (3, 1, 69)], [(0, 1.5, 70), (1.5, .5, 67), (2, 1, 64), (3, 1, 67)], [(0, .5, 69), (.5, .5, 70), (1, .5, 71), (1.5, .5, 72), (2, 1, 77), (3, 1, 72)], [(0, 1.5, 74), (1.5, .5, 70), (2, 2, 65)],
+             [(0, .5, 67), (.5, .5, 70), (1, .5, 74), (1.5, .5, 70), (2, 1, 79), (3, 1, 74)], [(0, .5, 77), (.5, .5, 76), (1, .5, 74), (1.5, .5, 69), (2, 1, 65), (3, 1, 69)], [(0, .5, 73), (.5, .5, 72), (1, .5, 71), (1.5, .5, 70), (2, .5, 69), (2.5, .5, 68), (3, .5, 67), (3.5, .5, 64)], [(0, 1, 62), (1, 1, 69), (2, 1, 74), (3, .5, 0), (3.5, .5, 0)]]
+        for bar in range(32):
+            i = bar % 16; name, root = J[i]; root = root - 12 if root > 43 else root; root += up
+            for beat, m in ((0, root), (2, root + 7 if root < 38 else root - 5)): b.add(bar, beat, cello('Pluck', m, b.q * .8, 1 + bar % 2, .07), .8, -.05, .1); b.add(bar, beat, cello('Sforzando', m, b.q * .4, 1, .06), .30, -.05, .12); b.add(bar, beat, drum('karoryfer_drums/kick_big.ogg' if hot else 'karoryfer_drums/kick.ogg', 0, .3, .2), .55, 0, .06)
+            for beat in (1, 3):   # 쿵짝
+                for q, m in enumerate(TR[name]): b.add(bar, beat, sax(m + up, .10), .20, .5 - .3 * q, .3); b.add(bar, beat, cello('Sforzando', m + up - 12, .12, 1 + q % 2, .05), .15, -.5 + .3 * q, .2)
+                b.add(bar, beat, drum('karoryfer_drums/snare.ogg', 0, .18, .12), .34 if hot else .26, -.1, .18); b.add(bar, beat, drum('karoryfer_drums/hat_tight.ogg', 0, .1, .05), .5, .35, .08)
+            if hot or bar >= 16:
+                for k in range(8): b.add(bar, k * .5, drum('karoryfer_drums/snare_small.ogg', 1, .08, .06), .20 if k % 2 else .28, .2, .12)
+            if hot:
+                for k in range(8): b.add(bar, k * .5, cello('Sforzando', TR[name][(0, 1, 2, 1, 2, 1, 0, 1)[k]] + up - 12, b.q * .32, 1 + k % 2, .05), .20, -.4, .15)
+            for beat, d, m in T[i]:
+                if not m: b.add(bar, beat, drum('karoryfer_drums/crash.ogg', 4, .14, .06), .22, -.3, .1); continue
+                b.add(bar, beat, cello('Sustain' if d > .6 else 'Sforzando', m + up, d * b.q * .9, 1, .07, .02), .44, .12, .28)
+                if hot or bar >= 16: b.add(bar, beat, cello('Pluck', m + up + 12, d * b.q * .7, 1, .08), .30, .4, .4)
+                if hot: b.add(bar, beat, cello('Sustain' if d > .6 else 'Sforzando', m + up - 12, d * b.q * .9, 1, .07, .02), .26, -.35, .28)
+            if bar % 8 == 0: b.add(bar, 0, drum('karoryfer_drums/crash.ogg', 0, 1.6, 1.2), .28, -.4, .25)
+            if bar % 8 == 7: [b.add(bar, k * .5, drum('karoryfer_drums/' + ('tom_hi', 'tom_hi', 'snare', 'tom_lo', 'tom_lo', 'snare')[k - 2] + '.ogg', 0, .2, .15), .28, .3 - .1 * k, .2) for k in range(2, 8)]
+        return b.master(-15.)
     b = Band(178, 48, .59)   # 올인: 쉬지 않는 첼로 연타 위로 선율이 옥타브로 울린다
     for bar in range(48):
         i = bar % 16; walk(b, bar, i, .90, 1); root = CH[i][1]
@@ -161,7 +223,7 @@ def song(part):
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     import sys
-    for part in ([int(a) if a.isdigit() else a for a in sys.argv[1:]] or (1, 2, 3, 4, 'vault', 'train')):
+    for part in ([int(a) if a.isdigit() else a for a in sys.argv[1:]] or (1, 2, 3, 4, 'vault', 'train', 'golem', 'puppet', 'joker', 'encore')):
         rng = np.random.default_rng(7); x = song(part)
         with tempfile.NamedTemporaryFile(suffix='.wav') as w:
             wavfile.write(w.name, SR, (np.clip(x, -1, 1) * 32767).astype(np.int16)); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w.name, '-c:a', 'libvorbis', '-q:a', '4', str(OUT / (f'music_dealer_{part}.ogg' if isinstance(part, int) else f'music_{part}.ogg'))], check=True)

@@ -111,7 +111,11 @@ public final class Dungeons {
 			player.fallDistance = 0;
 			player.teleport(world, in.x, in.y, in.z, 0f, 0f);
 		}
-		world.playSound(null, in.x, in.y, in.z, kind == Run.Kind.VIP ? CasinoSounds.LIFT : CasinoSounds.TRAIN_WHISTLE, SoundCategory.AMBIENT, 1.3f, 1f);
+		world.playSound(null, in.x, in.y, in.z, switch (kind) {
+			case VIP -> CasinoSounds.LIFT;
+			case TRAIN -> CasinoSounds.TRAIN_WHISTLE;
+			case JOKER -> CasinoSounds.JOKER_LAUGH;
+		}, SoundCategory.AMBIENT, 1.3f, 1f);
 		return run;
 	}
 
@@ -122,7 +126,7 @@ public final class Dungeons {
 			return null;
 		}
 		List<ServerPlayerEntity> party = leader.getServerWorld().getEntitiesByClass(ServerPlayerEntity.class, leader.getBoundingBox().expand(7), p -> p.isAlive() && !p.isSpectator());
-		return start(kind, party, world, new BlockPos(0, HEIGHT, kind == Run.Kind.VIP ? 0 : 4096));
+		return start(kind, party, world, new BlockPos(0, HEIGHT, kind.ordinal() * 4096));
 	}
 
 	/** 들어오기 전의 자리로 돌려보낸다. */

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:unstable_core"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.cube_golem"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.cube_golem.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "trick_casino:cube_golem"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "trick_casino:find_factory"
+}

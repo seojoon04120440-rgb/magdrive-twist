@@ -51,7 +51,7 @@ public final class CasinoRenderers {
 	}
 
 	/** 몸 방향, 걸음, 맞은 색을 준비해 주는 공통 부분. 모델은 z- 를 보고 선다. */
-	private abstract static class MobRenderer<T extends CasinoMob> extends EntityRenderer<T> {
+	abstract static class MobRenderer<T extends CasinoMob> extends EntityRenderer<T> {
 		MobRenderer(EntityRendererFactory.Context context, float shadow) {
 			super(context);
 			shadowRadius = shadow;

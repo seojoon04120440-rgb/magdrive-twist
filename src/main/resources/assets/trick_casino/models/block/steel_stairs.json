@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "trick_casino:block/steel_plate",
+    "top": "trick_casino:block/steel_plate",
+    "side": "trick_casino:block/steel_plate"
+  }
+}

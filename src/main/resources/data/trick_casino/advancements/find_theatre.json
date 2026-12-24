@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "item": "trick_casino:playbill"
+    },
+    "title": {
+      "translate": "advancement.trick_casino.find_theatre"
+    },
+    "description": {
+      "translate": "advancement.trick_casino.find_theatre.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "trick_casino:theatre"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "trick_casino:find_casino"
+}

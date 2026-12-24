@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "trick_casino:puppet_thread"
+    },
+    {
+      "item": "trick_casino:puppet_thread"
+    },
+    {
+      "item": "trick_casino:puppet_thread"
+    },
+    {
+      "item": "trick_casino:puppet_thread"
+    }
+  ],
+  "result": {
+    "item": "trick_casino:stage_ticket",
+    "count": 1
+  }
+}

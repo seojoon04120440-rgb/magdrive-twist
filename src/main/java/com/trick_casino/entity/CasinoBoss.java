@@ -330,6 +330,28 @@ public abstract class CasinoBoss extends CasinoMob implements Finishable {
 		return getWorld().isSpaceEmpty(this, getBoundingBox().offset(at.subtract(getPos())).contract(0.05)) && !getWorld().getBlockState(BlockPos.ofFloored(at).down()).getCollisionShape(getWorld(), BlockPos.ofFloored(at).down()).isEmpty();
 	}
 
+	/** 둘레의 사람을 끌어당긴다. 달리면 겨우 벗어날 만큼. */
+	protected void drag(ServerWorld world, double range, double strength) {
+		for (PlayerEntity player : world.getEntitiesByClass(PlayerEntity.class, getBoundingBox().expand(range), p -> p.isAlive() && !p.isSpectator() && !p.isCreative())) {
+			Vec3d pull = getPos().subtract(player.getPos()).multiply(1, 0, 1);
+			double far = pull.length();
+			if (far > 1.5) {
+				Vec3d v = pull.normalize().multiply(strength * (1 + 0.6 * Math.max(0, 1 - far / range)));
+				player.addVelocity(v.x, 0, v.z);
+				player.velocityModified = true;
+			}
+		}
+	}
+
+	/** 보스마다 같은 몫: 장비 둘, 타로, 저주받은 것도 가끔. */
+	protected void treasure(int tier, float bonus) {
+		dropStack((random.nextBoolean() ? com.trick_casino.registry.CasinoItems.GLOVES : com.trick_casino.registry.CasinoItems.BAND).rolled(random.nextInt(100) < 50 + tier * 12 ? com.trick_casino.gear.GearRarity.LEGENDARY : com.trick_casino.gear.GearRarity.EPIC, random));
+		dropGear(bonus + tier * 0.1f);
+		if (random.nextInt(100) < 50 + tier * 8) {
+			dropTarot();
+		}
+	}
+
 	/** 부하를 부른다. */
 	protected void call(ServerWorld world, LivingEntity target, CasinoMob helper, Vec3d at) {
 		helper.refreshPositionAndAngles(at.x, at.y, at.z, getYaw(), 0);

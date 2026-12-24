@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trick_casino:dealer_shard"
+    },
+    {
+      "item": "trick_casino:cube_shard"
+    },
+    {
+      "item": "trick_casino:puppet_shard"
+    }
+  ],
+  "result": {
+    "item": "trick_casino:joker_mask",
+    "count": 1
+  }
+}
