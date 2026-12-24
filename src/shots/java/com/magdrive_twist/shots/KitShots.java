@@ -105,7 +105,7 @@ final class KitShots {
 			r.record(80, "22_decoy");
 		});
 		r.at(1430, c -> {
-			command(c, "kill @e[type=husk]");
+			command(c, "tp @e[type=husk] 0 -400 0");
 			go(c, 0.5, -60, -3.5, 0, 8);
 			c.options.setPerspective(Perspective.THIRD_PERSON_BACK);
 		});
@@ -140,7 +140,7 @@ final class KitShots {
 		for (int i = 0; i < 6; i++) {
 			int n = i, at = 1615 + i * 110;
 			r.at(at, c -> {
-				command(c, "kill @e[type=husk]");
+				command(c, "tp @e[type=husk] 0 -400 0");
 				command(c, "item replace entity @s weapon.mainhand with " + WEAPONS[n]);
 				go(c, 0.5, -60, 0.5, 0, 12);
 				husks(c, 6, 5);

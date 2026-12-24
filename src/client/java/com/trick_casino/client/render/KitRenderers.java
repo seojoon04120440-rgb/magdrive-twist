@@ -101,6 +101,9 @@ public final class KitRenderers {
 
 		@Override
 		public void render(DecoyEntity decoy, float yaw, float delta, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+			if (dispatcher.camera.getPos().squaredDistanceTo(decoy.getEyePos()) < 1.1) {
+				return; // 막 생겨난 순간에는 내 눈과 겹친다
+			}
 			PlayerListEntry entry = entry(decoy);
 			model = entry != null && "slim".equals(entry.getModel()) ? slim : wide;
 			model.rightArmPose = net.minecraft.client.render.entity.model.BipedEntityModel.ArmPose.ITEM;

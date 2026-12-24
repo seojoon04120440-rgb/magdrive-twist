@@ -69,6 +69,7 @@ public class KitGameTest implements FabricGameTest {
 		HuskEntity husk = new HuskEntity(EntityType.HUSK, context.getWorld());
 		Vec3d at = context.getAbsolute(new Vec3d(x, 1, z));
 		husk.refreshPositionAndAngles(at.x, at.y, at.z, 180, 0);
+		husk.setBodyYaw(180);
 		husk.setAiDisabled(!brain);
 		husk.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(400);
 		husk.setHealth(400);

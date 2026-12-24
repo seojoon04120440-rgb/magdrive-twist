@@ -260,8 +260,8 @@ public final class KitFx {
 		CARDS.reset();
 		for (int i = 0; i < 9; i++) {
 			float a = (float) Math.PI * 2 * i / 9 + t * .13f;
-			CARDS.card(new Matrix4f().rotateY(a).translate(0, .85f - (1 - in) * .9f, 2.0f).rotateY(.16f * (float) Math.sin(t * .2f + i)).rotateX(-.06f).scale(.92f * k), i * 5, 1, 0, false, 1f);
-			CARDS.card(new Matrix4f().rotateY(-a * .8f + .35f).translate(0, 2.25f + (1 - in) * .8f, 1.45f).rotateX(-.72f).scale(.78f * k), i * 5 + 3, 1, 0, false, 1f);
+			CARDS.card(new Matrix4f().rotateY(a).translate(0, .42f - (1 - in) * .9f, 2.15f).rotateY(.16f * (float) Math.sin(t * .2f + i)).rotateX(-.06f).scale(.86f * k), i * 5, 1, 0, false, 1f);
+			CARDS.card(new Matrix4f().rotateY(-a * .8f + .35f).translate(0, 2.85f + (1 - in) * .8f, 1.6f).rotateX(-.85f).scale(.66f * k), i * 5 + 3, 1, 0, false, 1f);
 		}
 		DeckDrawer.flush(painter, m, CARDS, 1, false, .55f);
 	}

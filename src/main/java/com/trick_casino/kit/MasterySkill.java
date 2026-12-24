@@ -92,7 +92,7 @@ public final class MasterySkill {
 			case CHIP -> {
 				// 칩 기둥: 앞으로 줄지어 솟으며 적을 띄운다. 자라면 끝에 거대한 칩이 덮친다
 				for (int i = 0; i < 5; i++) {
-					Marks.place(player, Mark.circle(Mark.Look.TOWER, BossCardItem.floor(player, here.add(dir.multiply(2.4 + i * 2.3))), 1.7f, 6 + i * 4).byPlayer(), 10, 0.1f);
+					Marks.place(player, Mark.circle(Mark.Look.TOWER, BossCardItem.floor(player, here.add(dir.multiply(3.4 + i * 2.2))), 1.7f, 6 + i * 4).byPlayer(), 10, 0.1f);
 				}
 				if (grown) {
 					Marks.place(player, Mark.circle(Mark.Look.CHIP, BossCardItem.floor(player, here.add(dir.multiply(8))), 4.2f, 38).byPlayer(), 16, 0.7f);

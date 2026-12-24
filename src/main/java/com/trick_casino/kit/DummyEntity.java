@@ -135,6 +135,10 @@ public class DummyEntity extends LivingEntity {
 		lastSpin = spin;
 		spin += whirl;
 		whirl *= 0.94f;
+		if (whirl < 0.12f) {
+			// 다 돌면 다시 앞을 본다
+			spin += (float) (Math.ceil((spin - 0.4) / (Math.PI * 2)) * Math.PI * 2 - spin) * 0.10f;
+		}
 		lastFlash = flash;
 		flash *= 0.80f;
 	}
