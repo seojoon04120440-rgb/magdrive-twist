@@ -70,7 +70,7 @@ final class CasinoShots {
 
 	static void write(ShotRunner r) {
 		r.at(20, c -> {
-			for (String s : new String[] {"advancement grant @s everything", "recipe give @s *", "time set 5000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true", "forceload add 90 90 160 190"}) {
+			for (String s : new String[] {"time set 5000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "advancement grant @s everything", "recipe give @s *", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true", "forceload add 90 90 160 190"}) {
 				command(c, s);
 			}
 			go(c, 0.5, -60, 0.5, 0, 6);

@@ -144,10 +144,10 @@ public final class FinisherFx {
 		}
 		float t = run.time(), k = Math.min(1, t / run.plan.total), in = ease(t / 9f) * Math.min(1, Math.max(0, (run.plan.total - t) / 6f));
 		Vec3d f = Vec3d.fromPolar(0, run.yaw), mid = run.at.subtract(f.multiply(1.25)).add(0, 1.35, 0);
-		float push = Math.max(0, 1 - Math.abs(t - run.plan.last + 1) / 5f), far = 6.0f + 0.7f * k - 0.9f * push;
+		float push = Math.max(0, 1 - Math.abs(t - run.plan.last + 1) / 5f), far = (run.plan == FinishPlan.CUBE ? 6.2f : 5.3f) + 0.7f * k - 0.9f * push;
 		Vec3d best = null;
 		for (int side : run.side == 0 ? new int[] {1, -1} : new int[] {run.side}) {
-			Vec3d dir = f.multiply(-1).rotateY((float) Math.toRadians(side * (46 + 42 * k))), to = mid.add(dir.multiply(far)).add(0, 0.75 + 0.5 * k, 0);
+			Vec3d dir = f.multiply(-1).rotateY((float) Math.toRadians(side * (run.plan == FinishPlan.PEN ? 30 + 14 * k : 46 + 42 * k))), to = mid.add(dir.multiply(far)).add(0, 0.75 + 0.5 * k, 0);
 			var hit = focused.getWorld().raycast(new net.minecraft.world.RaycastContext(mid, to, net.minecraft.world.RaycastContext.ShapeType.VISUAL, net.minecraft.world.RaycastContext.FluidHandling.NONE, focused));
 			Vec3d at = hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? to : hit.getPos().subtract(to.subtract(mid).normalize().multiply(0.35));
 			if (best == null || at.distanceTo(mid) > best.distanceTo(mid) + 0.5) {

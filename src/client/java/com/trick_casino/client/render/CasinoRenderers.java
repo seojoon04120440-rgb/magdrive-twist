@@ -59,7 +59,7 @@ public final class CasinoRenderers {
 				float pace = Math.min(1f, mob.limbAnimator.getSpeed(delta)), walk = mob.limbAnimator.getPos(delta) * 0.75f;
 				Matrix4f m = new Matrix4f(matrices.peek().getPositionMatrix()).rotateY((float) Math.toRadians(180 - body));
 				boolean fine = mob.squaredDistanceTo(dispatcher.camera.getPos()) < 100;
-				draw(mob, new GamePainter(consumers, light, OverlayTexture.packUv(0, OverlayTexture.getV(mob.hurtTime > 0 && mob.deathTime == 0)), null), m, walk, pace, look, nod, delta, fine);
+				draw(mob, new GamePainter(consumers, light, OverlayTexture.packUv(0, OverlayTexture.getV(mob.hurtTime > (com.trick_casino.finish.FinishPlan.held(mob.action(), mob instanceof JackpotMimicEntity) ? 7 : 0) && mob.deathTime == 0)), null), m, walk, pace, look, nod, delta, fine);
 			}
 			super.render(mob, yaw, delta, matrices, consumers, light);
 		}
