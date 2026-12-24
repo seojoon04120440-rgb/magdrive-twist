@@ -68,6 +68,21 @@ final class CasinoShots {
 		});
 	}
 
+	/** 탐험의 다음 방으로. */
+	private static void step(MinecraftClient c, int side, float yaw) {
+		server(c, () -> {
+			var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
+			if (run.open()) {
+				Vec3d next = run.threshold(run.stage(), side);
+				serverPlayer(c).networkHandler.requestTeleport(next.x, next.y, next.z, yaw, 4);
+			}
+		});
+	}
+
+	private static void rush(MinecraftClient c) {
+		server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).rush());
+	}
+
 	static void write(ShotRunner r) {
 		r.at(20, c -> {
 			for (String s : new String[] {"time set 5000", "gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "gamerule announceAdvancements false", "advancement grant @s everything", "recipe give @s *", "difficulty normal", "effect give @s minecraft:resistance infinite 4 true", "effect give @s minecraft:saturation infinite 0 true", "forceload add 90 90 160 190"}) {
@@ -84,26 +99,18 @@ final class CasinoShots {
 		});
 		r.at(100, c -> shot(c, "00_lobby"));
 		for (int i = 0; i < 6; i++) {
-			int n = i, at = 110 + i * 66;
-			r.at(at, c -> server(c, () -> {
-				var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
-				Vec3d next = run.threshold(run.stage(), n % 2);
-				serverPlayer(c).networkHandler.requestTeleport(next.x, next.y, next.z, n % 2 == 0 ? -12 : 12, 4);
-			}));
+			int n = i, at = 110 + i * 70;
+			r.at(at, c -> step(c, n % 2, n % 2 == 0 ? -12 : 12));
 			if (n < 5) {
-				r.at(at + 34, c -> shot(c, String.format("1%d_room", n)));
-				r.at(at + 36, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).foes().forEach(net.minecraft.entity.LivingEntity::kill)));
-				for (int k = 40; k <= 58; k += 6) {
-					r.at(at + k, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).foes().forEach(net.minecraft.entity.LivingEntity::kill)));
-				}
+				r.at(at + 36, c -> shot(c, String.format("1%d_room", n)));
+				r.at(at + 38, CasinoShots::rush);
 			}
 		}
-		// 위험한 방은 물결이 둘이라 조금 더 기다린다
-		r.at(455, c -> r.record(70, "20_keeper"));
+		r.at(485, c -> r.record(64, "20_keeper"));
 		int[] vault = {6, 7, 8, 9, 10, 11, 3};
 		for (int i = 0; i < vault.length; i++) {
 			int n = i;
-			r.at(530 + i * 100, c -> {
+			r.at(560 + i * 100, c -> {
 				server(c, () -> {
 					var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
 					run.foes().forEach(foe -> {
@@ -116,49 +123,43 @@ final class CasinoShots {
 				r.record(94, "21_vault_" + n);
 			});
 		}
-		r.at(1240, c -> server(c, () -> {
+		r.at(1270, c -> server(c, () -> {
 			var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
 			run.foes().forEach(net.minecraft.entity.LivingEntity::kill);
 		}));
-		r.at(1330, c -> shot(c, "30_reward"));
-		r.at(1340, c -> {
+		r.at(1372, c -> shot(c, "30_reward"));
+		r.at(1380, c -> {
 			server(c, () -> com.trick_casino.dungeon.Dungeons.panel(serverPlayer(c)));
 			command(c, "time set 15000");
 		});
 		// 유령 열차
-		r.at(1370, c -> {
+		r.at(1410, c -> {
 			go(c, 0.5, -60, 0.5, 0, -4);
 			server(c, () -> com.trick_casino.entity.GhostTrainEntity.arrive(serverPlayer(c).getServerWorld(), serverPlayer(c)));
 		});
-		r.at(1390, c -> {
+		r.at(1430, c -> {
 			go(c, 14, -60, -22, 40, -6);
 			r.record(170, "40_train");
 		});
-		r.at(1580, c -> {
+		r.at(1610, c -> {
 			go(c, 0.5, -60, -4, -20, -4);
 		});
-		r.at(1600, c -> shot(c, "41_train_stopped"));
-		r.at(1605, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.start(com.trick_casino.dungeon.Run.Kind.TRAIN, serverPlayer(c))));
-		r.at(1660, c -> r.record(20, "42_car1"));
+		r.at(1632, c -> shot(c, "41_train_stopped"));
+		r.at(1636, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.start(com.trick_casino.dungeon.Run.Kind.TRAIN, serverPlayer(c))));
+		r.at(1690, c -> r.record(20, "42_car1"));
 		for (int i = 0; i < 4; i++) {
-			int n = i, at = 1690 + i * 70;
-			r.at(at, c -> server(c, () -> {
-				var run = com.trick_casino.dungeon.Dungeons.of(serverPlayer(c));
-				Vec3d next = run.threshold(run.stage(), 0);
-				serverPlayer(c).networkHandler.requestTeleport(next.x, next.y, next.z, 0, 2);
-			}));
+			int n = i, at = 1715 + i * 75;
+			r.at(at, c -> step(c, 0, 0));
 			if (n < 3) {
-				r.at(at + 34, c -> shot(c, String.format("5%d_car", n)));
-				for (int k = 36; k <= 64; k += 7) {
-					r.at(at + k, c -> server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).foes().forEach(net.minecraft.entity.LivingEntity::kill)));
-				}
+				r.at(at + 36, c -> shot(c, String.format("5%d_car", n)));
+				r.at(at + 38, CasinoShots::rush);
 			}
 		}
-		r.at(1935, c -> r.record(75, "60_conductor"));
+		r.at(1965, c -> r.record(75, "60_conductor"));
 		int[] ghost = {6, 7, 8, 9, 11, 3};
 		for (int i = 0; i < ghost.length; i++) {
 			int n = i;
-			r.at(2015 + i * 100, c -> {
+			r.at(2045 + i * 100, c -> {
 				server(c, () -> com.trick_casino.dungeon.Dungeons.of(serverPlayer(c)).foes().forEach(foe -> {
 					serverPlayer(c).networkHandler.requestTeleport(foe.getX(), foe.getY(), foe.getZ() - 6, 0, 0);
 					foe.setYaw(180);
@@ -168,6 +169,6 @@ final class CasinoShots {
 				r.record(94, "61_ghost_" + n);
 			});
 		}
-		r.at(2625, MinecraftClient::scheduleStop);
+		r.at(2660, MinecraftClient::scheduleStop);
 	}
 }

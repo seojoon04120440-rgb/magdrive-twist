@@ -270,9 +270,9 @@ public final class Decor {
 				int lit = risk ? NEON_RED : GREEN;
 				s.move(0, .52f, .42f).box(DARK, 1.25f, .50f, .07f, .06f);
 				frame(s, 0, .52f, .34f, 1.18f, .44f, .030f);
-				s.reset().move(risk ? 0 : 0, .54f, .33f).plateAs(lit, suit(risk ? 0 : 1), .33f, .020f);
+				s.reset().move(risk ? 0 : 0, .54f, .33f).plateAs(lit, suit(risk ? 2 : 1), .33f, .020f);
 				for (int k = -1; k <= 1; k += 2) {
-					s.reset().move(k * .62f, .53f, .33f).plateAs(lit, suit(risk ? 0 : 1), .19f, .016f).reset().move(k * .95f, .53f, .33f).plateAs(lit, suit(risk ? 0 : 1), .11f, .014f);
+					s.reset().move(k * .62f, .53f, .33f).plateAs(lit, suit(risk ? 2 : 1), .19f, .016f).reset().move(k * .95f, .53f, .33f).plateAs(lit, suit(risk ? 2 : 1), .11f, .014f);
 				}
 				for (int k = -1; k <= 1; k += 2) {
 					s.reset().tube(lit, 6, .020f, .020f, true, new float[] {-1.08f, .53f + k * .36f, .33f}, new float[] {0, .53f + k * .39f, .33f}, new float[] {1.08f, .53f + k * .36f, .33f});

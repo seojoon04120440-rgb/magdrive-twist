@@ -143,6 +143,12 @@ public final class Run {
 		return List.copyOf(foes);
 	}
 
+	/** 남은 물결까지 한꺼번에 치운다 (시험용). */
+	public void rush() {
+		waves = 0;
+		foes.forEach(LivingEntity::kill);
+	}
+
 	void limit(int ticks) {
 		left = ticks;
 	}
@@ -286,7 +292,7 @@ public final class Run {
 		gate(rooms.get(current), false);
 		current++;
 		boolean boss = current == plan.size() - 1;
-		room.risky = kind == Kind.VIP && right && !boss;
+		room.risky = kind == Kind.VIP && right;
 		risk += room.risky ? 1 : 0;
 		for (ServerPlayerEntity player : here()) {
 			if (player != first && player.getZ() < room.z + 1) {

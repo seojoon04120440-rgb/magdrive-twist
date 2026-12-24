@@ -90,7 +90,7 @@ public final class CasinoBlocks {
 		decor("lattice", 6, metal, new double[] {0, 0, 6, 16, 16, 10});
 		decor("sign_safe", 13, glass);
 		decor("sign_risk", 13, glass);
-		decor("fish_tank", 13, glass, new double[] {0, 0, 2, 16, 32, 16});
+		decor("fish_tank", 11, glass, new double[] {0, 0, 2, 16, 32, 16});
 		DECOR.put("lift_panel", register("lift_panel", new LiftPanelBlock(settings(metal, 9))));
 		decor("train_seat", 0, wool, new double[] {0, 0, 2, 16, 8, 15}, new double[] {0, 8, 12, 16, 22, 15});
 		decor("train_window", 0, wood, new double[] {0, 0, 13, 16, 16, 16});
