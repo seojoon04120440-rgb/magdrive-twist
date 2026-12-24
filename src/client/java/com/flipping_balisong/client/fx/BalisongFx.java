@@ -47,7 +47,7 @@ public final class BalisongFx {
 			case START -> balisong.start(player, kind);
 			case ARC -> {
 				if (player != null) {
-					arc(player, kind, 2.3f + b * 0.8f, color, b > 0f);
+					arc(player, kind, 2.7f + b * 0.8f, color, b > 0f);
 				}
 			}
 			case HIT -> {
@@ -99,7 +99,7 @@ public final class BalisongFx {
 				string(pos, owner);
 			}
 			case STORM_END -> {
-				ChipFx.wave(pos, color, a);
+				ChipFx.wave(pos.add(0, 0.09, 0), color, a);
 				ChipFx.flash(pos.add(0, 0.7, 0), color, 2.4f);
 				ChipFx.sparks(pos.add(0, 0.4, 0), 60, 0.68f, color);
 				for (int i = 0; i < 8; i++) {
@@ -128,7 +128,7 @@ public final class BalisongFx {
 		}
 		boolean storm = kind >= 3;
 		int step = storm ? kind - 3 : 0;
-		float tilt = storm ? (step % 2 == 0 ? 0.32f : -0.38f) + 0.10f * (step - 2.5f) : kind == BalisongCombatHandler.Y2K ? 0.30f : -0.62f, dir = storm ? step % 2 == 0 ? 1 : -1 : kind == BalisongCombatHandler.Y2K ? 1 : -1, span = storm ? 330f : 150f, reach = storm ? radius * 1.75f : radius;
+		float tilt = storm ? (step % 2 == 0 ? 0.36f : -0.42f) + 0.10f * (step - 2.5f) : kind == BalisongCombatHandler.Y2K ? 0.42f : -0.70f, dir = storm ? step % 2 == 0 ? 1 : -1 : kind == BalisongCombatHandler.Y2K ? 1 : -1, span = storm ? 330f : 150f, reach = storm ? radius * 1.75f : radius;
 		Vec3d center = storm ? player.getPos().add(0, 0.7 + 0.12 * step, 0) : eye;
 		Vector3f ahead = (storm ? flat : look).toVector3f(), side = right.toVector3f(), up = new Vector3f(side).cross(ahead).normalize();
 		// 휘두르는 면을 앞 축을 중심으로 기울인다
@@ -147,14 +147,21 @@ public final class BalisongFx {
 				double r0 = Math.toRadians(90 + dir * span * (0.5 - u0)), r1 = Math.toRadians(90 + dir * span * (0.5 - u1));
 				float thin0 = (float) Math.sin(Math.PI * u0), thin1 = (float) Math.sin(Math.PI * u1);
 				Vector3f o0 = Glow.polar(c, across, ahead, Math.PI - r0, reach), o1 = Glow.polar(c, across, ahead, Math.PI - r1, reach), i0 = Glow.polar(c, across, ahead, Math.PI - r0, reach * (1 - 0.34f * thin0)), i1 = Glow.polar(c, across, ahead, Math.PI - r1, reach * (1 - 0.34f * thin1));
-				float n0 = near(o0), n1 = near(o1);
+				float n0 = clear(o0), n1 = clear(o1);
 				g.quad(i0, o0, o1, i1, color, 0f, 0.85f * a0 * n0, 0.85f * a1 * n1, 0f);
-				g.ribbon(o0, o1, 0.028f, WHITE, a0 * n0, a1 * n1);
+				// 옆에서 보면 면이 선처럼 얇아지므로 카메라를 보는 띠를 겹친다
+				g.ribbon(o0, o1, 0.17f * (0.25f + 0.75f * thin0), color, 0.85f * a0 * n0, 0.85f * a1 * n1);
+				g.ribbon(o0, o1, 0.045f * (0.3f + 0.7f * thin0), WHITE, a0 * n0, a1 * n1);
 			}
 		});
 		if (cards) {
 			CardFx.puff(center.add(look.multiply(reach * 0.8)), 0, 5);
 		}
+	}
+
+	/** 칼의 궤적은 눈앞에서도 보여야 해서 아주 가까운 곳만 지운다. */
+	private static float clear(Vector3f p) {
+		return MathHelper.clamp((p.length() - 0.7f) / 0.9f, 0f, 1f);
 	}
 
 	/** 벤 자리에 남는 가는 선 하나. */
@@ -189,43 +196,42 @@ public final class BalisongFx {
 		});
 	}
 
-	/** 날아가는 세로 초승달. */
+	/** 앞으로 날아가는 비스듬한 초승달. 등 뒤에서 봐도 휜 칼금으로 보이게 진행 방향에 수직으로 세운다. */
 	private static void wave(Vec3d from, Vec3d to, float ticks, int color) {
-		Vec3d dir = to.subtract(from).normalize();
-		Vector3f ahead = dir.toVector3f(), side = new Vector3f(ahead).cross(0, 1, 0);
+		Vector3f ahead = to.subtract(from).normalize().toVector3f(), side = new Vector3f(ahead).cross(0, 1, 0);
 		if (side.lengthSquared() < 1e-4f) {
 			side.set(1, 0, 0);
 		}
 		side.normalize();
-		Vector3f up = new Vector3f(side).cross(ahead).fma(0.35f, side).normalize();
+		Vector3f up = new Vector3f(side).cross(ahead), axis = new Vector3f(up).mul(0.84f).fma(0.54f, side), bulge = new Vector3f(side).mul(0.84f).fma(-0.54f, up);
 		ChipFx.add(ticks + 5f, (g, camera, age) -> {
-			float t = Math.min(1f, age / ticks), after = MathHelper.clamp((age - ticks) / 5f, 0f, 1f), fade = 1 - after;
+			float t = Math.min(1f, age / ticks), fade = 1 - MathHelper.clamp((age - ticks) / 5f, 0f, 1f);
 			for (int ghost = 0; ghost < 4; ghost++) {
-				double back = Math.max(0, t - ghost * 0.10);
-				Vector3f c = relative(from.lerp(to, back), camera);
-				float a = fade * near(c) * (1f - ghost * 0.24f), tall = 0.55f + 0.75f * (float) back;
-				if (a <= 0.01f) {
-					continue;
+				double back = t - ghost * 0.09;
+				if (back < 0) {
+					break;
 				}
-				int n = 16;
+				Vector3f c = relative(from.lerp(to, back), camera);
+				float a = fade * clear(c) * (1f - ghost * 0.25f), tall = 0.75f + 0.75f * (float) back;
+				int n = 18;
 				for (int i = 0; i < n; i++) {
-					double r0 = Math.toRadians(-78 + 156.0 * i / n), r1 = Math.toRadians(-78 + 156.0 * (i + 1) / n);
+					double r0 = Math.toRadians(-82 + 164.0 * i / n), r1 = Math.toRadians(-82 + 164.0 * (i + 1) / n);
 					float thin0 = (float) Math.cos(r0), thin1 = (float) Math.cos(r1);
-					Vector3f o0 = curve(c, ahead, up, r0, tall, 0f), o1 = curve(c, ahead, up, r1, tall, 0f), i0 = curve(c, ahead, up, r0, tall, 0.55f * thin0), i1 = curve(c, ahead, up, r1, tall, 0.55f * thin1);
-					g.quad(i0, o0, o1, i1, color, 0f, 0.9f * a, 0.9f * a, 0f);
+					Vector3f o0 = curve(c, ahead, axis, bulge, r0, tall, 0f), o1 = curve(c, ahead, axis, bulge, r1, tall, 0f), i0 = curve(c, ahead, axis, bulge, r0, tall, 0.42f * thin0), i1 = curve(c, ahead, axis, bulge, r1, tall, 0.42f * thin1);
+					g.quad(i0, o0, o1, i1, color, 0f, 0.95f * a, 0.95f * a, 0f);
 					if (ghost == 0) {
-						g.ribbon(o0, o1, 0.035f, WHITE, a * thin0, a * thin1);
+						g.ribbon(o0, o1, 0.055f * thin0 + 0.01f, WHITE, a, a);
 					}
 				}
 			}
-			// 바닥까지 이어지는 가는 칼금
-			Vector3f p = relative(from.lerp(to, Math.max(0, t - 0.5)), camera), q = relative(from.lerp(to, t), camera);
-			g.ribbon(p, q, 0.03f, WHITE, 0f, 0.7f * fade);
+			Vector3f p = relative(from.lerp(to, Math.max(0, t - 0.45)), camera), q = relative(from.lerp(to, t), camera);
+			g.ribbon(p, q, 0.05f, color, 0f, 0.7f * fade * clear(q));
 		});
 	}
 
-	private static Vector3f curve(Vector3f c, Vector3f ahead, Vector3f up, double angle, float tall, float back) {
-		return new Vector3f(c).fma((float) Math.sin(angle) * tall, up).fma(((float) Math.cos(angle) - 1f) * tall * 0.75f - back, ahead);
+	private static Vector3f curve(Vector3f c, Vector3f ahead, Vector3f axis, Vector3f bulge, double angle, float tall, float in) {
+		float cos = (float) Math.cos(angle);
+		return new Vector3f(c).fma((float) Math.sin(angle) * tall, axis).fma((cos - 0.6f) * tall * 0.55f - in * tall, bulge).fma((cos - 1f) * tall * 0.6f, ahead);
 	}
 
 	/** 바닥의 카드가 칼 쪽으로 말려 올라가는 길. */

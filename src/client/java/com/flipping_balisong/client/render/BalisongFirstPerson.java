@@ -2,9 +2,11 @@ package com.flipping_balisong.client.render;
 
 import com.cardistry_deck.client.anim.CardPose;
 import com.flipping_balisong.client.ClientBalisong;
+import com.flipping_balisong.client.anim.Flip;
 import com.flipping_balisong.client.fx.BalisongFx;
 import com.flipping_balisong.item.FlippingBalisongItem;
 import com.magdrive_twist.client.ClientCube;
+import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.client.fx.FxLayers;
 import com.magdrive_twist.client.fx.Glow;
 import com.magdrive_twist.client.render.GamePainter;
@@ -37,20 +39,48 @@ public final class BalisongFirstPerson {
 		Matrix4f view = new Matrix4f(matrices.peek().getPositionMatrix());
 		CardPose pose = balisong.hands();
 		float glow = pose.get(CardPose.GLOW), unit = BalisongHands.UNIT * pose.get(CardPose.SCALE);
+		Matrix4f knife = knife(pose, balisong.knife(), balisong.lead(), unit);
+		Vector3f center = knife.transformPosition(new Vector3f(0, 0.4f, 0));
+		WeaponSense.halo(player, view, consumers, center.x, center.y, center.z, 0.20f, BalisongFx.color(balisong.finish));
 		BalisongHands.draw(painter, view, pose, balisong.knife(), balisong.lead(), balisong.finish, glow, "slim".equals(player.getModel()), !player.isInvisible());
-		Matrix4f knife = new Matrix4f().scale(unit).mul(ChipHands.frame(pose, balisong.lead() == 0 ? CardPose.RX : CardPose.LX, unit)).mul(BalisongHands.knife(balisong.knife(), balisong.lead() == 0 ? 1 : -1));
 		BladeCards.draw(painter, new Matrix4f(view).mul(knife), balisong.wrapped(), ClientCube.now(), false);
-		trail(balisong, knife, view, consumers, glow);
+		trail(balisong, view, consumers, glow, unit);
+		edge(knife, view, consumers, BalisongFx.color(balisong.finish), glow);
 		return true;
 	}
 
+	private static Matrix4f knife(CardPose pose, Flip.Knife k, int lead, float unit) {
+		return new Matrix4f().scale(unit).mul(ChipHands.frame(pose, lead == 0 ? CardPose.RX : CardPose.LX, unit)).mul(BalisongHands.knife(k, lead == 0 ? 1 : -1));
+	}
+
+	/** 모멘텀이 오를수록 날을 따라 빛줄기가 맺힌다. */
+	private static void edge(Matrix4f knife, Matrix4f view, VertexConsumerProvider consumers, int color, float glow) {
+		if (glow < 0.08f) {
+			return;
+		}
+		float[][] line = {{-0.40f, 1.10f}, {-0.40f, 2.2f}, {-0.40f, 3.25f}, {-0.36f, 3.85f}, {-0.25f, 4.35f}, {-0.05f, BalisongMesh.TIP}};
+		for (boolean under : new boolean[] {true, false}) {
+			Glow g = new Glow(consumers.getBuffer(under ? FxLayers.COLOR : FxLayers.GLOW), view, under);
+			g.rich = true;
+			for (int i = 0; i + 1 < line.length; i++) {
+				Vector3f a = knife.transformPosition(new Vector3f(line[i][0], line[i][1], 0)), b = knife.transformPosition(new Vector3f(line[i + 1][0], line[i + 1][1], 0));
+				g.ribbon(a, b, 0.016f, color, 0.9f * glow, 0.9f * glow);
+				g.ribbon(a, b, 0.0035f, 0xFFFFFF, glow, glow);
+			}
+		}
+	}
+
 	/** 빠르게 지나갈수록 진하게 남는다. 모멘텀이 높으면 더 오래, 더 밝게. */
-	private static void trail(ClientBalisong balisong, Matrix4f knife, Matrix4f view, VertexConsumerProvider consumers, float glow) {
+	private static void trail(ClientBalisong balisong, Matrix4f view, VertexConsumerProvider consumers, float glow, float unit) {
 		float now = ClientCube.now(), life = TRAIL_TICKS * (0.7f + 0.6f * glow);
 		if (balisong.trail.isEmpty() || balisong.trail.peekFirst().at() != now) {
-			balisong.trail.addFirst(new ClientBalisong.Trail(knife.transformPosition(new Vector3f(-0.10f, BalisongMesh.TIP - 0.08f, 0)), knife.transformPosition(new Vector3f(-0.36f, 1.5f, 0)), now));
+			// 한 프레임에 반 바퀴를 돌 수도 있어서, 그 사이를 잘게 나눠 다시 계산해야 둥글게 이어진다
+			balisong.sweep((k, pose, at) -> {
+				Matrix4f knife = knife(pose, k, balisong.lead(), unit);
+				balisong.trail.addFirst(new ClientBalisong.Trail(knife.transformPosition(new Vector3f(-0.10f, BalisongMesh.TIP - 0.08f, 0)), knife.transformPosition(new Vector3f(-0.36f, 1.5f, 0)), at));
+			});
 		}
-		while (balisong.trail.size() > 90 || !balisong.trail.isEmpty() && (now - balisong.trail.peekLast().at() > life || now < balisong.trail.peekLast().at())) {
+		while (balisong.trail.size() > 160 || !balisong.trail.isEmpty() && (now - balisong.trail.peekLast().at() > life || now < balisong.trail.peekLast().at())) {
 			balisong.trail.removeLast();
 		}
 		if (balisong.trail.size() < 3) {

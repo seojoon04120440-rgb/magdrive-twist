@@ -57,7 +57,7 @@ final class BalisongShots {
 			command(c, "summon minecraft:husk 1.9 -60 3.2 {Attributes:[{Name:\"generic.max_health\",Base:200}],Health:200f,Rotation:[180f,0f],Silent:1b}");
 			r.record(50, "04_parry");
 		});
-		press(r, 304, 330, false);
+		press(r, 322, 330, false);
 		press(r, 331, 345, true);
 		// 화살 튕기기
 		r.at(360, c -> {

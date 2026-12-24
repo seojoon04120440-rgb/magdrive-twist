@@ -1,7 +1,9 @@
 package com.trick_chip.client.render;
 
 import com.cardistry_deck.client.anim.CardPose;
+import com.cardistry_deck.client.fx.CardFx;
 import com.magdrive_twist.client.ClientCube;
+import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.client.render.GamePainter;
 import com.trick_chip.client.ClientChip;
 import com.trick_chip.item.ChipData;
@@ -36,6 +38,9 @@ public final class ChipFirstPerson {
 			return off;
 		}
 		if (main) {
+			CardPose p = chip.hands();
+			boolean left = p.get(CardPose.RIGHT_OUT) > p.get(CardPose.LEFT_OUT);
+			WeaponSense.halo(player, matrices.peek().getPositionMatrix(), consumers, p.get(left ? CardPose.LX : CardPose.RX), p.get(left ? CardPose.LY : CardPose.RY) + 0.07f, p.get(left ? CardPose.LZ : CardPose.RZ) - 0.08f, 0.15f, CardFx.color(chip.skin));
 			draw(player, matrices, consumers, light, chip.hands(), chip.skin, chip.beat(), chip.hands().get(CardPose.GLOW));
 		}
 		return main;

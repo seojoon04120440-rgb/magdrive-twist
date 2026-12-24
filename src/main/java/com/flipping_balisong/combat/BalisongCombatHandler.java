@@ -168,6 +168,7 @@ public final class BalisongCombatHandler {
 		fx(player, Fx.ARC, player.getEyePos(), combo, extra, List.of(), true);
 		sound(player, player.getEyePos(), ModSounds.BALISONG_SLASH, 0.7f, combo == ICEPICK ? 0.86f : 1f + 0.08f * combo);
 		cutChips(player, range);
+		shove(player);
 		List<LivingEntity> targets = Magnetics.sweep(player, range, BalisongConfig.ARC[combo], 0f);
 		if (targets.isEmpty()) {
 			return;
@@ -195,7 +196,16 @@ public final class BalisongCombatHandler {
 		if (combo == ICEPICK) {
 			sound(player, player.getEyePos(), ModSounds.BALISONG_OPEN_SNAP, 0.9f, snapped ? 1.18f : 1f);
 		}
-		player.heal(DeckConfig.HEAL_HIT * Math.min(2f, 0.7f + 0.25f * (targets.size() - 1)));
+		player.heal(DeckConfig.HEAL_HIT * Math.min(2f, 0.9f + 0.25f * (targets.size() - 1)));
+	}
+
+	/** 초근접 무기라 둘러싸이기 쉽다. 벨 때마다 몸에 붙은 적은 칼바람에 밀려나고 잠깐 굳는다. */
+	private static void shove(ServerPlayerEntity player) {
+		for (LivingEntity target : Magnetics.around(player, player.getPos(), BalisongConfig.SHOVE_RADIUS, 2, true)) {
+			if (Magnetics.lock(player, target, BalisongConfig.LOCK_TICKS)) {
+				Magnetics.setMotion(target, Magnetics.away(player.getPos(), target, Magnetics.flatLook(player)).multiply(0.20 * (1 - Magnetics.resistance(target))).add(0, 0.03, 0));
+			}
+		}
 	}
 
 	private static boolean hurt(ServerPlayerEntity player, LivingEntity target, float damage, float pierce, Vec3d push, int hitstop, boolean bleed) {
@@ -248,12 +258,14 @@ public final class BalisongCombatHandler {
 			return false;
 		}
 		Vec3d at = from.getBoundingBox().getCenter();
-		clash(player, rt, player.getEyePos().add(0, -0.25, 0).lerp(at, Math.min(0.5, 1.0 / Math.max(1, player.getEyePos().distanceTo(at)))));
+		Vec3d eye = player.getEyePos(), to = new Vec3d(at.x - eye.x, 0, at.z - eye.z);
+		// 때린 쪽으로 팔을 뻗은 자리, 눈높이 바로 아래에서 부딪힌다
+		clash(player, rt, eye.add(to.lengthSquared() < 0.04 ? Magnetics.flatLook(player) : to.normalize()).add(0, -0.15, 0));
 		if (from instanceof ProjectileEntity shot) {
 			reflect(player, shot);
 		} else if (from instanceof LivingEntity attacker) {
 			// 휘청이게 만들어 되받아칠 틈을 준다
-			Magnetics.lockAll(player, List.of(attacker), BalisongConfig.STAGGER_TICKS);
+			Magnetics.lock(player, attacker, BalisongConfig.STAGGER_TICKS);
 			Vec3d push = Magnetics.away(player.getPos(), attacker, Magnetics.flatLook(player)).multiply(BalisongConfig.PARRY_PUSH * (1 - Magnetics.resistance(attacker)));
 			Magnetics.setMotion(attacker, push.add(0, 0.12, 0));
 		}
@@ -402,7 +414,9 @@ public final class BalisongCombatHandler {
 		player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, BalisongConfig.STORM_TOTAL, 2, false, false, true));
 		fx(player, Fx.START, player.getPos(), STORM, 0, List.of(), true);
 		sound(player, player.getEyePos(), ModSounds.BALISONG_FLIP, 1f, 0.86f);
-		Magnetics.lockAll(player, Magnetics.around(player, player.getPos(), BalisongConfig.STORM_RADIUS + 1.5f, 4, true), BalisongConfig.STORM_TOTAL);
+		for (LivingEntity target : Magnetics.around(player, player.getPos(), BalisongConfig.STORM_RADIUS + 1.5f, 4, true)) {
+			Magnetics.lock(player, target, BalisongConfig.STORM_TOTAL);
+		}
 	}
 
 	private static void storming(ServerPlayerEntity player, Runtime rt) {

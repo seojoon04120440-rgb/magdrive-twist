@@ -7,7 +7,9 @@ public final class BalisongConfig {
 	// ---- 좌클릭: Y2K 롤오버 → 채플린 → 아이스픽 ----
 	/** 누른 뒤 맞기까지, 다음 공격까지의 간격. 다섯 무기 가운데 가장 빠르다. */
 	public static final int[] HIT = {3, 3, 5}, INTERVAL = {7, 7, 13};
-	public static final int COMBO_RESET_TICKS = 24, LOCK_TICKS = 22;
+	public static final int COMBO_RESET_TICKS = 24, LOCK_TICKS = 28;
+	/** 벨 때 이 안에 붙어 있던 적은 살짝 밀려나고 굳는다. */
+	public static final float SHOVE_RADIUS = 2.2f;
 	public static final float[] DAMAGE = {5.5f, 6f, 13f}, RANGE = {3.4f, 3.4f, 4.4f}, ARC = {75f, 75f, 26f};
 	/** 아이스픽: 방어력 절반 관통, 앞으로 파고드는 힘. */
 	public static final float ICEPICK_PIERCE = 0.55f;
@@ -21,8 +23,8 @@ public final class BalisongConfig {
 	public static final double PARRY_PUSH = 0.45, DEFLECT_REACH = 2.8;
 
 	// ---- Shift+우클릭: 스냅 윕 ----
-	public static final int WHIP_FIRE = 5, WHIP_COOLDOWN = 20, WHIP_TICKS = 7;
-	public static final float WHIP_SPEED = 2.2f, WHIP_WIDTH = 0.8f, WHIP_DAMAGE = 9f;
+	public static final int WHIP_FIRE = 5, WHIP_COOLDOWN = 20, WHIP_TICKS = 9;
+	public static final float WHIP_SPEED = 1.7f, WHIP_WIDTH = 0.8f, WHIP_DAMAGE = 9f;
 
 	// ---- 연계 ----
 	/** BALISONG → CARD: 칼날에 감긴 카드 파편. 사거리가 늘고 맞은 적이 피를 흘리며 느려진다. */

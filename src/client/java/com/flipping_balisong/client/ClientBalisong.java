@@ -38,6 +38,10 @@ public final class ClientBalisong {
 	public record Trail(Vector3f tip, Vector3f root, float at) {
 	}
 
+	public interface Sweep {
+		void at(Flip.Knife knife, CardPose hands, float time);
+	}
+
 	/** 1인칭 칼날의 잔상. BalisongFirstPerson 이 채우고 그린다. */
 	public final Deque<Trail> trail = new ArrayDeque<>();
 	public final ChipSolver solver = new ChipSolver();
@@ -45,6 +49,10 @@ public final class ClientBalisong {
 	public int finish;
 	private int move = BalisongCombatHandler.NONE, trick;
 	private float last = -1f, elapsed, frozen, blend = 1f, idleClock;
+	/** 지난 프레임부터 이번 프레임까지 대본이 흐른 구간. */
+	private float sweepFrom, sweepTo, sweepTicks;
+	private Flip.Play sweepPlay;
+	private CardPose sweepHands = BalisongMotions.hands();
 	private float moving, sprint, strafe, vertical, equip, wrappedUntil = -1000f, wrapped;
 	private boolean wasHeld, mirrored;
 	private CardMotion motion;
@@ -138,6 +146,15 @@ public final class ClientBalisong {
 		return wrapped;
 	}
 
+	/** 지난 프레임과 이번 프레임 사이의 칼을 잘게 나눠 차례로 돌려준다. */
+	public void sweep(Sweep out) {
+		int n = MathHelper.clamp(MathHelper.ceil((sweepTo - sweepFrom) / 0.07f), 1, 16);
+		for (int i = 1; i <= n; i++) {
+			float f = i / (float) n;
+			out.at(i == n || sweepPlay == null ? knife : sweepPlay.at(MathHelper.lerp(f, sweepFrom, sweepTo)), sweepHands.copy().mix(hands, f), last - sweepTicks * (1f - f));
+		}
+	}
+
 	/** 칼을 든 손. 0 = 오른손 */
 	public int lead() {
 		return mirrored ? 1 : 0;
@@ -194,9 +211,14 @@ public final class ClientBalisong {
 		}
 		blend = Math.min(1f, blend + step / 1.1f);
 		float beforeA = knife.a, beforeB = knife.b;
+		sweepHands = hands;
+		sweepPlay = play;
+		sweepFrom = motion != null ? elapsed : idleClock;
+		sweepTicks = dt;
 		if (motion != null) {
 			elapsed += step;
 			knife = play.at(elapsed);
+			sweepTo = elapsed;
 			if (elapsed >= motion.ticks) {
 				motion = null;
 				move = BalisongCombatHandler.NONE;
@@ -212,6 +234,7 @@ public final class ClientBalisong {
 			// 가만히 있으면 천천히, 걷고 뛰면 빨라진다
 			idleClock += step * (1f + 0.30f * moving + 0.40f * sprint);
 			knife = play.at(idleClock);
+			sweepTo = idleClock;
 			if (idleClock >= play.ticks()) {
 				idleClock = 0f;
 				trick = trick >= TRICKS.length - 1 ? 1 : trick + 1;

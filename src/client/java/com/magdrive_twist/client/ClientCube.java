@@ -271,7 +271,7 @@ public final class ClientCube {
 		}
 		if (held && !solving()) {
 			// 찰수록 조각 틈이 벌어지며 코어의 빛이 새어 나온다
-			float sense = WeaponSense.glow(player), gap = 0.055f * sense;
+			float sense = WeaponSense.glow(player), gap = 0.075f * sense;
 			next.set(Pose.GLOW, Math.max(next.get(Pose.GLOW), sense)).set(Pose.EXPLODE, Math.max(next.get(Pose.EXPLODE), gap));
 			nextHands.v[HandPose.GLOW] = Math.max(nextHands.v[HandPose.GLOW], sense);
 			nextHands.v[HandPose.EXPLODE] = Math.max(nextHands.v[HandPose.EXPLODE], gap);

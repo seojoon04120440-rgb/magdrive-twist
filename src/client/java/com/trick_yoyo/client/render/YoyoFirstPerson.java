@@ -6,6 +6,7 @@ import com.magdrive_twist.client.WeaponSense;
 import com.magdrive_twist.client.render.GamePainter;
 import com.trick_yoyo.client.ClientYoyo;
 import com.trick_yoyo.client.anim.YoyoPose;
+import com.trick_yoyo.client.fx.YoyoFx;
 import com.trick_yoyo.item.TrickYoyoItem;
 import com.trick_yoyo.item.YoyoData;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -50,6 +51,8 @@ public final class YoyoFirstPerson {
 		}
 		CardPose pose = yoyo.hands();
 		yoyo.scene.look.glow = Math.max(0.5f * pose.get(CardPose.GLOW), WeaponSense.rim(player, yoyo.rpm()));
+		int at = yoyo.lead() == 0 ? CardPose.RX : CardPose.LX;
+		WeaponSense.halo(player, view, consumers, pose.v[at], pose.v[at + 1] + 0.08f, pose.v[at + 2] - 0.05f, 0.17f, YoyoFx.color(yoyo.finish));
 		YoyoHands.draw(painter, view, pose, yoyo.scene, yoyo.lead(), slim, visible, -1);
 		yoyo.handView.set(view);
 		yoyo.fingerInHand = true;

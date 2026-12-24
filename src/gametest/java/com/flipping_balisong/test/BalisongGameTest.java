@@ -125,7 +125,7 @@ public class BalisongGameTest implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "balisongparry", tickLimit = 140)
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "balisongparry", tickLimit = 170)
 	public void parryCancelsMeleeAndPaysBack(TestContext context) {
 		ServerPlayerEntity player = player(context);
 		player.changeGameMode(GameMode.SURVIVAL);
@@ -150,7 +150,8 @@ public class BalisongGameTest implements FabricGameTest {
 		});
 		context.waitAndRun(SETTLED + 6, () -> BalisongCombatHandler.slash(player));
 		context.waitAndRun(SETTLED + 12, () -> check(context, player, lost(target) > BalisongConfig.DAMAGE[0] * 1.2f, "the riposte should hit harder: " + lost(target)));
-		context.waitAndRun(SETTLED + 30, () -> {
+		// 휘청이던 적이 다시 움직인 뒤
+		context.waitAndRun(SETTLED + 62, () -> {
 			player.setHealth(20f);
 			player.timeUntilRegen = 0;
 			player.damage(player.getDamageSources().mobAttack(target), 4f);
@@ -184,7 +185,7 @@ public class BalisongGameTest implements FabricGameTest {
 		ServerPlayerEntity player = player(context);
 		MobEntity near = mob(context, EntityType.RAVAGER, 4, 4.4), far = mob(context, EntityType.IRON_GOLEM, 7.4, 6.8), line = mob(context, EntityType.HUSK, 4, 7.4), side = mob(context, EntityType.HUSK, 1.2, 5.6);
 		BalisongCombatHandler.whip(player);
-		context.waitAndRun(16, () -> {
+		context.waitAndRun(18, () -> {
 			check(context, player, lost(near) > 5 && (lost(line) > 5 || !line.isAlive()), "the wave should pierce the whole line: " + lost(near) + " " + lost(line));
 			check(context, player, lost(side) == 0 && lost(far) == 0, "the wave should be narrow and spare golems");
 			finish(context, player);
