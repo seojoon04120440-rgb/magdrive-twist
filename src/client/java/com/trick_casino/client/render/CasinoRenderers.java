@@ -291,9 +291,14 @@ public final class CasinoRenderers {
 			return true;
 		}
 
+		/** 건물 바깥에 달린 것은 건물이 보이는 만큼 멀리서도 그린다. 안 그리면 그 자리가 까만 벽으로 보인다. */
 		@Override
-		public int getRenderDistance() {
-			return 192;
+		public boolean isInRenderDistance(LandmarkBlock.Landmark entity, net.minecraft.util.math.Vec3d camera) {
+			int far = switch (entity.getCachedState().get(LandmarkBlock.KIND)) {
+				case LandmarkDrawer.WHEEL, LandmarkDrawer.NEON, LandmarkDrawer.DOME, LandmarkDrawer.MASKS, LandmarkDrawer.BIG_CUBE -> 640;
+				default -> 128;
+			};
+			return net.minecraft.util.math.Vec3d.ofCenter(entity.getPos()).isInRange(camera, far);
 		}
 	}
 

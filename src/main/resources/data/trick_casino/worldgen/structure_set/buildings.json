@@ -1,0 +1,26 @@
+{
+  "structures": [
+    {
+      "structure": "trick_casino:casino",
+      "weight": 1
+    },
+    {
+      "structure": "trick_casino:factory",
+      "weight": 1
+    },
+    {
+      "structure": "trick_casino:theatre",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 72,
+    "separation": 40,
+    "salt": 52415253,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 8
+    }
+  }
+}

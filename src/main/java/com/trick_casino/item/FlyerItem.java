@@ -42,7 +42,7 @@ public class FlyerItem extends NoteItem {
 		if (!(world instanceof ServerWorld server)) {
 			return TypedActionResult.success(stack);
 		}
-		BlockPos found = server.locateStructure(place, player.getBlockPos(), 80, false);
+		BlockPos found = server.locateStructure(place, player.getBlockPos(), 24, false);
 		if (found == null) {
 			player.sendMessage(Text.translatable(place == CASINOS ? "message.trick_casino.no_casino" : "message.trick_casino.no_place"), true);
 			return TypedActionResult.fail(stack);

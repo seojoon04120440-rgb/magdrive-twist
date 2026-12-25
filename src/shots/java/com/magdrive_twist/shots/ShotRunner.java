@@ -34,6 +34,8 @@ public class ShotRunner implements ClientModInitializer {
 	private int recordUntil = -1;
 	private String recordName = "";
 	private boolean creating;
+	/** 참이면 평지 대신 보통 월드(구조물 포함). */
+	static boolean wild;
 
 	@Override
 	public void onInitializeClient() {
@@ -52,7 +54,7 @@ public class ShotRunner implements ClientModInitializer {
 		} else if ("pen".equals(what)) {
 			PenShots.write(this);
 		} else {
-			RingShots.write(this);
+			WildShots.write(this);
 		}
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}
@@ -209,7 +211,7 @@ public class ShotRunner implements ClientModInitializer {
 				creating = true;
 				System.out.println("[shots] creating world");
 				client.createIntegratedServerLoader().createAndStart("shots", new LevelInfo("shots", GameMode.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), DataConfiguration.SAFE_MODE),
-						new GeneratorOptions(17L, false, false), registries -> registries.get(RegistryKeys.WORLD_PRESET).entryOf(WorldPresets.FLAT).value().createDimensionsRegistryHolder());
+						new GeneratorOptions(17L, wild, false), registries -> registries.get(RegistryKeys.WORLD_PRESET).entryOf(wild ? WorldPresets.DEFAULT : WorldPresets.FLAT).value().createDimensionsRegistryHolder());
 			}
 			return;
 		}

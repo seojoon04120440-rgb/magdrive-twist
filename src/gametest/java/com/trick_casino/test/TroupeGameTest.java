@@ -204,6 +204,18 @@ public class TroupeGameTest implements FabricGameTest {
 		context.complete();
 	}
 
+	/** 우리 건물은 한 묶음에서만 나오고, 서로 멀리 떨어진다. */
+	@GameTest(templateName = EMPTY_STRUCTURE, batchId = "troupedata")
+	public void buildingsKeepTheirDistance(TestContext context) {
+		var sets = context.getWorld().getRegistryManager().get(RegistryKeys.STRUCTURE_SET);
+		List<net.minecraft.util.Identifier> ours = sets.getIds().stream().filter(id -> id.getNamespace().equals("trick_casino")).toList();
+		context.assertTrue(ours.size() == 1, "one shared set expected: " + ours);
+		var set = sets.get(ours.get(0));
+		var spread = (net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement) set.placement();
+		context.assertTrue(set.structures().size() == 3 && spread.getSpacing() >= 64 && spread.getSeparation() >= 32, "three buildings, far apart: " + set.structures().size() + ", " + spread.getSpacing() + "/" + spread.getSeparation());
+		context.complete();
+	}
+
 	private static void grow(TestContext context, String name, String altar, int offset) {
 		ServerWorld world = context.getWorld();
 		BlockPos far = context.getAbsolutePos(BlockPos.ORIGIN).add(-400, 0, offset);
