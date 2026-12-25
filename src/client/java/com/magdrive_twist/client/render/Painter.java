@@ -35,4 +35,9 @@ public interface Painter {
 	 * @param power GLOSS 의 세기, 그 밖에는 빛나는 정도(0 이면 주변 빛만 받는다)
 	 */
 	void draw(Mesh mesh, Matrix4f matrix, Texture texture, int tint, float power);
+
+	/** 이 자리에서 눈에 띄지 않는 어긋남 (모델 단위). 멀거나 작을수록 크다. */
+	default float slack(Mesh mesh, Matrix4f matrix) {
+		return 0;
+	}
 }

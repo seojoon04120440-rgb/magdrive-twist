@@ -69,6 +69,11 @@ public final class CasinoRenderers {
 			super.render(mob, yaw, delta, matrices, consumers, light);
 		}
 
+		@Override
+		public boolean shouldRender(T mob, net.minecraft.client.render.Frustum frustum, double x, double y, double z) {
+			return super.shouldRender(mob, frustum, x, y, z) && Sight.seen(mob);
+		}
+
 		abstract void draw(T mob, GamePainter painter, Matrix4f m, float walk, float pace, float look, float nod, float delta, boolean fine);
 
 		/** 죽으면 제자리에 폭삭 주저앉는다. */

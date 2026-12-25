@@ -1,6 +1,8 @@
 package com.magdrive_twist.client.render;
 
 import com.cardistry_deck.CardistryDeckMod;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.MinecraftClient;
 import com.flipping_balisong.BalisongMod;
 import com.magdrive_twist.MagDriveTwistMod;
 import com.trick_casino.CasinoMod;
@@ -53,6 +55,32 @@ public final class GamePainter implements Painter {
 		// 어두운 곳에서는 반사광도 약해진다
 		float level = Math.max(LightmapTextureManager.getBlockLightCoordinates(light), LightmapTextureManager.getSkyLightCoordinates(light)) / 15f;
 		this.shine = 0.12f + 0.88f * level * level;
+		Matrix4f view = RenderSystem.getProjectionMatrix();
+		this.wide = view.m00();
+		this.tall = view.m11();
+		this.flat = view.m33() != 0f;
+		// 화면 한 점의 0.8 배까지는 어긋나도 보이지 않는다
+		this.dot = 1.6f / (Math.abs(tall) * Math.min(1200, Math.max(480, MinecraftClient.getInstance().getWindow().getFramebufferHeight())));
+	}
+
+	/** 화면의 넓이와 높이, 원근이 없는 화면(인벤토리)인지, 거리 1 에서 봐줄 수 있는 어긋남. */
+	private final float wide, tall, dot;
+	private final boolean flat;
+
+	@Override
+	public float slack(Mesh mesh, Matrix4f m) {
+		float scale = Mesh.scale(m);
+		return scale < 1.0e-6f ? 1f : flat ? dot / scale : Math.max(dot * mesh.distance(m, scale), 0.0008f * mesh.radius); // 큰 것은 멀찍이서 보게 된다
+	}
+
+	/** 화면 밖에 있는가. 흔들림과 기울어짐을 생각해 넉넉히 잡는다. */
+	private boolean outside(Mesh mesh, Matrix4f m, float scale) {
+		if (flat || mesh.radius < 0) {
+			return false;
+		}
+		float x = m.m00() * mesh.cx + m.m10() * mesh.cy + m.m20() * mesh.cz + m.m30(), y = m.m01() * mesh.cx + m.m11() * mesh.cy + m.m21() * mesh.cz + m.m31(), z = m.m02() * mesh.cx + m.m12() * mesh.cy + m.m22() * mesh.cz + m.m32();
+		float r = mesh.radius * scale + 0.3f + 0.2f * Math.abs(z);
+		return z > r || Math.abs(x) * wide + z > r * (float) Math.sqrt(wide * wide + 1) || Math.abs(y) * tall + z > r * (float) Math.sqrt(tall * tall + 1);
 	}
 
 	/** 지금 그리는 무기의 도색, 1인칭 손에 낀 장갑과 밴드의 등급 (-1 = 없음). HeldItemRendererMixin 과 아이템 렌더러가 정한다. */
@@ -101,7 +129,7 @@ public final class GamePainter implements Painter {
 	}
 
 	/** 카드는 앞뒤가 같은 자리에 겹쳐 있으므로 뒷면을 그리지 않는 층을 써야 서로 싸우지 않는다. */
-	private RenderLayer layer(Texture texture) {
+	private static RenderLayer layer(Texture texture, Identifier skin) {
 		return switch (texture) {
 			case GLOSS -> RenderLayer.getEyes(GLOSS);
 			case SKIN -> RenderLayer.getEntityCutoutNoCull(skin);
@@ -162,6 +190,19 @@ public final class GamePainter implements Painter {
 		put(mesh, m, texture, tint, power);
 	}
 
+	/**
+	 * 우리 층마다 버퍼를 따로 준다. 없으면 층이 바뀔 때마다 게임이 그때까지 모은 것을 그려 버려서,
+	 * 몹 하나에 그리기 명령이 수십 번씩 나간다. 넣은 순서대로 그려지므로 겉면이 먼저, 반짝임과 빛이 나중이다.
+	 */
+	public static void batch(java.util.Map<RenderLayer, net.minecraft.client.render.BufferBuilder> buffers) {
+		for (Texture texture : new Texture[] {Texture.CUBE, Texture.CARD_FACE, Texture.CARD_BACK, Texture.CARD_FACE_FAR, Texture.CARD_BACK_FAR, Texture.CHIP, Texture.CHIP_FAR, Texture.YOYO, Texture.YOYO_FAR, Texture.BALISONG, Texture.BALISONG_FAR, Texture.PEN, Texture.PEN_FAR, Texture.CASINO, Texture.CASINO_FAR, Texture.GLOVE, Texture.METAL, Texture.GLOSS, Texture.HOLO}) {
+			buffers.computeIfAbsent(layer(texture, CUBE), layer -> new net.minecraft.client.render.BufferBuilder(32768));
+		}
+		for (RenderLayer glow : new RenderLayer[] {com.magdrive_twist.client.fx.FxLayers.COLOR, com.magdrive_twist.client.fx.FxLayers.GLOW}) {
+			buffers.computeIfAbsent(glow, layer -> new net.minecraft.client.render.BufferBuilder(32768));
+		}
+	}
+
 	private static int multiply(int a, int b) {
 		return (a >> 16 & 255) * (b >> 16 & 255) / 255 << 16 | (a >> 8 & 255) * (b >> 8 & 255) / 255 << 8 | (a & 255) * (b & 255) / 255;
 	}
@@ -172,11 +213,17 @@ public final class GamePainter implements Painter {
 	private void put(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
 		boolean holo = texture == Texture.HOLO, gloss = texture == Texture.GLOSS || texture == Texture.METAL || holo, glow = texture == Texture.CUBE && power > 0f;
 		boolean card = !gloss && texture != Texture.CUBE && texture != Texture.SKIN;
-		VertexConsumer out = consumers.getBuffer(layer(texture));
-		float scale = (float) Math.sqrt(m.m00() * m.m00() + m.m01() * m.m01() + m.m02() * m.m02());
-		if (scale < 1.0e-6f) {
+		float scale = Mesh.scale(m);
+		if (scale < 1.0e-6f || outside(mesh, m, scale)) {
 			return;
 		}
+		if (mesh.next != null) {
+			mesh = mesh.pick(slack(mesh, m));
+			if (mesh.isEmpty()) {
+				return;
+			}
+		}
+		VertexConsumer out = consumers.getBuffer(layer(texture, skin));
 		float inv = 1f / scale;
 		float a00 = m.m00(), a01 = m.m01(), a02 = m.m02(), a10 = m.m10(), a11 = m.m11(), a12 = m.m12(), a20 = m.m20(), a21 = m.m21(), a22 = m.m22(), a30 = m.m30(), a31 = m.m31(), a32 = m.m32();
 		int at = glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;

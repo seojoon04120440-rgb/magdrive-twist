@@ -13,6 +13,15 @@ public final class ChipDrawer {
 	private ChipDrawer() {
 	}
 
+	/** 많이 쌓인 칩: 서로 가려지는 몸통의 광택은 빼고 금속만 반짝인다. */
+	public static void stacked(Painter painter, Matrix4f m, int skin, float glow) {
+		int s = Math.max(0, Math.min(5, skin));
+		ChipMesh mesh = ChipMesh.of(s, false);
+		painter.draw(mesh.body, m, Painter.Texture.CHIP_FAR, 0xFFFFFF, glow);
+		painter.draw(mesh.metal, m, Painter.Texture.CHIP_FAR, 0xFFFFFF, glow);
+		painter.draw(mesh.metal, m, Painter.Texture.GLOSS, SHEEN[s], METAL[s] * (1f + 0.6f * glow));
+	}
+
 	/** @param glow 0 = 주변 빛만, 1 = 스스로 빛남 */
 	public static void draw(Painter painter, Matrix4f m, int skin, boolean fine, float glow) {
 		int s = Math.max(0, Math.min(5, skin));

@@ -7,30 +7,42 @@ import org.joml.Matrix4f;
 /** 모델마다 한 번 그릴 때 보내는 사각형 수를 세고, CPU 시간을 잰다. 인자로 건물 덤프(/tmp/x.txt)를 주면 가구 면 수도 센다. */
 public class Count {
 	static int body, gloss, calls;
-	static float sink;
-	static final float[] OUT = new float[1 << 22];
-	static final Painter PAINTER = (mesh, m, texture, tint, power) -> {
-		if (mesh.isEmpty()) return;
-		calls++;
-		if (texture == Painter.Texture.GLOSS || texture == Painter.Texture.METAL || texture == Painter.Texture.HOLO) gloss += mesh.quads(); else body += mesh.quads();
+	static float far;
+	static final Painter PAINTER = new Painter() {
+		@Override
+		public void draw(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
+			mesh = mesh.pick(slack(mesh, m));
+			if (mesh.isEmpty()) return;
+			calls++;
+			if (texture == Texture.GLOSS || texture == Texture.METAL || texture == Texture.HOLO) gloss += mesh.quads(); else body += mesh.quads();
+		}
+
+		@Override
+		public float slack(Mesh mesh, Matrix4f m) {
+			float s = Mesh.scale(m);
+			return s < 1e-6f ? 1 : Math.max(1.6f / (1.43f * 1200) * mesh.distance(m, s), .0008f * mesh.radius);
+		}
 	};
 
 	static void one(String name, java.util.function.BiConsumer<Painter, Boolean> run) {
-		StringBuilder line = new StringBuilder(String.format("%-14s", name));
-		for (boolean fine : new boolean[] {true, false}) {
+		StringBuilder line = new StringBuilder(String.format("%-12s", name));
+		for (float d : new float[] {3, 6, 12, 24, 48}) {
 			body = gloss = calls = 0;
-			run.accept(PAINTER, fine);
-			line.append(String.format("  %s body %6d gloss %6d calls %4d", fine ? "near" : "far ", body, gloss, calls));
+			M.identity().translate(0, -1, -d);
+			run.accept(PAINTER, d < 10);
+			line.append(String.format(" | %2.0fm %6d +%6d", d, body, gloss));
 		}
 		System.out.println(line);
 	}
 
+	static final Matrix4f M = new Matrix4f();
+
 	public static void main(String[] a) throws Exception {
-		Matrix4f m = new Matrix4f();
+		Matrix4f m = M;
 		one("soldier", (p, f) -> SoldierDrawer.draw(p, m, SoldierDrawer.pose(1, 1, 0, 0, 0), 12, 1, 0, 0, 1, f, 0xFFFFFF));
 		one("chip golem", (p, f) -> GolemDrawer.draw(p, m, GolemDrawer.pose(1, 0, 0, 0, 0), 1, 0, 0, 0, 0, 1, f));
-		one("dice", (p, f) -> DiceDrawer.draw(p, new Matrix4f(), m, .5f, 0, f, 0xFFFFFF));
-		one("mimic", (p, f) -> MimicDrawer.draw(p, new Matrix4f(), 0, 0, 1, 0, 0, new int[] {0, 5, 2}, 0, true, f));
+		one("dice", (p, f) -> DiceDrawer.draw(p, new Matrix4f(m), m, .5f, 0, f, 0xFFFFFF));
+		one("mimic", (p, f) -> MimicDrawer.draw(p, new Matrix4f(m), 0, 0, 1, 0, 0, new int[] {0, 5, 2}, 0, true, f));
 		one("dealer", (p, f) -> DealerDrawer.draw(p, m, DealerDrawer.pose(1, 0, 0, 0, 0), 1, 0, 0, 0, 1, f, 0xFFFFFF));
 		one("vault", (p, f) -> VaultDrawer.draw(p, m, VaultDrawer.pose(1, 0, 0, 0, 0), 0, 0, 0, 0, 0, 1, f));
 		one("conductor", (p, f) -> ConductorDrawer.draw(p, m, ConductorDrawer.pose(1, 0, 0, 0, 0), 0, 0, 0, 1, f));
@@ -38,7 +50,7 @@ public class Count {
 		one("puppeteer", (p, f) -> PerformerDrawer.draw(p, m, 0, PerformerDrawer.pose(0, 1, 0, 0, 0, 0), 0, 0, 0, 0, 0, 0, 0, 1, f));
 		one("joker", (p, f) -> PerformerDrawer.draw(p, m, 1, PerformerDrawer.pose(1, 1, 0, 0, 0, 0), 0, 0, 1, 0, 0, 0, 0, 1, f));
 		one("joker ring", (p, f) -> PerformerDrawer.draw(p, m, 1, PerformerDrawer.pose(1, 1, 0, 0, 0, 0), 0, 0, 1, 1, 0, 0, 0, 1, f));
-		one("cubelet", (p, f) -> CubeGolemDrawer.cubelet(p, new Matrix4f(), 7, 0, 0, 1, 0, 0, f));
+		one("cubelet", (p, f) -> CubeGolemDrawer.cubelet(p, new Matrix4f(m), 7, 0, 0, 1, 0, 0, f));
 		one("puppet", (p, f) -> PuppetDrawer.draw(p, m, PuppetDrawer.pose(1, 1, 0, 0, 0), 1, 0, 0, 0, 0, f));
 		one("train", (p, f) -> TrainDrawer.draw(p, m, 0, 1, true, f));
 		one("ring", (p, f) -> RingDrawer.draw(p, m, 2, 300, 1, false, new int[] {23456, 0}, new int[] {30, 0}, 3, 0, 0, new float[8], 0, f));

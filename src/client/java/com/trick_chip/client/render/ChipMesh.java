@@ -23,30 +23,44 @@ public final class ChipMesh {
 	public static ChipMesh of(int skin, boolean fine) {
 		int s = Math.max(0, Math.min(SKINS - 1, skin));
 		ChipMesh mesh = CACHE[fine ? 0 : 1][s];
-		return mesh != null ? mesh : (CACHE[fine ? 0 : 1][s] = new ChipMesh(s, fine));
+		if (mesh == null) {
+			mesh = CACHE[fine ? 0 : 1][s] = new ChipMesh(s, fine ? 0 : 1);
+			float[] error = {0, 0.012f, 0.022f, 0.06f};
+			for (int level = fine ? 1 : 2; level < 4; level++) {
+				ChipMesh light = new ChipMesh(s, level);
+				mesh.body.lighter(light.body, error[level]);
+				mesh.metal.lighter(light.metal, error[level]);
+			}
+		}
+		return mesh;
 	}
 
-	private ChipMesh(int skin, boolean fine) {
+	/** @param level 0 = 손에 들고 보는 칩, 1 = 보통, 2 와 3 = 멀리 있는 칩 */
+	private ChipMesh(int skin, int level) {
 		this.skin = skin;
-		int steps = fine ? 72 : 24;
+		boolean fine = level == 0;
+		int steps = new int[] {72, 24, 14, 8}[level];
 		// 단면: 반지름, 높이, 법선(반지름 쪽), 법선(z 쪽)
 		float h = HALF;
 		float[][] profile = fine
 				? new float[][] {{0f, h - 0.030f, 0, 1}, {0.545f, h - 0.030f, 0, 1}, {0.56f, h - 0.012f, -0.7f, 0.7f}, {0.615f, h - 0.012f, 0, 1}, {0.66f, h, 0, 1}, {0.915f, h, 0, 1}, {0.960f, h - 0.010f, 0.38f, 0.92f}, {0.988f, h - 0.034f, 0.80f, 0.60f}, {1f, h - 0.068f, 1, 0}}
-				: new float[][] {{0f, h - 0.02f, 0, 1}, {0.60f, h - 0.01f, 0, 1}, {0.93f, h, 0, 1}, {1f, h - 0.06f, 0.9f, 0.45f}};
+				: level == 1 ? new float[][] {{0f, h - 0.02f, 0, 1}, {0.60f, h - 0.01f, 0, 1}, {0.93f, h, 0, 1}, {1f, h - 0.06f, 0.9f, 0.45f}} : level == 2 ? new float[][] {{0f, h - 0.01f, 0, 1}, {0.94f, h, 0.2f, 1}, {1f, h - 0.06f, 0.9f, 0.45f}} : new float[][] {{0f, h - 0.01f, 0, 1}, {1f, h - 0.068f, 0.5f, 0.9f}};
 		for (int side = 1; side >= -1; side -= 2) {
 			for (int p = 0; p + 1 < profile.length; p++) {
 				lathe(body, profile[p], profile[p + 1], side, 0, (float) (Math.PI * 2), steps);
 			}
 			// 솟은 고리
 			float[][] ring = {{0.552f, h - 0.026f, -1, 0.1f}, {0.560f, h + 0.010f, -0.6f, 0.8f}, {0.582f, h + 0.017f, 0, 1}, {0.604f, h + 0.010f, 0.6f, 0.8f}, {0.612f, h - 0.012f, 1, 0.1f}};
-			for (int p = 0; p + 1 < ring.length; p += fine ? 1 : 2) {
+			for (int p = 0; level < 2 && p + 1 < ring.length; p += fine ? 1 : 2) {
 				lathe(metal, ring[p], ring[Math.min(ring.length - 1, p + (fine ? 1 : 2))], side, 0, (float) (Math.PI * 2), steps);
 			}
 			// 여덟 조각: 앞면에서 옆면까지 감싼다
 			float up = 0.011f;
 			float[][] insert = {{0.700f, h + up, 0, 1}, {0.915f, h + up, 0, 1}, {0.968f, h + up - 0.012f, 0.40f, 0.91f}, {0.998f, h + up - 0.040f, 0.82f, 0.56f}, {1.010f, h - 0.068f, 1, 0}};
-			for (int k = 0; k < 8; k++) {
+			if (level == 2) {
+				insert = new float[][] {insert[0], insert[2], insert[4]};
+			}
+			for (int k = 0; level < 3 && k < 8; k++) {
 				float a = (float) (Math.PI / 4 * k);
 				for (int p = 0; p + 1 < insert.length; p++) {
 					lathe(metal, insert[p], insert[p + 1], side, a - INSERT, a + INSERT, fine ? 4 : 1);
@@ -58,7 +72,7 @@ public final class ChipMesh {
 		}
 		float z = h - 0.068f;
 		rim(body, 1f, z, 0, (float) (Math.PI * 2), steps * (fine ? 2 : 1), fine);
-		for (int k = 0; k < 8; k++) {
+		for (int k = 0; level < 3 && k < 8; k++) {
 			float a = (float) (Math.PI / 4 * k);
 			rim(metal, 1.010f, z, a - INSERT, a + INSERT, fine ? 4 : 1, false);
 		}

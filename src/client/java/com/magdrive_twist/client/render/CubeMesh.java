@@ -20,6 +20,24 @@ public final class CubeMesh {
 	private static final float[] UV_STICKER = {0, 0, 0.5f}, UV_BODY = {0.5f, 0, 0.25f}, UV_STEEL = {0.75f, 0, 0.25f}, UV_CORE = {0, 0.5f, 0.5f}, UV_EMBLEM = {0.5f, 0.5f, 0.5f};
 
 	public static final CubeMesh HIGH = new CubeMesh(5, 3, 16, 10), LOW = new CubeMesh(2, 1, 8, 6);
+	/** 멀리 있는 큐브: 색 판마다 면 열둘, 더 멀면 둘. */
+	private static final CubeMesh PLAIN = new CubeMesh(1, 0, 6, 4), TINY = new CubeMesh(0, 0, 4, 3);
+
+	static {
+		HIGH.lighter(LOW, 0.012f);
+		LOW.lighter(PLAIN, 0.022f);
+		LOW.lighter(TINY, 0.06f);
+	}
+
+	private void lighter(CubeMesh light, float error) {
+		for (int i = 0; i < CubeState.PIECES; i++) {
+			shell[i].lighter(light.shell[i], error);
+			inner[i].lighter(light.inner[i], error);
+			glow[i].lighter(light.glow[i], error);
+		}
+		core.lighter(light.core, error);
+		coreGlow.lighter(light.coreGlow, error);
+	}
 
 	public final Mesh[] shell = new Mesh[CubeState.PIECES], inner = new Mesh[CubeState.PIECES], glow = new Mesh[CubeState.PIECES];
 	public final Mesh core = new Mesh(), coreGlow = new Mesh();
@@ -89,7 +107,7 @@ public final class CubeMesh {
 				}
 				// 몸통. 바깥 면은 색 판 아래로 내려가 있어 틈 사이로만 어둡게 보인다
 				bodyFace(home, f, outside ? 0.39f : 0.484f, outside ? shell : inner);
-				if (!outside) {
+				if (!outside && bevel > 0) {
 					magnet(home, f, (home[0] + home[1] + home[2] + axis + (sign > 0 ? 1 : 0) & 1) == 0 ? NORTH : SOUTH, inner, glow);
 				}
 			}
@@ -114,7 +132,7 @@ public final class CubeMesh {
 			}
 			float ex = outA ? 0.5f : 0.483f, ey = outB ? 0.5f : 0.483f;
 			for (int i = 0; i <= arc; i++) {
-				double t = Math.PI / 2 * (k + i / (double) arc);
+				double t = Math.PI / 2 * (k + (arc == 0 ? 0.5 : i / (double) arc));
 				float dx = (float) Math.cos(t), dy = (float) Math.sin(t);
 				float wall = Math.max(outA ? Math.abs(dx) : 0f, outB ? Math.abs(dy) : 0f);
 				// 옆면에도 색 판이 있는 쪽은 45도에서 만나고, 틈이 있는 쪽은 아래로 떨어진다
@@ -125,6 +143,30 @@ public final class CubeMesh {
 		float[] rgb = rgb(color), uv = emblem ? UV_EMBLEM : UV_STICKER;
 		float depth = 0.062f;
 		int n = outline.size();
+		if (bevel == 0) {
+			// 윗면 하나와, 조금 가까우면 비스듬한 옆면 한 줄
+			float[][] top = new float[n][], low = new float[n][];
+			for (int i = 0; i < n; i++) {
+				float[] o = outline.get(i);
+				float x = o[0] - o[2] * depth * 0.55f, y = o[1] - o[3] * depth * 0.55f;
+				top[i] = join(f.at(x, y, 0.5f), f.n, x, y);
+				low[i] = join(f.at(o[0], o[1], o[4] > 60 ? 0.40f : 0.5f - depth * 0.45f), f.dir(o[2], o[3], 0.35f), o[0], o[1]);
+			}
+			for (int i = 1; i + 2 < n; i += 2) {
+				put(out, top[0], uv, rgb, 1f);
+				put(out, top[i], uv, rgb, 1f);
+				put(out, top[i + 1], uv, rgb, 1f);
+				put(out, top[i + 2], uv, rgb, 1f);
+			}
+			for (int i = 0; arc > 0 && i < n; i++) {
+				int j = (i + 1) % n;
+				put(out, top[i], uv, rgb, 1f);
+				put(out, low[i], uv, rgb, 0.7f);
+				put(out, low[j], uv, rgb, 0.7f);
+				put(out, top[j], uv, rgb, 1f);
+			}
+			return;
+		}
 		float[][][] ring = new float[bevel + 2][n][];
 		for (int level = 0; level <= bevel; level++) {
 			for (int i = 0; i < n; i++) {
@@ -178,13 +220,13 @@ public final class CubeMesh {
 		float ax = dot(home, f.a), by = dot(home, f.b);
 		float x0 = ax < 0 ? -0.40f : -0.47f, x1 = ax > 0 ? 0.40f : 0.47f, y0 = by < 0 ? -0.40f : -0.47f, y1 = by > 0 ? 0.40f : 0.47f;
 		float[] rgb = rgb(BODY);
-		float cut = 0.055f;
+		float cut = bevel == 0 ? 0f : 0.055f;
 		float[][] in = {{x0 + cut, y0 + cut}, {x1 - cut, y0 + cut}, {x1 - cut, y1 - cut}, {x0 + cut, y1 - cut}};
 		float[][] edge = {{x0, y0}, {x1, y0}, {x1, y1}, {x0, y1}};
 		for (float[] p : in) {
 			put(out, join(f.at(p[0], p[1], height), f.n, p[0], p[1]), UV_BODY, rgb, 1f);
 		}
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; bevel > 0 && i < 4; i++) {
 			int j = (i + 1) % 4;
 			float mx = edge[i][0] + edge[j][0] - x0 - x1, my = edge[i][1] + edge[j][1] - y0 - y1;
 			float[] n = f.dir(Math.signum(Math.round(mx * 10)), Math.signum(Math.round(my * 10)), 1f);

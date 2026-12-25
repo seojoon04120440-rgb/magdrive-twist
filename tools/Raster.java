@@ -52,8 +52,21 @@ public class Raster implements Painter {
 	static String FINISH = System.getenv("FINISH");
 	static int gear = System.getenv("GEAR") == null ? -1 : Integer.parseInt(System.getenv("GEAR"));
 
+	/** 게임과 같은 기준으로 가벼운 모양을 고른다. LOD=0 이면 늘 본래 모양. */
+	static final boolean LOD = !"0".equals(System.getenv("LOD"));
+
+	@Override
+	public float slack(Mesh mesh, Matrix4f m) {
+		float s = Mesh.scale(m);
+		return !LOD ? 0 : s < 1e-6f ? 1 : Math.max(1.6f / (Math.abs(projection.m11()) * 1080) * mesh.distance(m, s), .0008f * mesh.radius);
+	}
+
 	@Override
 	public void draw(Mesh mesh, Matrix4f m, Texture texture, int tint, float power) {
+		mesh = mesh.pick(slack(mesh, m));
+		if (mesh.isEmpty()) {
+			return;
+		}
 		if (texture == Texture.GLOVE || texture == Texture.BAND) {
 			if (gear < 0) {
 				return;

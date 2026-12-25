@@ -45,7 +45,7 @@ public final class GolemDrawer {
 	}
 
 	private static void chip(Painter painter, Matrix4f at, float r, int skin, boolean fine, float glow) {
-		ChipDrawer.draw(painter, new Matrix4f(at).rotateX((float) Math.PI / 2).scale(r), Math.floorMod(skin, 6), fine, glow);
+		ChipDrawer.stacked(painter, new Matrix4f(at).rotateX((float) Math.PI / 2).scale(r), Math.floorMod(skin, 6), glow);
 	}
 
 	/** @param crack 체력이 줄수록 커지는 어긋남 0~1 */
@@ -70,7 +70,7 @@ public final class GolemDrawer {
 		}
 		// 머리: 세워 끼운 칩 하나에 빛나는 눈
 		Matrix4f head = new Matrix4f(body).translate(0, y + .24f, -.10f).rotateY(rad(p[TWIST] * .8f - look)).rotateX(rad(-nod - p[NOD]));
-		ChipDrawer.draw(painter, new Matrix4f(head).rotateY((float) Math.PI).scale(.31f, .31f, .62f), Math.floorMod(seed, 6), fine, eyeGlow * .2f);
+		ChipDrawer.draw(painter, new Matrix4f(head).rotateY((float) Math.PI).scale(.31f, .31f, .62f), Math.floorMod(seed, 6), false, eyeGlow * .2f);
 		eyes.draw(painter, new Matrix4f(head).translate(0, 0, -.078f), fine, 0xFFFFFF, Math.floorMod(seed, 6) == 1 ? 0xFFD24A : 0xFF4A24, Math.max(.2f, eyeGlow));
 		Matrix4f back = new Matrix4f(base).invert().mul(body);
 		for (int side = 0; side < 2; side++) {

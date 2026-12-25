@@ -657,8 +657,8 @@ public final class TwistFx {
 				painter.draw(CubeMesh.LOW.inner[s.piece], m, Painter.Texture.CUBE, 0xFFFFFF, 0f);
 				painter.draw(CubeMesh.LOW.glow[s.piece], m, Painter.Texture.CUBE, 0xFFFFFF, 1f);
 			}
-			consumers.draw();
 		}
+		consumers.draw(); // 모아 둔 몹과 무기를 먼저 그려야 빛이 그 위에 얹힌다
 		draw(new Glow(consumers.getBuffer(FxLayers.COLOR), view, true), camera, now, delta);
 		consumers.draw(FxLayers.COLOR);
 		draw(new Glow(consumers.getBuffer(FxLayers.GLOW), view, false), camera, now, delta);

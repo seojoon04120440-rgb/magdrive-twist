@@ -22,7 +22,18 @@ public final class BalisongMesh {
 
 	public static BalisongMesh of(int finish, boolean fine) {
 		int f = Math.max(0, Math.min(FINISHES - 1, finish)), q = fine ? 0 : 1;
-		return CACHE[q][f] != null ? CACHE[q][f] : (CACHE[q][f] = new BalisongMesh(f, fine));
+		if (CACHE[q][f] == null) {
+			BalisongMesh mesh = CACHE[q][f] = new BalisongMesh(f, fine);
+			if (fine) {
+				BalisongMesh light = of(f, false);
+				mesh.safe.lighter(light.safe, 0.02f);
+				mesh.bite.lighter(light.bite, 0.02f);
+				mesh.hardware.lighter(light.hardware, 0.02f);
+				mesh.blade.lighter(light.blade, 0.02f);
+				mesh.edge.lighter(light.edge, 0.02f);
+			}
+		}
+		return CACHE[q][f];
 	}
 
 	private BalisongMesh(int finish, boolean fine) {

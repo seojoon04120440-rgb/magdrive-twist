@@ -27,7 +27,14 @@ public final class YoyoMesh {
 	public static YoyoMesh of(int finish, int blur, boolean fine) {
 		int f = Math.max(0, Math.min(FINISHES - 1, finish)), b = Math.max(0, Math.min(BLURS - 1, blur)), q = fine ? 0 : 1;
 		YoyoMesh mesh = CACHE[q][f][b];
-		return mesh != null ? mesh : (CACHE[q][f][b] = new YoyoMesh(f, b, fine));
+		if (mesh == null) {
+			mesh = CACHE[q][f][b] = new YoyoMesh(f, b, fine);
+			if (fine) {
+				mesh.body.lighter(of(f, b, false).body, 0.015f);
+				mesh.rim.lighter(of(f, b, false).rim, 0.015f);
+			}
+		}
+		return mesh;
 	}
 
 	private YoyoMesh(int finish, int blur, boolean fine) {

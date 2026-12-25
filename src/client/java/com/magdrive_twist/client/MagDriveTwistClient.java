@@ -1,6 +1,8 @@
 package com.magdrive_twist.client;
 
+import com.magdrive_twist.client.mixin.ImmediateAccessor;
 import com.magdrive_twist.client.render.GamePainter;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import com.magdrive_twist.MagDriveTwistMod;
 import com.magdrive_twist.TwistConfig;
 import com.magdrive_twist.client.anim.CuberAnimation;
@@ -62,6 +64,13 @@ public class MagDriveTwistClient implements ClientModInitializer {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(MagDriveTwistMod.id("cuber"), 1200, CuberAnimation::new);
 		WorldRenderEvents.START.register(context -> ClientCube.beginFrame(context.tickDelta()));
 		WorldRenderEvents.AFTER_ENTITIES.register(TwistFx::render);
+		ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+			try {
+				GamePainter.batch(((ImmediateAccessor) client.getBufferBuilders().getEntityVertexConsumers()).getLayerBuffers());
+			} catch (RuntimeException e) {
+				MagDriveTwistMod.LOGGER.warn("다른 렌더링 모드가 버퍼를 직접 관리합니다. 묶어 그리기를 건너뜁니다", e);
+			}
+		});
 
 		MagDriveCubeItem.openTuning = () -> openTuning(MinecraftClient.getInstance());
 		ClientPreAttackCallback.EVENT.register((client, player, clicks) -> onAttack(player));

@@ -120,7 +120,7 @@ public final class CubeGolemDrawer {
 		CubeLook look = new CubeLook().progress(Math.max(0, Math.min(SolveScript.LENGTH, progress)));
 		look.explode = explode;
 		look.glow = glow;
-		look.highDetail = high;
+		look.highDetail = false; // 몸이 커서 보통 모양으로도 매끈하다
 		CubeDrawer.draw(p, m.scale(piece), look);
 	}
 

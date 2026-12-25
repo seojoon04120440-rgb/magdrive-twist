@@ -25,7 +25,17 @@ public final class PenMesh {
 
 	public static PenMesh of(int mod, boolean fine) {
 		int m = Math.max(0, Math.min(MODS - 1, mod)), q = fine ? 0 : 1;
-		return CACHE[q][m] != null ? CACHE[q][m] : (CACHE[q][m] = new PenMesh(m, fine));
+		if (CACHE[q][m] == null) {
+			PenMesh mesh = CACHE[q][m] = new PenMesh(m, fine);
+			if (fine) {
+				PenMesh light = of(m, false);
+				mesh.body.lighter(light.body, 0.02f);
+				mesh.rubber.lighter(light.rubber, 0.02f);
+				mesh.metal.lighter(light.metal, 0.02f);
+				mesh.accent.lighter(light.accent, 0.02f);
+			}
+		}
+		return CACHE[q][m];
 	}
 
 	private PenMesh(int mod, boolean fine) {
