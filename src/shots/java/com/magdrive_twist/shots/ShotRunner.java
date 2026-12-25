@@ -53,8 +53,10 @@ public class ShotRunner implements ClientModInitializer {
 			BalisongShots.write(this);
 		} else if ("pen".equals(what)) {
 			PenShots.write(this);
-		} else {
+		} else if ("wild".equals(what)) {
 			WildShots.write(this);
+		} else {
+			FarShots.write(this);
 		}
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}
