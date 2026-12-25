@@ -1,0 +1,1516 @@
+
+Welcome to Gradle 8.5!
+
+Here are the highlights of this release:
+ - Support for running on Java 21
+ - Faster first use with Kotlin DSL
+ - Improved error and warning messages
+
+For more details see https://docs.gradle.org/8.5/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.5.4
+:remapping 55 mods from modImplementation (java-api)
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+> Task :compileClientJava
+> Task :processClientResources
+> Task :jar
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :validateAccessWidener NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :clientClasses
+> Task :compileShotsJava
+> Task :processShotsResources
+> Task :shotsClasses
+> Task :compileGametestJava
+> Task :processGametestResources
+> Task :gametestClasses
+> Task :remapJar
+> Task :remapSourcesJar SKIPPED
+> Task :assemble
+> Task :build
+
+BUILD SUCCESSFUL in 23s
+10 actionable tasks: 10 executed
+
+> Configure project :
+Fabric Loom: 1.5.4
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileGametestJava UP-TO-DATE
+> Task :generateDLIConfig
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :configureLaunch
+> Task :processGametestResources UP-TO-DATE
+> Task :gametestClasses UP-TO-DATE
+
+> Task :runGametest
+[01:05:59] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.20.1 with Fabric Loader 0.15.11
+[01:05:59] [main/INFO] (FabricLoader) Loading 48 mods:
+	- fabric-api 0.92.2+1.20.1
+	- fabric-api-base 0.4.31+1802ada577
+	- fabric-api-lookup-api-v1 1.6.36+1802ada577
+	- fabric-biome-api-v1 13.0.13+1802ada577
+	- fabric-block-api-v1 1.0.11+1802ada577
+	- fabric-block-view-api-v2 1.0.1+1802ada577
+	- fabric-command-api-v1 1.2.34+f71b366f77
+	- fabric-command-api-v2 2.2.13+1802ada577
+	- fabric-commands-v0 0.2.51+df3654b377
+	- fabric-containers-v0 0.1.64+df3654b377
+	- fabric-content-registries-v0 4.0.11+1802ada577
+	- fabric-convention-tags-v1 1.5.5+1802ada577
+	- fabric-crash-report-info-v1 0.2.19+1802ada577
+	- fabric-data-attachment-api-v1 1.0.0+de0fd6d177
+	- fabric-data-generation-api-v1 12.3.4+1802ada577
+	- fabric-dimensions-v1 2.1.54+1802ada577
+	- fabric-entity-events-v1 1.6.0+1c78457f77
+	- fabric-events-interaction-v0 0.6.2+1802ada577
+	- fabric-events-lifecycle-v0 0.2.63+df3654b377
+	- fabric-game-rule-api-v1 1.0.40+1802ada577
+	- fabric-gametest-api-v1 1.2.13+1802ada577
+	- fabric-item-api-v1 2.1.28+1802ada577
+	- fabric-item-group-api-v1 4.0.12+1802ada577
+	- fabric-lifecycle-events-v1 2.2.22+1802ada577
+	- fabric-loot-api-v2 1.2.1+1802ada577
+	- fabric-loot-tables-v1 1.1.45+9e7660c677
+	- fabric-message-api-v1 5.1.9+1802ada577
+	- fabric-mining-level-api-v1 2.1.50+1802ada577
+	- fabric-networking-api-v1 1.3.11+1802ada577
+	- fabric-networking-v0 0.3.51+df3654b377
+	- fabric-object-builder-api-v1 11.1.3+1802ada577
+	- fabric-particles-v1 1.1.2+1802ada577
+	- fabric-recipe-api-v1 1.0.21+1802ada577
+	- fabric-registry-sync-v0 2.3.3+1802ada577
+	- fabric-rendering-data-attachment-v1 0.3.37+92a0d36777
+	- fabric-rendering-fluids-v1 3.0.28+1802ada577
+	- fabric-resource-conditions-api-v1 2.3.8+1802ada577
+	- fabric-resource-loader-v0 0.11.10+1802ada577
+	- fabric-screen-handler-api-v1 1.3.30+1802ada577
+	- fabric-transfer-api-v1 3.3.5+8dd72ea377
+	- fabric-transitive-access-wideners-v1 4.3.1+1802ada577
+	- fabricloader 0.15.11
+	- java 17
+	- magdrive_twist 2.0.2
+	- magdrive_twist_test 1.0.0
+	- minecraft 1.20.1
+	- mixinextras 0.3.5
+	- player-animator 1.0.2-rc1+1.20
+[01:05:59] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.5 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.13.3+mixin.0.8.5/9527e6b0d2449408958fd1302594dc65ec5ade9c/sponge-mixin-0.13.3+mixin.0.8.5.jar Service=Knot/Fabric Env=SERVER
+[01:06:00] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[01:06:00] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_16
+[01:06:00] [main/INFO] (FabricLoader/Mixin) Compatibility level set to JAVA_17
+[01:06:00] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.3.5).
+[01:06:04] [main/ERROR] (Minecraft) Failed to load properties from file: server.properties
+java.nio.file.NoSuchFileException: server.properties
+	at sun.nio.fs.UnixException.translateToIOException(UnixException.java:92) ~[?:?]
+	at sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:106) ~[?:?]
+	at sun.nio.fs.UnixException.rethrowAsIOException(UnixException.java:111) ~[?:?]
+	at sun.nio.fs.UnixFileSystemProvider.newByteChannel(UnixFileSystemProvider.java:218) ~[?:?]
+	at java.nio.file.Files.newByteChannel(Files.java:380) ~[?:?]
+	at java.nio.file.Files.newByteChannel(Files.java:432) ~[?:?]
+	at java.nio.file.spi.FileSystemProvider.newInputStream(FileSystemProvider.java:422) ~[?:?]
+	at java.nio.file.Files.newInputStream(Files.java:160) ~[?:?]
+	at net.minecraft.server.dedicated.AbstractPropertiesHandler.loadProperties(AbstractPropertiesHandler.java:62) ~[minecraft-common-25be4040d5-1.20.1-net.fabricmc.yarn.1_20_1.1.20.1+build.10-v2.jar:?]
+	at net.minecraft.server.dedicated.ServerPropertiesHandler.load(ServerPropertiesHandler.java:137) ~[minecraft-common-25be4040d5-1.20.1-net.fabricmc.yarn.1_20_1.1.20.1+build.10-v2.jar:?]
+	at net.minecraft.server.dedicated.ServerPropertiesLoader.<init>(ServerPropertiesLoader.java:12) ~[minecraft-common-25be4040d5-1.20.1-net.fabricmc.yarn.1_20_1.1.20.1+build.10-v2.jar:?]
+	at net.minecraft.server.Main.main(Main.java:115) ~[minecraft-common-25be4040d5-1.20.1-net.fabricmc.yarn.1_20_1.1.20.1+build.10-v2.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:470) ~[fabric-loader-0.15.11.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:74) ~[fabric-loader-0.15.11.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotServer.main(KnotServer.java:23) ~[fabric-loader-0.15.11.jar:?]
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86) ~[dev-launch-injector-0.2.1+build.8.jar:?]
+[01:06:04] [main/WARN] (Minecraft) Failed to load eula.txt
+[01:06:04] [main/INFO] (Minecraft) Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[01:06:05] [main/INFO] (FabricGameTestHelper) Starting test server
+[01:06:06] [main/INFO] (Minecraft) Loaded 7 recipes
+[01:06:06] [main/INFO] (Minecraft) Loaded 1314 advancements
+[01:06:06] [main/INFO] (BiomeModificationImpl) Applied 3 biome modifications to 1 of 64 new biomes in 4.879 ms
+[01:06:06] [Server thread/INFO] (Minecraft) Preparing start region for dimension minecraft:overworld
+[01:06:07] [Worker-Main-2/INFO] (Minecraft) Preparing spawn area: 0%
+[01:06:07] [Worker-Main-1/INFO] (Minecraft) Preparing spawn area: 0%
+[01:06:07] [Worker-Main-3/INFO] (Minecraft) Preparing spawn area: 31%
+[01:06:08] [Worker-Main-3/INFO] (Minecraft) Preparing spawn area: 92%
+[01:06:08] [Server thread/INFO] (Minecraft) Time elapsed: 1560 ms
+[01:06:08] [Server thread/INFO] (Minecraft) Started game test server
+[01:06:08] [Server thread/INFO] (Minecraft) Running test batch 'balisongwhip:1' (1 tests)...
+[01:06:08] [Server thread/INFO] (Minecraft) 109 tests are now running!
+[01:06:08] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1 at (-9.5, -60.0, -7.5)
+[01:06:08] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:08] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:08] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:08] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:08] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:09] [Server thread/INFO] (Minecraft) Running test batch 'yoyofood:1' (1 tests)...
+[01:06:09] [Server thread/INFO] (Minecraft) [+                                                                                                            ]
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 6 at (-9.5, -60.0, -9.5)
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:09] [Server thread/INFO] (Minecraft) Running test batch 'cfopdeny:1' (1 tests)...
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 7 at (5.5, -60.0, -9.5)
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:09] [Server thread/INFO] (Minecraft) Running test batch 'penwhip:1' (1 tests)...
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 8 at (-1.5, -60.0, -7.5)
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:09] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:09] [Server thread/INFO] (Minecraft) [+++_                                                                                                         ]
+[01:06:09] [Server thread/INFO] (Minecraft) [+++_                                                                                                         ]
+[01:06:09] [Server thread/INFO] (Minecraft) Running test batch 'ztheatre:1' (1 tests)...
+[01:06:10] [Server thread/INFO] (Minecraft) [++++_                                                                                                        ]
+[01:06:10] [Server thread/INFO] (Minecraft) [++++_                                                                                                        ]
+[01:06:10] [Server thread/INFO] (Minecraft) [++++_                                                                                                        ]
+[01:06:10] [Server thread/INFO] (Minecraft) Generated structure "trick_casino:theatre" at -352, -60, -400
+[01:06:10] [Server thread/INFO] (Minecraft) Running test batch 'altar:1' (1 tests)...
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 23 at (1.5, -59.0, 3.5)
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:10] [Server thread/INFO] (Minecraft) [+++++_                                                                                                       ]
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:10] [Server thread/INFO] (Minecraft) [+++++_                                                                                                       ]
+[01:06:10] [Server thread/INFO] (Minecraft) Running test batch 'deckcut:1' (1 tests)...
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 26 at (1.5, -59.0, 7.5)
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:10] [Server thread/INFO] (Minecraft) [++++++_                                                                                                      ]
+[01:06:10] [Server thread/INFO] (Minecraft) Running test batch 'yoyosleep:1' (1 tests)...
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 32 at (1.5, -60.0, -7.5)
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:10] [Server thread/INFO] (Minecraft) [+++++++_                                                                                                     ]
+[01:06:10] [Server thread/INFO] (Minecraft) [+++++++_                                                                                                     ]
+[01:06:10] [Server thread/INFO] (Minecraft) Running test batch 'stats:1' (1 tests)...
+[01:06:10] [Server thread/INFO] (Minecraft) Running test batch 'lock:1' (1 tests)...
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 35 at (0.5, -59.0, 1.5)
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:10] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:10] [Server thread/INFO] (Minecraft) [+++++++++_                                                                                                   ]
+[01:06:10] [Server thread/INFO] (Minecraft) [+++++++++_                                                                                                   ]
+[01:06:10] [Server thread/INFO] (Minecraft) Running test batch 'mimic:1' (1 tests)...
+[01:06:11] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 40 at (9.5, -60.0, -3.5)
+[01:06:11] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) [++++++++++_                                                                                                  ]
+[01:06:11] [Server thread/INFO] (Minecraft) Running test batch 'vip:1' (1 tests)...
+[01:06:11] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 75 at (3.5, -59.0, 3.5)
+[01:06:11] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:11] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:11] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:11] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++_                                                                                                 ]
+[01:06:12] [Server thread/INFO] (Minecraft) Running test batch 'chipoffhand:1' (1 tests)...
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 184 at (-2.5, -60.0, -6.5)
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:12] [Server thread/INFO] (Minecraft) Running test batch 'deckdata:1' (1 tests)...
+[01:06:12] [Server thread/INFO] (Minecraft) [+++++++++++++                                                                                                ]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 186 at (-2.5, -60.0, 6.5)
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:12] [Server thread/INFO] (Minecraft) Running test batch 'deeds:1' (1 tests)...
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 187 at (6.5, -60.0, -1.5)
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Pen → Cards]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Chip → Cards]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Cards → Cube]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Cube → Chip]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Yoyo → Chip]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Yoyo → Cards]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Cards → Yoyo]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Balisong → Chip]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Balisong → Cards]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Yoyo → Balisong]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Pen → Balisong]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Balisong → Pen]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Pen → Chip]
+[01:06:12] [Server thread/INFO] (Minecraft) test-mock-player has completed the challenge [Trick Master]
+[01:06:13] [Server thread/INFO] (Minecraft) Running test batch 'kitmastery:1' (1 tests)...
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 188 at (-8.5, -60.0, -3.5)
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Getting the Feel]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++_                                                                                             ]
+[01:06:13] [Server thread/INFO] (Minecraft) Running test batch 'penflurry:1' (1 tests)...
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 216 at (5.5, -59.0, 3.5)
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:13] [Server thread/INFO] (Minecraft) [++++++++++++++++_                                                                                            ]
+[01:06:13] [Server thread/INFO] (Minecraft) [++++++++++++++++_                                                                                            ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:13] [Server thread/INFO] (Minecraft) [++++++++++++++++_                                                                                            ]
+[01:06:13] [Server thread/INFO] (Minecraft) [++++++++++++++++_                                                                                            ]
+[01:06:13] [Server thread/INFO] (Minecraft) Running test batch 'balisongarrow:1' (1 tests)...
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 222 at (9.5, -60.0, 6.5)
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++++_                                                                                           ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++++_                                                                                           ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++++_                                                                                           ]
+[01:06:13] [Server thread/INFO] (Minecraft) [+++++++++++++++++_                                                                                           ]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Take Aim]
+[01:06:13] [Server thread/INFO] (Minecraft) Running test batch 'chipsweet:1' (1 tests)...
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 225 at (9.5, -60.0, 0.5)
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:13] [Server thread/INFO] (Minecraft) [++++++++++++++++++_                                                                                          ]
+[01:06:13] [Server thread/INFO] (Minecraft) [++++++++++++++++++_                                                                                          ]
+[01:06:13] [Server thread/INFO] (Minecraft) Running test batch 'gearlegend:1' (1 tests)...
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 230 at (1.5, -60.0, -2.5)
+[01:06:13] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:14] [Server thread/INFO] (Minecraft) Running test batch 'penwhiff:1' (1 tests)...
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 239 at (-6.5, -60.0, -2.5)
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:14] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_                                                                                        ]
+[01:06:14] [Server thread/INFO] (Minecraft) [++++++++++++++++++++_                                                                                        ]
+[01:06:14] [Server thread/INFO] (Minecraft) Running test batch 'curse:1' (1 tests)...
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 240 at (3.5, -60.0, 8.5)
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:14] [Server thread/INFO] (Minecraft) Running test batch 'bosscard:1' (1 tests)...
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 241 at (-7.5, -60.0, -0.5)
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:14] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++_                                                                                      ]
+[01:06:14] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++_                                                                                      ]
+[01:06:14] [Server thread/INFO] (Minecraft) Running test batch 'pentab:1' (1 tests)...
+[01:06:14] [Server thread/INFO] (Minecraft) Running test batch 'deckready:1' (1 tests)...
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 243 at (7.5, -60.0, -5.5)
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:14] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++_                                                                                    ]
+[01:06:14] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:14] [Server thread/INFO] (Minecraft) Running test batch 'zplace:1' (1 tests)...
+[01:06:14] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_                                                                                   ]
+[01:06:14] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_                                                                                   ]
+[01:06:14] [Server thread/INFO] (Minecraft) [+++++++++++++++++++++++++_                                                                                   ]
+[01:06:14] [Server thread/INFO] (Minecraft) Generated structure "trick_casino:casino" at 700, -60, 400
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'ringsolo:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 262 at (-7.5, -60.0, 2.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_                                                                                  ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_                                                                                  ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_                                                                                  ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_                                                                                  ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_                                                                                  ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_                                                                                  ]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Chip → Cards]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_                                                                                  ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++_                                                                                  ]
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'bystander:1' (1 tests)...
+[01:06:15] [Server thread/ERROR] (Minecraft) ringgametest.soloboutscoresandpays failed! it should end with three stars: state 0 stars 0
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 268 at (9.5, -60.0, -9.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X_                                                                                 ]
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'cubechip:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 271 at (6.5, -60.0, -0.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Cube → Chip]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+_                                                                                ]
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'deckfood:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 274 at (2.5, -60.0, 10.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'balisongparry:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 275 at (-4.5, -60.0, 5.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++_                                                                              ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++_                                                                              ]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++_                                                                              ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++_                                                                              ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++_                                                                              ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++_                                                                              ]
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'fuse:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 277 at (9.5, -60.0, 8.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'arc:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 278 at (-5.5, -60.0, 4.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++_                                                                            ]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'chipground:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 285 at (-4.5, -60.0, -0.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++_                                                                           ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++_                                                                           ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++_                                                                           ]
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++_                                                                           ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++_                                                                           ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++_                                                                           ]
+[01:06:15] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++_                                                                           ]
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'kitjoker:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 289 at (0.5, -59.0, 5.5)
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'worldgen:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) Running test batch 'finisher:1' (1 tests)...
+[01:06:15] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 291 at (1.5, -59.0, 1.5)
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++_                                                                        ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++_                                                                        ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++_                                                                        ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++_                                                                        ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++_                                                                        ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++_                                                                        ]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Finale]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++_                                                                        ]
+[01:06:16] [Server thread/INFO] (Minecraft) Running test batch 'yoyoloop:1' (1 tests)...
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 293 at (-5.5, -60.0, -5.5)
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++_                                                                       ]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++_                                                                       ]
+[01:06:16] [Server thread/INFO] (Minecraft) Running test batch 'deckcombo:1' (1 tests)...
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 297 at (-2.5, -60.0, 2.5)
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++_                                                                      ]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:16] [Server thread/INFO] (Minecraft) Running test batch 'kitmark:1' (1 tests)...
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 309 at (2.5, -60.0, -1.5)
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++_                                                                     ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++_                                                                     ]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++_                                                                     ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++_                                                                     ]
+[01:06:16] [Server thread/INFO] (Minecraft) Running test batch 'phases:1' (1 tests)...
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 313 at (-2.5, -60.0, -6.5)
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has completed the challenge [The House Always Wins?]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++_                                                                    ]
+[01:06:16] [Server thread/INFO] (Minecraft) Running test batch 'kitsmoke:1' (1 tests)...
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 330 at (-6.5, -60.0, -4.5)
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++_                                                                   ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++_                                                                   ]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++_                                                                   ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++_                                                                   ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++_                                                                   ]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++_                                                                   ]
+[01:06:16] [Server thread/INFO] (Minecraft) Running test batch 'silk:1' (1 tests)...
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 333 at (6.5, -59.0, 3.5)
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:16] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++_                                                                  ]
+[01:06:16] [Server thread/INFO] (Minecraft) Running test batch 'jokertent:1' (1 tests)...
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 336 at (4.5, -60.0, -6.5)
+[01:06:16] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++_                                                                 ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++_                                                                 ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++_                                                                 ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++_                                                                 ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++_                                                                 ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++_                                                                 ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++_                                                                 ]
+[01:06:17] [Server thread/INFO] (Minecraft) Running test batch 'puppeteer:1' (1 tests)...
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 361 at (-9.5, -60.0, 10.5)
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Puppeteer
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Puppeteer
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Puppeteer
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Puppeteer
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player was slain by Puppet
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player has completed the challenge [No Strings Attached]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++_                                                                ]
+[01:06:17] [Server thread/INFO] (Minecraft) Running test batch 'decksybil:1' (1 tests)...
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 379 at (5.5, -60.0, 10.5)
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++_                                                               ]
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:17] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++_                                                               ]
+[01:06:17] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:17] [Server thread/INFO] (Minecraft) Running test batch 'zfactory:1' (1 tests)...
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++_                                                              ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++_                                                              ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++_                                                              ]
+[01:06:18] [Server thread/INFO] (Minecraft) Generated structure "trick_casino:factory" at 152, -60, 400
+[01:06:18] [Server thread/INFO] (Minecraft) Running test batch 'deckspring:1' (1 tests)...
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 396 at (2.5, -59.0, 5.5)
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++_                                                             ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++_                                                             ]
+[01:06:18] [Server thread/INFO] (Minecraft) Running test batch 'marks:1' (1 tests)...
+[01:06:18] [Server thread/INFO] (Minecraft) Running test batch 'ringduel:1' (1 tests)...
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 421 at (9.5, -60.0, 1.5)
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:18] [Server thread/INFO] (Minecraft) rival[local] logged in with entity id 422 at (3.5, -60.0, -5.5)
+[01:06:18] [Server thread/INFO] (Minecraft) rival joined the game
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++_                                                           ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++_                                                           ]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:18] [Server thread/INFO] (Minecraft) rival has made the advancement [Bring Home the Beacon]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++_                                                           ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++_                                                           ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++_                                                           ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++_                                                           ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++_                                                           ]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Winner Tonight]
+[01:06:18] [Server thread/INFO] (Minecraft) Running test batch 'soldier:1' (1 tests)...
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 423 at (-7.5, -60.0, 2.5)
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++_                                                          ]
+[01:06:18] [Server thread/INFO] (Minecraft) Running test batch 'balisongyoyo:1' (1 tests)...
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 425 at (-5.5, -60.0, 6.5)
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++_                                                         ]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++_                                                         ]
+[01:06:18] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++_                                                         ]
+[01:06:18] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Yoyo → Balisong]
+[01:06:18] [Server thread/INFO] (Minecraft) Running test batch 'troupedata:1' (2 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'invite:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 428 at (9.5, -60.0, 5.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++_                                                      ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++_                                                      ]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'pendash:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 430 at (-4.5, -60.0, 6.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++_                                                     ]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++_                                                     ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++_                                                     ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++_                                                     ]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++_                                                     ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++_                                                     ]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'reroll:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 432 at (-6.5, -60.0, -0.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'chipcard:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 433 at (4.5, -60.0, -5.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++_                                                   ]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Chip → Cards]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++_                                                   ]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'cubelet:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 438 at (4.5, -59.0, 3.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++_                                                  ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++_                                                  ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++_                                                  ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++_                                                  ]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'decktrap:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 439 at (2.5, -59.0, 2.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++_                                                 ]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++_                                                 ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++_                                                 ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++_                                                 ]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++_                                                 ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++_                                                 ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++_                                                 ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++_                                                 ]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'dice:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 478 at (-5.5, -60.0, -0.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++_                                                ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++_                                                ]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'chipdomino:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 481 at (-6.5, -60.0, 10.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++_                                               ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++_                                               ]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++_                                               ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++_                                               ]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'newcards:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 514 at (2.5, -59.0, 6.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++_                                              ]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'edge:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 528 at (-8.5, -60.0, -3.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:19] [Server thread/INFO] (Minecraft) Running test batch 'balisongchip:1' (1 tests)...
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 531 at (-5.5, -60.0, 10.5)
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++_                                            ]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Balisong → Chip]
+[01:06:19] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:19] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++_                                            ]
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:20] [Server thread/INFO] (Minecraft) Running test batch 'train:1' (1 tests)...
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++                                            ]
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 542 at (-3.5, -60.0, -9.5)
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++_                                           ]
+[01:06:20] [Server thread/INFO] (Minecraft) Running test batch 'solver:1' (1 tests)...
+[01:06:20] [Server thread/INFO] (Minecraft) Running test batch 'kitstep:1' (1 tests)...
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++                                          ]
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 612 at (-9.5, -60.0, 1.5)
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:20] [Server thread/INFO] (Minecraft) Running test batch 'kitdummy:1' (1 tests)...
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 613 at (-2.5, -60.0, 10.5)
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++_                                        ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++_                                        ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++_                                        ]
+[01:06:20] [Server thread/INFO] (Minecraft) Running test batch 'penfood:1' (1 tests)...
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 615 at (-0.5, -60.0, 2.5)
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:20] [Server thread/INFO] (Minecraft) Running test batch 'puppetslash:1' (1 tests)...
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 617 at (1.5, -60.0, -3.5)
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:20] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++_                                      ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++_                                      ]
+[01:06:20] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++_                                      ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++_                                      ]
+[01:06:21] [Server thread/INFO] (Minecraft) Running test batch 'thrown:1' (1 tests)...
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 618 at (9.5, -60.0, -2.5)
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++_                                     ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++_                                     ]
+[01:06:21] [Server thread/INFO] (Minecraft) Running test batch 'cfop:1' (1 tests)...
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 619 at (5.5, -60.0, 9.5)
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++_                                    ]
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:21] [Server thread/INFO] (Minecraft) Running test batch 'cubegolem:1' (1 tests)...
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 632 at (-1.5, -60.0, 8.5)
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Cube Golem
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Cube Golem
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:21] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Cube Golem
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Cube Golem
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has completed the challenge [Solved]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++_                                   ]
+[01:06:22] [Server thread/INFO] (Minecraft) Running test batch 'balisongfood:1' (1 tests)...
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 647 at (-6.5, -60.0, 6.5)
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:22] [Server thread/INFO] (Minecraft) Running test batch 'puppetdrop:1' (1 tests)...
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 649 at (0.5, -60.0, -8.5)
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++_                                 ]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++_                                 ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++_                                 ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++_                                 ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++_                                 ]
+[01:06:22] [Server thread/INFO] (Minecraft) Running test batch 'slots:1' (1 tests)...
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 650 at (7.5, -60.0, 9.5)
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++_                                ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++_                                ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++_                                ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++_                                ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++_                                ]
+[01:06:22] [Server thread/INFO] (Minecraft) Running test batch 'penchip:1' (1 tests)...
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 653 at (5.5, -59.0, 0.5)
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Pen → Chip]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++_                               ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++_                               ]
+[01:06:22] [Server thread/INFO] (Minecraft) Running test batch 'yoyocard:1' (1 tests)...
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 657 at (1.5, -59.0, 5.5)
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++_                              ]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Yoyo → Cards]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++_                              ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++_                              ]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++_                              ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++_                              ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++_                              ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++_                              ]
+[01:06:22] [Server thread/INFO] (Minecraft) Running test batch 'yoyocombo:1' (1 tests)...
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 680 at (7.5, -59.0, 5.5)
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++_                             ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++_                             ]
+[01:06:22] [Server thread/INFO] (Minecraft) Running test batch 'chipallin:1' (1 tests)...
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 686 at (3.5, -60.0, -3.5)
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++_                            ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++_                            ]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++_                            ]
+[01:06:22] [Server thread/INFO] (Minecraft) Running test batch 'bossmoves:1' (1 tests)...
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 702 at (1.5, -59.0, 7.5)
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:22] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:22] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Vault Keeper
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Vault Keeper
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Vault Keeper
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Conductor
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++_                           ]
+[01:06:23] [Server thread/INFO] (Minecraft) Running test batch 'kitstand:1' (1 tests)...
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 742 at (1.5, -60.0, -2.5)
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:23] [Server thread/INFO] (Minecraft) Running test batch 'recipe:1' (1 tests)...
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++                          ]
+[01:06:23] [Server thread/INFO] (Minecraft) Running test batch 'cardcube:1' (1 tests)...
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 744 at (5.5, -60.0, -8.5)
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:23] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                        ]
+[01:06:23] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                        ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Cards → Cube]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                        ]
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'tune:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 776 at (-6.5, -60.0, -2.5)
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'yoyorecipe:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'kitshow:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 777 at (-6.5, -60.0, -9.5)
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                     ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                     ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                     ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                     ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                     ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                     ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                     ]
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'balisongstorm:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 779 at (8.5, -60.0, 4.5)
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                    ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                    ]
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'balisongcombo:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 782 at (2.5, -60.0, 9.5)
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                   ]
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'yoyotrap:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++                   ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 785 at (0.5, -60.0, -6.5)
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Cards → Yoyo]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                  ]
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'pentwin:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 817 at (2.5, -59.0, 3.5)
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Pen → Balisong]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                 ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'tarot:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++                 ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 819 at (6.5, -60.0, 8.5)
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_                ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:24] [Server thread/INFO] (Minecraft) Running test batch 'jokerboss:1' (1 tests)...
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 831 at (-5.5, -60.0, 4.5)
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Joker
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Joker
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:24] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Joker
+[01:06:24] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Joker
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Joker
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Joker
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player was slain by Card Soldier
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Joker
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has completed the challenge [The Last Laugh]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_               ]
+[01:06:25] [Server thread/INFO] (Minecraft) Running test batch 'balisongcard:1' (1 tests)...
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 911 at (-9.5, -60.0, -0.5)
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_              ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_              ]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Balisong → Cards]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_              ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_              ]
+[01:06:25] [Server thread/INFO] (Minecraft) Running test batch 'pencard:1' (1 tests)...
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 943 at (5.5, -59.0, 2.5)
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_             ]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Pen → Cards]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_             ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_             ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_             ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_             ]
+[01:06:25] [Server thread/INFO] (Minecraft) Running test batch 'balisongitem:1' (1 tests)...
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 988 at (-0.5, -60.0, -7.5)
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:25] [Server thread/INFO] (Minecraft) Running test batch 'chipcombo:1' (1 tests)...
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 989 at (-1.5, -60.0, -5.5)
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [The Feel of 196 Magnets]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_           ]
+[01:06:25] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_           ]
+[01:06:25] [Server thread/INFO] (Minecraft) Running test batch 'penstorm:1' (1 tests)...
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 992 at (-6.5, -60.0, -1.5)
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:25] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_          ]
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_          ]
+[01:06:26] [Server thread/INFO] (Minecraft) Running test batch 'unmask:1' (1 tests)...
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 995 at (0.5, -59.0, 7.5)
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has completed the challenge [The House Always Wins?]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_         ]
+[01:06:26] [Server thread/INFO] (Minecraft) Running test batch 'offhand:1' (1 tests)...
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1017 at (6.5, -59.0, 6.5)
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:26] [Server thread/INFO] (Minecraft) Running test batch 'ringfall:1' (1 tests)...
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1018 at (-2.5, -60.0, 0.5)
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_       ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_       ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_       ]
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_       ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_       ]
+[01:06:26] [Server thread/INFO] (Minecraft) Running test batch 'yoyostar:1' (1 tests)...
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1022 at (9.5, -60.0, 1.5)
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_      ]
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Monster Hunter]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_      ]
+[01:06:26] [Server thread/INFO] (Minecraft) Running test batch 'golem:1' (1 tests)...
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1030 at (1.5, -60.0, -3.5)
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_     ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_     ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_     ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_     ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_     ]
+[01:06:26] [Server thread/INFO] (Minecraft) Running test batch 'moves:1' (1 tests)...
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1032 at (-6.5, -60.0, -1.5)
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:26] [Server thread/INFO] (Minecraft) test-mock-player has made the advancement [Bring Home the Beacon]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:26] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Dealer
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Dealer
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Dealer
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player was slain by Card Soldier
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Dealer
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Dealer
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player was slain by The Dealer
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_    ]
+[01:06:27] [Server thread/INFO] (Minecraft) Running test batch 'gearwear:1' (1 tests)...
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1053 at (-4.5, -60.0, 2.5)
+[01:06:27] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:27] [Server thread/INFO] (Minecraft) Running test batch 'gearroll:1' (1 tests)...
+[01:06:27] [Server thread/INFO] (Minecraft) Running test batch 'penitem:1' (1 tests)...
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1056 at (4.5, -60.0, -4.5)
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Back-Row Legend]
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Butterfly at Your Fingertips]
+[01:06:28] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_ ]
+[01:06:28] [Server thread/INFO] (Minecraft) Running test batch 'yoyochip:1' (1 tests)...
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player[local] logged in with entity id 1057 at (-3.5, -60.0, -2.5)
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player joined the game
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Gravity on a String]
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Fifty-two at Your Fingertips]
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Raise the Stakes]
+[01:06:28] [Server thread/INFO] (Minecraft) test-mock-player has reached the goal [Yoyo → Chip]
+[01:06:28] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_]
+[01:06:28] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++_]
+[01:06:28] [Server thread/INFO] (Minecraft) [++++++++++++++++++++++++++X++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++]
+[01:06:28] [Server thread/INFO] (Minecraft) ========= 109 GAME TESTS COMPLETE ======================
+[01:06:28] [Server thread/INFO] (Minecraft) 1 required tests failed :(
+[01:06:28] [Server thread/INFO] (Minecraft)    - ringgametest.soloboutscoresandpays
+[01:06:28] [Server thread/INFO] (Minecraft) ====================================================
+[01:06:28] [Server thread/INFO] (Minecraft) Stopping server
+[01:06:28] [Server thread/INFO] (Minecraft) Saving players
+[01:06:28] [Server thread/INFO] (Minecraft) Saving worlds
+[01:06:28] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[01:06:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[01:06:31] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[01:06:31] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[01:06:31] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[01:06:31] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[01:06:31] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[01:06:31] [Server thread/INFO] (Minecraft) Game test server shutting down
+
+> Task :runGametest FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runGametest'.
+> Process 'command '/usr/lib/jvm/temurin-17-jdk-amd64/bin/java'' finished with non-zero exit value 1
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runGametest'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:148)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:282)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:146)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:134)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:199)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:157)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.operations.DefaultBuildOperationExecutor.call(DefaultBuildOperationExecutor.java:73)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:80)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:463)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:380)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.process.internal.ExecException: Process 'command '/usr/lib/jvm/temurin-17-jdk-amd64/bin/java'' finished with non-zero exit value 1
+	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:431)
+	at org.gradle.process.internal.DefaultJavaExecAction.execute(DefaultJavaExecAction.java:52)
+	at org.gradle.api.tasks.JavaExec.exec(JavaExec.java:165)
+	at net.fabricmc.loom.task.AbstractRunTask.exec(AbstractRunTask.java:106)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:248)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:157)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.internal.operations.DefaultBuildOperationExecutor.run(DefaultBuildOperationExecutor.java:68)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:233)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:216)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:199)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:166)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:199)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:157)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.operations.DefaultBuildOperationExecutor.call(DefaultBuildOperationExecutor.java:73)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:41)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:74)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.CreateOutputsStep.execute(CreateOutputsStep.java:50)
+	at org.gradle.internal.execution.steps.CreateOutputsStep.execute(CreateOutputsStep.java:28)
+	at org.gradle.internal.execution.steps.CaptureStateAfterExecutionStep.executeDelegateBroadcastingChanges(CaptureStateAfterExecutionStep.java:100)
+	at org.gradle.internal.execution.steps.CaptureStateAfterExecutionStep.execute(CaptureStateAfterExecutionStep.java:72)
+	at org.gradle.internal.execution.steps.CaptureStateAfterExecutionStep.execute(CaptureStateAfterExecutionStep.java:50)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:179)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:70)
+	at org.gradle.internal.Either$Right.fold(Either.java:175)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:59)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:68)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:25)
+	at org.gradle.internal.execution.steps.RecordOutputsStep.execute(RecordOutputsStep.java:36)
+	at org.gradle.internal.execution.steps.RecordOutputsStep.execute(RecordOutputsStep.java:22)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:91)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:55)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:55)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:37)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveCachingStateStep.execute(ResolveCachingStateStep.java:76)
+	at org.gradle.internal.execution.steps.ResolveCachingStateStep.execute(ResolveCachingStateStep.java:37)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:108)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:55)
+	at org.gradle.internal.execution.steps.CaptureStateBeforeExecutionStep.execute(CaptureStateBeforeExecutionStep.java:71)
+	at org.gradle.internal.execution.steps.CaptureStateBeforeExecutionStep.execute(CaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.SkipEmptyWorkStep.executeWithNonEmptySources(SkipEmptyWorkStep.java:177)
+	at org.gradle.internal.execution.steps.SkipEmptyWorkStep.execute(SkipEmptyWorkStep.java:81)
+	at org.gradle.internal.execution.steps.SkipEmptyWorkStep.execute(SkipEmptyWorkStep.java:53)
+	at org.gradle.internal.execution.steps.RemoveUntrackedExecutionStateStep.execute(RemoveUntrackedExecutionStateStep.java:32)
+	at org.gradle.internal.execution.steps.RemoveUntrackedExecutionStateStep.execute(RemoveUntrackedExecutionStateStep.java:21)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.CleanupStaleOutputsStep.execute(CleanupStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.CleanupStaleOutputsStep.execute(CleanupStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:66)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:66)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:38)
+	at org.gradle.internal.execution.steps.AssignWorkspaceStep.lambda$execute$0(AssignWorkspaceStep.java:32)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:293)
+	at org.gradle.internal.execution.steps.AssignWorkspaceStep.execute(AssignWorkspaceStep.java:30)
+	at org.gradle.internal.execution.steps.AssignWorkspaceStep.execute(AssignWorkspaceStep.java:21)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:37)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:27)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:47)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:34)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:145)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:134)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:199)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:157)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.operations.DefaultBuildOperationExecutor.call(DefaultBuildOperationExecutor.java:73)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:80)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:463)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:380)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+
+
+BUILD FAILED in 32s
+8 actionable tasks: 4 executed, 4 up-to-date
