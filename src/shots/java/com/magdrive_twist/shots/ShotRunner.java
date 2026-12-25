@@ -56,7 +56,7 @@ public class ShotRunner implements ClientModInitializer {
 		} else if ("wild".equals(what)) {
 			WildShots.write(this);
 		} else {
-			BenchShots.write(this);
+			RingShots.write(this);
 		}
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 	}
